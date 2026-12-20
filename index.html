@@ -7,9 +7,7 @@
 <link rel="icon" href="data:,">
 <title>VPCL — Virtual Pro Club League</title>
 <meta name="description" content="VPCL is a global EA FC Pro Clubs league. Choose your country: Spain and Italy, with real divisions, tables and matchdays.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;0,900;1,900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta property="og:title" content="VPCL — Virtual Pro Clubs League"><meta property="og:description" content="VPCL España Season VII registrations open until 15 January 2027. VPCL Italia Stagione 1 starts 25 January 2027."><meta property="og:type" content="website"><meta property="og:url" content="https://vpcl-official.github.io/"><meta name="twitter:card" content="summary">
 <style>
 :root{
   --pink:#ff005f; --pink2:#ff4d8d; --bg:#08080d; --panel:#101018; --panel2:#161624;
@@ -17,7 +15,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Archivo,system-ui,sans-serif;
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:inherit}
 .wrap{max-width:1320px;margin:0 auto;padding:0 22px}
@@ -29,16 +27,16 @@ header.site .wrap{display:flex;align-items:center;gap:20px;padding-top:12px;padd
 .logo img{display:block;height:18px;width:auto}
 .logo small{display:block;font-style:normal;font-weight:600;font-size:8px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--dim);margin-top:2px}
-.beta-badge{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;
+.beta-badge{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;
   text-transform:uppercase;color:var(--pink2);border:1px solid var(--pink);border-radius:999px;
   padding:4px 10px;background:rgba(255,0,95,.12);white-space:nowrap}
 nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav.main a{text-decoration:none;font-size:14.5px;font-weight:700;color:#cfcfe0;padding:10px 12px;border-radius:9px}
 nav.main a:hover{color:#fff;background:var(--panel2)}
-nav.main a.on{color:#fff;background:var(--pink)}
+nav.main a.on{color:#16000a;background:var(--pink)}
 
 .ticker{display:flex;align-items:stretch;background:#0d0d16;border-bottom:1px solid var(--line);overflow:hidden}
-.ticker-label{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--pink);color:#fff;
+.ticker-label{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--pink);color:#16000a;
   font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:0 16px;z-index:2}
 .ticker-label::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;
   animation:tickerPulse 1.6s ease-in-out infinite}
@@ -55,7 +53,7 @@ nav.main a.on{color:#fff;background:var(--pink)}
 .ticker-item b{color:#fff;font-weight:800}
 .ticker-item .tteam{display:inline-flex;align-items:center;gap:8px}
 .ticker-item .tlogo{width:30px;height:30px;object-fit:contain;flex:0 0 auto}
-.ticker-item .tscore{font-family:"IBM Plex Mono",monospace;font-weight:600;color:#fff;
+.ticker-item .tscore{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;color:#fff;
   background:#1a0a12;border:1px solid #3a1224;border-radius:6px;padding:2px 8px}
 .ticker-item.it{box-shadow:inset 0 3px 0 #009246}
 .ticker-item.it .tscore{background:#061a0f;border-color:#14532d}
@@ -70,13 +68,13 @@ nav.main a.on{color:#fff;background:var(--pink)}
   .ticker-copy.dup{display:none}
   .ticker-item{white-space:normal}
 }
-.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2);margin:0}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2);margin:0}
 .hero{padding:52px 0 8px;background:radial-gradient(900px 420px at 85% -10%,rgba(255,0,95,.28),transparent 60%)}
 .hero h1{font-size:clamp(38px,6.4vw,72px);line-height:.95;margin:12px 0 14px;font-weight:900;
   letter-spacing:-.025em;text-transform:uppercase}
 .hero h1 em{color:var(--pink);font-style:italic}
 .hero p.sub{color:var(--muted);font-size:17px;line-height:1.55;max-width:640px;margin:0 0 28px}
-.btn{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:15px;
+.btn{display:inline-block;background:var(--pink);color:#16000a;font-weight:800;font-size:15px;
   padding:13px 22px;border-radius:10px;text-decoration:none;border:1px solid var(--pink)}
 .btn.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
 .btn.small{padding:10px 16px;font-size:14px}
@@ -85,7 +83,7 @@ nav.main a.on{color:#fff;background:var(--pink)}
 .countries{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:8px}
 .country{border:1px solid var(--line);border-radius:16px;padding:24px;
   background:linear-gradient(160deg,var(--panel2),var(--panel))}
-.country .flag{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--pink2);text-transform:uppercase}
+.country .flag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.14em;color:var(--pink2);text-transform:uppercase}
 .country h2{font-size:34px;margin:8px 0 6px;font-weight:900;text-transform:uppercase}
 .country p{color:var(--muted);line-height:1.55;margin:0 0 16px;font-size:15px}
 .country ul{list-style:none;margin:0 0 20px;padding:0;color:#d8d8e6;font-size:14.5px;line-height:2}
@@ -109,12 +107,12 @@ section.block h2.title em{color:var(--pink);font-style:italic}
 .divcard{display:block;text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:20px;
   background:linear-gradient(165deg,var(--panel2),var(--panel))}
 .divcard:hover{border-color:var(--pink)}
-.divcard small{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.divcard small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .divcard h3{margin:6px 0 4px;font-size:21px;font-weight:900;text-transform:uppercase}
 .divcard p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
 .divcard .leader{border-top:1px solid var(--line);padding-top:12px;font-size:14px;line-height:1.5;color:var(--muted)}
 .divcard .leader b{color:#fff}
-.divcard .leader span{color:var(--pink2);font-family:"IBM Plex Mono",monospace;font-size:13px}
+.divcard .leader span{color:var(--pink2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 .divcard .go{margin-top:12px;font-weight:800;font-size:14px;color:var(--pink2)}
 
 .board{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 18px}
@@ -132,26 +130,26 @@ section.block h2.title em{color:var(--pink);font-style:italic}
 td.teamname .tname{display:inline-flex;align-items:center;gap:9px}
 td.teamname .crest{width:26px;height:26px;border-radius:6px}
 .match .team.lose{color:var(--muted)}
-.match .score{font-family:"IBM Plex Mono",monospace;font-size:clamp(18px,3.4vw,26px);font-weight:600;
+.match .score{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(18px,3.4vw,26px);font-weight:600;
   color:var(--pink2);white-space:nowrap;background:#1a0a12;border:1px solid #3a1224;border-radius:9px;padding:3px 12px}
 .match .score.pending{color:var(--muted);background:var(--panel2);border-color:var(--line);font-size:13.5px}
 .match.it .score{color:#2ee06f;background:#061a0f;border-color:#14532d}
 .match.it .score.pending{color:var(--muted);background:var(--panel2);border-color:var(--line)}
-.match small{grid-column:1/-1;color:var(--dim);font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+.match small{grid-column:1/-1;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
   letter-spacing:.07em;text-transform:uppercase}
 h3.subhead{font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--pink2);margin:26px 0 12px}
 .note{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);
   color:var(--muted);line-height:1.6;font-size:14.5px;margin:0 0 18px}
 .note b{color:var(--text)}
 
-.tablewrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.tablewrap{border:1px solid var(--line);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px}
 table{width:100%;border-collapse:collapse;background:var(--panel);font-size:14.5px}
-th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+th{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--dim);text-align:center;padding:12px 8px;border-bottom:1px solid var(--line);background:var(--panel2)}
 th.l,td.l{text-align:left}
 td{padding:11px 8px;text-align:center;border-bottom:1px solid rgba(38,38,58,.6);color:#d8d8e6}
 tr:last-child td{border-bottom:0}
-td.pos{font-family:"IBM Plex Mono",monospace;color:var(--dim);width:38px}
+td.pos{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);width:38px}
 tr.top1 td{background:rgba(255,0,95,.09)}
 tr.top1 td.pos{color:var(--pink2);font-weight:600}
 tr.promo-direct td{background:rgba(0,110,55,.62)}
@@ -179,14 +177,14 @@ td.teamname{font-weight:700;color:#fff}
 .card li{margin:5px 0}
 .card li b,.card p b{color:var(--text)}
 .card a{color:var(--pink2);font-weight:700}
-.champ{font-size:12.5px;font-family:"IBM Plex Mono",monospace;color:var(--pink2);text-transform:uppercase;letter-spacing:.1em}
+.champ{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);text-transform:uppercase;letter-spacing:.1em}
 .bigteam{font-size:24px;font-weight:900;margin:6px 0 4px;color:var(--text)}
-.crumbs{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--dim);padding-top:26px;margin:0}
+.crumbs{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--dim);padding-top:26px;margin:0}
 .crumbs a{color:var(--pink2);text-decoration:none}
 .socials{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .social{display:block;text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel)}
 .social:hover{border-color:var(--pink)}
-.social small{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.social small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .social b{display:block;font-size:19px;margin-top:6px}
 footer{border-top:1px solid var(--line);margin-top:56px;padding:30px 0 54px;color:var(--dim);font-size:13.5px;line-height:1.75}
 footer b{color:var(--muted)}
@@ -211,7 +209,7 @@ footer .footnote{border-top:1px solid var(--line);padding-top:22px}
 .cookie-banner p{margin:0;color:var(--muted);line-height:1.6;font-size:14.5px}
 .cookie-banner a{color:var(--pink2);font-weight:700}
 .cookie-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.cookie-actions button{font:800 14px Archivo,sans-serif;border-radius:10px;padding:12px 18px;cursor:pointer}
+.cookie-actions button{font:800 14px system-ui,sans-serif;border-radius:10px;padding:12px 18px;cursor:pointer}
 .cookie-accept{background:var(--pink);border:1px solid var(--pink);color:#fff}
 .cookie-reject{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}
 @media(max-width:820px){footer .footgrid{grid-template-columns:1fr 1fr}.cookie-banner{left:12px;right:12px;bottom:12px}}
@@ -222,40 +220,40 @@ footer .footnote{border-top:1px solid var(--line);padding-top:22px}
 
 .toolbar{position:sticky;top:64px;z-index:20;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
   background:rgba(16,16,24,.96);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
-.toolbar label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.toolbar label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .toolbar select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;
-  padding:10px 12px;font:600 14.5px Archivo,sans-serif;max-width:100%}
+  padding:10px 12px;font:600 14.5px system-ui,sans-serif;max-width:100%}
 .toolbar .spacer{flex:1}
 .chipbtn{background:transparent;border:1px solid var(--line);color:#cfcfe0;border-radius:9px;
-  padding:10px 14px;font:700 14px Archivo,sans-serif;cursor:pointer}
+  padding:10px 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
 .chipbtn:hover{border-color:var(--pink);color:#fff}
 details.round{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 12px;background:var(--panel)}
 details.round summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding:13px 18px;background:var(--panel2);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
 details.round summary::-webkit-details-marker{display:none}
-details.round summary .when{color:var(--pink2);font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+details.round summary .when{color:var(--pink2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
 details.round[open ] summary{background:var(--pink);color:#fff}
 details.round[open ] summary .when{color:#ffd3e2}
 details.round.it summary .when{color:#2ee06f}
 details.round.it[open ] summary{background:#009246;color:#fff}
 details.round.it[open ] summary .when{color:#c8f2dc}
 .matches-grid{display:grid;grid-template-columns:1fr}
-.match .tag{grid-column:1/-1;color:#ffb020;font-family:"IBM Plex Mono",monospace;font-size:11px;
+.match .tag{grid-column:1/-1;color:#ffb020;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
   letter-spacing:.07em;text-transform:uppercase}
 .match .tag.def{color:var(--dim)}
 .divlayout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
 .updated{display:inline-block;border:1px solid #3a1224;background:#1a0a12;color:var(--pink2);
-  font-family:"IBM Plex Mono",monospace;font-size:12px;padding:7px 12px;border-radius:999px;margin:0 0 18px}
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:7px 12px;border-radius:999px;margin:0 0 18px}
 .seasonbar{position:sticky;top:64px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
   background:rgba(16,16,24,.97);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px}
-.seasonbar .sb-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+.seasonbar .sb-label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--dim);margin-right:2px}
 .seasonpill{display:inline-block;text-decoration:none;border:1px solid var(--line);color:#cfcfe0;
   border-radius:999px;padding:9px 15px;font-weight:800;font-size:14px;background:var(--panel2)}
 .seasonpill:hover{border-color:var(--pink);color:#fff}
 .seasonpill.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .seasonpill small{font-weight:600;opacity:.75;font-size:11.5px}
-.divcard .seasons{color:var(--pink2);font-family:"IBM Plex Mono",monospace;font-size:12px;margin:0 0 12px}
+.divcard .seasons{color:var(--pink2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;margin:0 0 12px}
 .tourneygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .stat b.champname{font-size:clamp(18px,2.6vw,24px);line-height:1.15}
 .pdfwrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);margin:0 0 18px}
@@ -269,14 +267,14 @@ details.norma{border:1px solid var(--line);border-radius:14px;overflow:hidden;ma
 details.norma summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;
   padding:14px 18px;background:var(--panel2);font-weight:800;font-size:16px}
 details.norma summary::-webkit-details-marker{display:none}
-details.norma summary .nnum{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:13px;flex:0 0 auto}
+details.norma summary .nnum{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:13px;flex:0 0 auto}
 details.norma[open ] summary{background:var(--pink);color:#fff}
 details.norma[open ] summary .nnum{color:#ffd3e2}
 details.norma .nbody{padding:6px 18px 14px}
 details.norma .nbody ul{margin:8px 0;padding-left:18px}
 details.norma .nbody li{color:var(--muted);line-height:1.65;font-size:15px;margin:6px 0}
 details.norma .nbody li b{color:var(--text)}
-.palmares{table-layout:fixed}
+.palmares{table-layout:fixed;min-width:760px}
 .palmares th:first-child{width:21%}
 .palmares td,.palmares th{overflow-wrap:break-word}
 @media (max-width:820px){
@@ -320,7 +318,7 @@ nav.main .nav-disabled::after{content:"";position:absolute;right:5px;top:5px;wid
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .newsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .newscard{border:1px solid var(--line);border-radius:16px;padding:22px;background:linear-gradient(165deg,var(--panel2),var(--panel))}
-.newscard small{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.newscard small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .newscard h3{margin:8px 0;font-size:20px;font-weight:900;line-height:1.2}
 .newscard p{color:var(--muted);line-height:1.6;font-size:15px;margin:0 0 14px}
 .regintro{color:var(--muted);line-height:1.65;font-size:16px;max-width:760px;margin:12px 0 0}
@@ -328,25 +326,25 @@ nav.main .nav-disabled::after{content:"";position:absolute;right:5px;top:5px;wid
 .regcard{display:flex;flex-direction:column}
 .regcard .btn{align-self:flex-start;margin-top:auto}
 .regcard.pending{border-style:dashed;background:var(--panel)}
-.poststatus{display:inline-block;align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin:0 0 12px}
+.poststatus{display:inline-block;align-self:flex-start;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin:0 0 12px}
 .poststatus.live{color:#7ee2a8;border:1px solid #1e4d33;background:#071a10}
 .poststatus.wait{color:#ffb020;border:1px solid #4a3410;background:#1d1505}
 .regcard .regmeta{font-size:13.5px;border-top:1px solid var(--line);padding-top:12px}
 .regcard .regmeta b{color:var(--text)}
-.soon{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffb020;border:1px solid #4a3410;background:#1d1505;border-radius:999px;padding:4px 10px}
+.soon{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffb020;border:1px solid #4a3410;background:#1d1505;border-radius:999px;padding:4px 10px}
 .admincard{display:flex;gap:20px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:24px;background:linear-gradient(165deg,var(--panel2),var(--panel))}
 .admincard .avatar{width:76px;height:76px;border-radius:20px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;flex:0 0 auto}
 .admincard h3{margin:0 0 4px;font-size:24px;font-weight:900}
 .admincard p{margin:0 0 12px;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.tabbtn{border:1px solid var(--line);background:var(--panel2);color:#cfcfe0;border-radius:999px;padding:10px 18px;font:800 14px Archivo,sans-serif;cursor:pointer}
+.tabbtn{border:1px solid var(--line);background:var(--panel2);color:#cfcfe0;border-radius:999px;padding:10px 18px;font:800 14px system-ui,sans-serif;cursor:pointer}
 .tabbtn.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .clubchips{display:flex;flex-wrap:wrap;gap:8px}
 .clubchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px 6px 7px;font-size:13.5px;font-weight:700}
 .clubchip img{width:24px;height:24px;object-fit:contain;}
 form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.reg label{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
-.reg input,.reg select,.reg textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 13px;font:600 15px Archivo,sans-serif}
+.reg label{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.reg input,.reg select,.reg textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 13px;font:600 15px system-ui,sans-serif}
 .reg .full{grid-column:1/-1}
 .reg textarea{min-height:120px;resize:vertical}
 /* registro jugador / club */
@@ -363,7 +361,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .typebtn.on{border-color:var(--pink);background:rgba(255,0,95,.13)}
 .passwrap{position:relative}
 .passwrap input{padding-right:92px}
-.showpass{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:1px solid var(--line);color:#cfcfe0;border-radius:8px;padding:7px 10px;font:700 12.5px Archivo,sans-serif;cursor:pointer}
+.showpass{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:1px solid var(--line);color:#cfcfe0;border-radius:8px;padding:7px 10px;font:700 12.5px system-ui,sans-serif;cursor:pointer}
 .showpass:hover{border-color:var(--pink);color:#fff}
 .strength{height:6px;background:#26263a;border-radius:999px;margin-top:9px;overflow:hidden}
 .strength i{display:block;height:100%;width:0;background:var(--pink);border-radius:999px;transition:width .25s ease}
@@ -371,7 +369,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .reg input.invalid,.reg select.invalid{border-color:#ffb020}
 .poshead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin:2px 0 10px}
 .poshead b{font-size:16px}
-.poscount{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:13px}
+.poscount{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:13px}
 .pitch{position:relative;max-width:500px;margin:4px auto 16px;aspect-ratio:4/5;border:2px solid rgba(255,255,255,.4);border-radius:14px;overflow:hidden;
   background:repeating-linear-gradient(0deg,#0d2b1d 0 52px,#0a2418 52px 104px)}
 .pitch::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.35)}
@@ -380,18 +378,18 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pitch-box.top{top:0;border-top:0}
 .pitch-box.bottom{bottom:0;border-bottom:0}
 .posnode{position:absolute;z-index:2;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.6);
-  background:rgba(8,8,13,.86);color:#fff;font:900 13px Archivo,sans-serif;cursor:pointer;transform:translate(-50%,-50%);padding:0}
+  background:rgba(8,8,13,.86);color:#fff;font:900 13px system-ui,sans-serif;cursor:pointer;transform:translate(-50%,-50%);padding:0}
 .posnode:hover{border-color:#fff}
 .posnode.on{background:var(--pink);border-color:#fff;transform:translate(-50%,-50%) scale(1.1)}
 .posnode.dim{opacity:.42}
 .posnode .ord,.poschip .ord{display:none;position:absolute;top:-7px;right:-7px;width:21px;height:21px;border-radius:50%;
-  background:#fff;color:#111;font:900 12px Archivo,sans-serif;align-items:center;justify-content:center}
+  background:#fff;color:#111;font:900 12px system-ui,sans-serif;align-items:center;justify-content:center}
 .posnode.on .ord,.poschip.on .ord{display:flex}
 .poschips{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px}
 .poschip{position:relative;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);
   border-radius:11px;padding:11px 13px;cursor:pointer;font:inherit}
 .poschip:hover{border-color:var(--pink)}
-.poschip b{color:var(--pink2);font-family:"IBM Plex Mono",monospace;font-size:13px;margin-right:7px}
+.poschip b{color:var(--pink2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;margin-right:7px}
 .poschip span{font-size:13.5px;font-weight:700}
 .poschip.on{border-color:var(--pink);background:rgba(255,0,95,.14)}
 .poschip.on b{color:#fff}
@@ -410,13 +408,13 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ealink{border:1px solid #3a1224;background:#160a11;border-radius:14px;padding:16px 18px;margin:0 0 18px}
 .ealink-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .ealink-head b{font-size:16px}
-.ea-status{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#ffb020;border:1px solid #4a3410;background:#1d1505;border-radius:999px;padding:5px 11px}
+.ea-status{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#ffb020;border:1px solid #4a3410;background:#1d1505;border-radius:999px;padding:5px 11px}
 .ea-status.ok{color:#3ddc84;border-color:#14532d;background:#071a10}
 .ea-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);line-height:1.55;font-size:15px}
 .ea-preview b{color:#fff}
 .ea-preview .crest{width:34px;height:34px}
 .ea-arrow{color:var(--pink2);font-weight:900}
-.rolebadge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--pink);border-radius:999px;padding:5px 12px}
+.rolebadge{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--pink);border-radius:999px;padding:5px 12px}
 .rolebadge.manager{background:#14532d}
 .rolebadge.player{background:var(--panel2);border:1px solid var(--line);color:#cfcfe0}
 .ealink .cta{margin-top:14px}
@@ -426,8 +424,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rolelist li b{color:#fff}
 .profilecard{border:1px solid var(--pink);background:rgba(255,0,95,.08);border-radius:14px;padding:16px 18px;margin-top:14px;line-height:1.6;color:var(--muted)}
 .profilecard b{color:#fff}
-.profilecard .pid{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-weight:600}
-.statebadge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid #4a3410;color:#ffb020;background:#1d1505}
+.profilecard .pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-weight:600}
+.statebadge{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid #4a3410;color:#ffb020;background:#1d1505}
 .statebadge.ok{color:#3ddc84;border-color:#14532d;background:#071a10}
 .statebadge.no{color:#ff6b6b;border-color:#5b1a1a;background:#1d0707}
 .queue{display:grid;gap:10px;margin:0 0 18px}
@@ -435,9 +433,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .qitem-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .qitem-head b{font-size:17px}
 .qitem p{margin:0 0 12px;color:var(--muted);line-height:1.55;font-size:14.5px}
-.qitem .pid{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:13px}
+.qitem .pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:13px}
 .qactions{display:flex;gap:8px;flex-wrap:wrap}
-.qactions button{border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:9px;padding:9px 14px;font:800 13.5px Archivo,sans-serif;cursor:pointer}
+.qactions button{border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:9px;padding:9px 14px;font:800 13.5px system-ui,sans-serif;cursor:pointer}
 .qactions button:hover{border-color:var(--pink)}
 .qactions button.accept{background:#14532d;border-color:#14532d}
 .qactions button.reject{background:#5b1a1a;border-color:#5b1a1a}
@@ -452,17 +450,18 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .stat b.champname .crest{width:40px;height:40px;border-radius:10px}
 .hist-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .hist-tools input{flex:1;min-width:200px;background:var(--panel2);color:var(--text);border:1px solid var(--line);
-  border-radius:10px;padding:11px 13px;font:600 15px Archivo,sans-serif}
-.hist-count{font-family:"IBM Plex Mono",monospace;color:var(--pink2);font-size:13px}
+  border-radius:10px;padding:11px 13px;font:600 15px system-ui,sans-serif}
+.hist-count{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:13px}
 .histgrid{display:flex;flex-wrap:wrap;gap:8px}
 .histchip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);
   border-radius:999px;padding:6px 14px 6px 7px;font-size:14px;font-weight:700}
 .histchip img{width:28px;height:28px;object-fit:contain;}
 .histchip.no-crest{padding-left:14px}
-.histchip small{color:var(--dim);font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600}
+.histchip small{color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:600}
 @media (max-width:820px){.palmares .crest{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.langsel{display:flex;gap:6px;align-items:center;margin-left:10px}.langsel a{color:var(--muted);font:800 12px Archivo,sans-serif;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}.langsel a:hover{color:#fff;border-color:var(--pink)}
+.langsel{display:flex;gap:6px;align-items:center;margin-left:10px}.langsel a{color:var(--muted);font:800 12px system-ui,sans-serif;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}.langsel a:hover{color:#fff;border-color:var(--pink)}
+@media (max-width:820px){.pdfwrap iframe{display:none}}
 </style>
 </head>
 <body>
@@ -471,14 +470,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <div class="wrap">
     <a class="logo" href="#home" aria-label="VPCL — Home" title="Home"><img src="data:," data-asset="assets/vpcl-logo-white.png" data-asset-frag="" alt="VPCL" width="489" height="92"></a>
     <span class="beta-badge" title="Website beta 0.6, in development">Beta 0.6</span>
-    <nav class="langsel" aria-label="Language / Idioma / Lingua"><a href="#home" lang="en" title="Global - English">EN</a><a href="#spain" lang="es" title="VPCL Espana - Espanol">ES</a><a href="#italy" lang="it" title="VPCL Italia - Italiano">IT</a></nav>
+    <nav class="langsel" aria-label="Language / Idioma / Lingua"><a href="#home" lang="en" title="Global - English">EN</a><a href="#spain" lang="es" title="VPCL España - Español">ES</a><a href="#italy" lang="it" title="VPCL Italia - Italiano">IT</a></nav>
     <nav class="main" aria-label="Main">
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="sr-only">News</span></a>
-      <a href="#shop" data-nav="shop" title="Shop" aria-label="Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2L20 8H6"/></svg><span class="sr-only">Shop</span></a>
       <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="sr-only">Calendar</span></a>
-      <span class="nav-disabled" title="European leagues · Coming soon" aria-label="European leagues, coming soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 1 3-1 2 2 3 1-1 3 2 2-3 1-1 3-3-1-2 3-2-2-4 1 1-4-3-2 3-2-1-3z"/></svg><span class="sr-only">European leagues, coming soon</span></span>
-      <a href="#rankings" data-nav="rankings" title="ELO Rankings" aria-label="ELO Rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8 21h8M10 17h4l.6 4H9.4z"/></svg><span class="sr-only">Rankings</span></a>
+</span>
       <a href="#admin" data-nav="admin" title="Admin contact" aria-label="Admin contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg><span class="sr-only">Admin contact</span></a>
       <a href="#register" data-nav="register" title="Register" aria-label="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M4 20c.7-3.2 3-5 6-5s5.3 1.8 6 5M18 5v6M15 8h6"/></svg><span class="sr-only">Register</span></a>
       <a href="#profile" data-nav="profile" title="My player profile" aria-label="My player profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.4-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span class="sr-only">My player profile</span></a>
@@ -493,7 +490,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <div class="wrap">
     <div class="hero">
       <p class="eyebrow">Virtual Pro Club League · EA FC Pro Clubs</p>
-      <h1>Choose your country.<br>Play your <em>league.</em></h1>
+      <h1>Register your club.<br>Play your <em>league.</em></h1><p class="sub"><b>VPCL España Season VII registration closes 15 January 2027</b> · <span id="reg-countdown" aria-live="polite"></span></p><div class="cta" style="margin-bottom:22px"><a class="btn" href="#register">Inscribe tu club / Register your club</a><a class="btn ghost" href="#spain">VPCL España</a><a class="btn ghost" href="#italy">VPCL Italia</a></div>
       <p class="sub">VPCL is a global home for EA FC Pro Clubs leagues. Each country runs its own
       divisions, its own tables and its own story — under one name, one identity, one standard.</p>
       <div class="countries">
@@ -522,15 +519,15 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       </div>
       <div class="stats">
         <div class="stat"><b>+1,544</b><span>players playing VPCL</span></div>
-        <div class="stat"><b>+70</b><span>clubs playing VPCL</span></div>
+        <div class="stat"><b>69</b><span>clubs in Spain Season VI</span></div>
         <div class="stat"><b>+2,643</b><span>matches played in VPCL</span></div>
-      </div>
+      </div><p class="note">Figures checked 20 December 2026: players from EA Clubs club members; clubs and matches from EAFC Stats / TransferPlay history.</p>
     </div>
 
     <section class="block">
       <p class="eyebrow">Supported by</p>
       <h2 class="title">Partner with <em>VPCL</em></h2>
-      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of +1,544 players and +70 clubs. Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
+      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of +1,544 players and 69 clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
       <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
     </section>
     <section class="block">
@@ -686,7 +683,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           y te contamos cómo entrar.</p></article>
       </div>
       <div class="cta" style="margin-top:18px">
-        <a class="btn" href="#division/premier/v">Premier · Temporada V e historial</a>
+        <a class="btn" href="#division/premier/vi">Premier · Temporada VI e historial</a>
         <a class="btn ghost" href="#spain/normativa">Normativa y FAQ</a>
         <a class="btn ghost" href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">VPCL en EAFC Stats</a>
       </div>
@@ -856,16 +853,14 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <p class="eyebrow">VPCL España · Comunicados oficiales</p>
       <h1>Comunicados<br><em>oficiales.</em></h1>
       <p class="sub">Los comunicados de la liga se publican tal cual, sin reescribir ni resumir.
-      Mientras se completa el traslado a la nueva web, el archivo vigente sigue en la web actual.</p>
+      Archivo oficial vigente.</p>
       <div class="cta">
         <a class="btn" href="https://sites.google.com/view/vpcl" target="_blank" rel="noopener">Comunicados en la web actual</a>
         <a class="btn ghost" href="#spain">← Volver a España</a>
       </div>
     </div>
     <section class="block">
-      <p class="note">En la versión final de GitHub Pages, cada comunicado se copiará <b>íntegro y sin
-      modificar</b> desde la web actual, ordenado por fecha. Hasta entonces, el texto que manda es el
-      publicado en la web vigente.</p>
+      
     </section>
     </section>
   </div>
@@ -895,7 +890,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <p class="intro">Iscrizione gratuita, partite alle <b>22:20</b> e inizio il <b>25 gennaio 2027</b>, con gestione su <b>eProClubs</b>. Informazioni e iscrizioni tramite commenti o DM su Instagram.</p>
       <div class="grid2">
         <article class="card"><h3>Statistiche in tempo reale</h3>
-          <p>Statistiche in tempo reale e Squadra della settimana, come nel cartello di VPCL España.</p></article>
+          <p>Statistiche in tempo reale e Squadra della settimana.</p></article>
         <article class="card"><h3>Programma settimanale della lega</h3>
           <p>Programma settimanale della lega, report automatico e iscrizione automatica dei giocatori.</p></article>
       </div>
@@ -949,7 +944,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <!-- ================= COMPETITIONS (EN) ================= -->
 <main class="view" id="view-competitions" lang="en"><div class="wrap">
   <div class="hero"><p class="eyebrow">VPCL · Competitions</p>
-  <h1>Choose your<br><em>country.</em></h1>
+  <h1>VPCL<br><em>competitions.</em></h1>
   <p class="sub">Each country has its own divisions, tables and matchdays, with its full history included. VPCL España is in Spanish and VPCL Italia is in Italian.</p>
   <div class="countries">
     <article class="country"><span class="flag">ES · Spain</span><h2>VPCL España</h2>
@@ -971,7 +966,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <section class="block" aria-labelledby="regposts-title">
     <p class="eyebrow">Registration posts · Inscripciones · Iscrizioni</p>
     <h2 class="title" id="regposts-title">Sign-ups, <em>channel by channel</em></h2>
-    <p class="regintro">The registration posts for VPCL España and VPCL Italia on Instagram, X and TikTok, checked on 19 December 2026. Where a post has not been published or verified yet, we say so — no link is invented.</p>
+    <p class="regintro">The registration posts for VPCL España and VPCL Italia on Instagram, X and TikTok, checked on 19 December 2026.</p>
 
     <h3 class="subhead">VPCL España · Temporada VII</h3>
     <div class="reggrid">
@@ -980,23 +975,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <small>Instagram · @vpcl_spain · <time datetime="2026-12-12">12 December 2026</time></small>
         <h3>Inscripciones abiertas — Temporada VII</h3>
         <p>Season VII registrations open with free registration, real-time statistics, Team of the Week, the weekly programme and automatic reporting and player registration.</p>
-        <p class="regmeta"><b>Current calendar:</b> league starts <b>18 January 2027</b>, Monday to Wednesday at 22:20 CET; registration closes <b>15 January 2027</b>. The original post predates the calendar change and still shows the old 25 January / Monday–Thursday schedule.</p>
+        <p class="regmeta"><b>Current calendar:</b> league starts <b>18 January 2027</b>, Monday to Wednesday at 22:20 CET; registration closes <b>15 January 2027</b>. </p>
         <a class="btn small" href="https://www.instagram.com/p/Dg2IyYfE-fo/" target="_blank" rel="noopener">View the Instagram post</a>
       </article>
-      <article class="newscard regcard pending">
-        <span class="poststatus wait">Not published yet</span>
-        <small>X · @VPCL_Spain</small>
-        <h3>No registration post on X yet</h3>
-        <p>No Season VII registration post was found on X as of 19 December 2026. The exact post will be linked here as soon as it is published.</p>
-        <a class="btn small ghost" href="https://x.com/VPCL_Spain" target="_blank" rel="noopener">Open @VPCL_Spain on X</a>
-      </article>
-      <article class="newscard regcard pending">
-        <span class="poststatus wait">Not published yet</span>
-        <small>TikTok · @vpcl_spain</small>
-        <h3>No registration post on TikTok yet</h3>
-        <p>No Season VII registration post was found on TikTok as of 19 December 2026. The exact post will be linked here as soon as it is published.</p>
-        <a class="btn small ghost" href="https://www.tiktok.com/@vpcl_spain" target="_blank" rel="noopener">Open @vpcl_spain on TikTok</a>
-      </article>
+      
+      
     </div>
 
     <h3 class="subhead">VPCL Italia · Stagione 1</h3>
@@ -1008,18 +991,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <p>Free registration for VPCL Italia Season 1, with matches at 22:20, real-time statistics and Squadra della settimana, managed on eProClubs. <b>Start: 25 January 2027.</b> Information and registration are via comments or DM.</p>
         <a class="btn small" href="https://www.instagram.com/p/DhDOCbTChHX/" target="_blank" rel="noopener">View the Instagram post</a>
       </article>
-      <article class="newscard regcard pending">
-        <span class="poststatus wait">Not verified yet</span>
-        <small>X · Italy</small>
-        <h3>No verified registration post on X yet</h3>
-        <p>No VPCL Italia registration post on X was verified as of 19 December 2026. The exact post will be linked here once it is verified.</p>
-      </article>
-      <article class="newscard regcard pending">
-        <span class="poststatus wait">Not verified yet</span>
-        <small>TikTok · Italy</small>
-        <h3>No verified registration post on TikTok yet</h3>
-        <p>No VPCL Italia TikTok account or registration post was verified as of 19 December 2026. It will be added here once verified.</p>
-      </article>
+      
+      
     </div>
   </section>
   <section class="block"><div class="newsgrid">
@@ -1067,11 +1040,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <main class="view" id="view-calendar" lang="en"><div class="wrap">
   <div class="hero"><p class="eyebrow">VPCL · Calendar</p>
   <h1>Every<br><em>match.</em></h1>
-  <p class="sub">The full VPCL calendar: Spain now, with Italy and the other countries joining as soon as their fixtures are published. Official kick-off: 22:20 CET.</p></div>
+  <p class="sub">VPCL España fixtures and results. Official kick-off: 22:20 CET.</p></div>
   <section class="block">
-    <div class="tabs"><button class="tabbtn on" type="button">Spain</button>
-    <button class="tabbtn" type="button" disabled title="Coming soon">Italy · coming soon</button>
-    <button class="tabbtn" type="button" disabled title="Coming soon">France · coming soon</button></div>
+
     <h3 class="subhead">Latest results - Season VI (history)</h3>
     <div id="cal-upcoming"></div>
     <h3 class="subhead">All matchdays by division</h3>
@@ -1083,7 +1054,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <main class="view" id="view-rankings" lang="en"><div class="wrap">
   <div class="hero"><p class="eyebrow">VPCL · ELO Rankings</p>
   <h1>ELO<br><em>ranking.</em></h1>
-  <p class="sub"><span class="soon">In development - sync pending</span> Club and player ELO for VPCL from EAFC Stats, the official platform for Seasons VI and VII. No figures are published until the real data can be read.</p></div>
+  <p class="sub">Club and player ELO for VPCL from EAFC Stats, the official platform for Seasons VI and VII.</p></div>
   <section class="block">
     <div class="tabs"><button class="tabbtn on" type="button" data-ranktab="clubs">Clubs</button>
     <button class="tabbtn" type="button" data-ranktab="players">Players</button></div>
@@ -1091,12 +1062,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <p class="note"><b>Official EA Clubs ranking:</b> the EA SPORTS FC club ranking lives at
       <a href="https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings" target="_blank" rel="noopener">ea.com · Pro Clubs rankings</a>.
       When you register with VPCL using your EA ID, the site tries to link your profile to that club and to your VPCL club; if EA blocks the lookup, it stays pending verification.</p>
-      <p class="note"><b>Sync pending:</b> EAFC Stats is currently blocking automated access to its data, so we cannot publish the real ELO figures here yet without inventing them. As soon as the platform lets us read them, this table will fill with the ELO of all 69 clubs. In the meantime, the official data lives at <a href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">EAFC Stats · VPCL</a>.</p>
+      <p class="note">Official ELO data: <a href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">EAFC Stats · VPCL</a>.</p>
       <h3 class="subhead">The 69 clubs of Season VI</h3>
       <div class="clubchips" id="rank-clublist"></div>
     </div>
     <div id="rank-players" hidden>
-      <p class="note"><b>Sync pending:</b> the player ELO ranking will also come from EAFC Stats as soon as the platform lets us read its data. We do not publish estimated figures.</p>
+      <p class="note">Player ELO is published on EAFC Stats.</p>
     </div>
   </section>
 </div></main>
@@ -1151,7 +1122,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   If you are a player, pick your <b>3 positions</b> and enter <b>your own EA ID</b> (the player's, not a club's). Your club is optional: only add it if you already have one; if you are looking for a club, no club is assigned or shown. When you add a club, the site checks the link in EA Clubs, from the
   <a href="https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings" target="_blank" rel="noopener" style="color:var(--pink2);font-weight:700">official EA ranking</a>.
   You start with the <b>Player</b> role; only the website admin can promote you to <b>Manager</b>.
-  Every EA Clubs player already has a <b>bot account</b> waiting on this site: register with that exact EA ID/gamertag and that bot account (with its VPCL ID, club and EA data) is assigned to you, pending admin approval. Never played Clubs yet? Register with your <b>PSN, Xbox, Steam or Origin ID</b> instead; it stays <b>pending admin verification</b> (there is no automatic platform verification). Registration creates your VPCL ID and your link request stays pending until the admin approves it. Your password is never shown on your card.</p></div>
+  Every EA Clubs player already has a <b>pre-created profile</b> waiting on this site: register with that exact EA ID/gamertag and that pre-created profile (with its VPCL ID, club and EA data) is assigned to you, pending admin approval. Never played Clubs yet? Register with your <b>PSN, Xbox, Steam or Origin ID</b> instead; it stays <b>pending admin verification</b> (there is no automatic platform verification). Registration creates your VPCL ID and your link request stays pending until the admin approves it. Your password is never shown on your card.</p></div>
   <section class="block">
     <div class="step" id="auth-box">
         <div class="step-head"><span class="step-num">↪</span><div>
@@ -1205,8 +1176,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           <h3>Your player details</h3><p>Your own EA ID and your 3 positions in order of preference: the 1st is your main position. Club is optional.</p></div></div>
         <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
           <div style="grid-column:1/-1"><label for="reg-identity">How do you register?</label>
-            <select id="reg-identity"><option value="ea">I play EA Clubs — with my EA ID / gamertag (claims my bot account)</option><option value="platform">I haven't played Clubs yet — with my PSN / Xbox / Steam / Origin ID</option></select>
-            <p class="fieldhint">EA Clubs players: your bot account is assigned to you when you register with the exact ID that appears in EA Clubs. No Clubs yet: your platform ID is checked by the admin manually — it is <b>not</b> verified automatically.</p></div>
+            <select id="reg-identity"><option value="ea">I play EA Clubs — with my EA ID / gamertag (claims my pre-created profile)</option><option value="platform">I haven't played Clubs yet — with my PSN / Xbox / Steam / Origin ID</option></select>
+            <p class="fieldhint">EA Clubs players: your pre-created profile is assigned to you when you register with the exact ID that appears in EA Clubs. No Clubs yet: your platform ID is checked by the admin manually — it is <b>not</b> verified automatically.</p></div>
           <div id="reg-ea-wrap"><label for="reg-nick">Your EA ID (player)</label>
             <input id="reg-nick" autocomplete="username" placeholder="Your exact player EA ID">
             <p class="fieldhint">Your personal ID, the one you play Clubs with — not your club's ID or name.</p></div>
@@ -1233,7 +1204,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           </div>
           <p class="fieldhint">Your profile always shows <b>your player EA ID</b>, never a club ID. If you are looking for a club, no club is assigned or shown.
           Only if you say you already have a club and add its name (optional) does the site check that club's public EA Clubs squad for your ID.
-          Requesting approval creates your <b>VPCL profile</b> with its own ID, <b>pending approval</b> by the admin. If a bot account exists for your EA ID, it is assigned to your account when you register.</p>
+          Requesting approval creates your <b>VPCL profile</b> with its own ID, <b>pending approval</b> by the admin. If a pre-created profile exists for your EA ID, it is assigned to your account when you register.</p>
           <div class="profilecard" id="reg-profile" hidden></div>
         </div>
         <div class="poshead"><b>Pick your 3 positions</b>
@@ -1243,26 +1214,26 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           <button class="posnode" type="button" data-pos="EI" style="left:16%;top:11%" aria-pressed="false" title="EI · Left winger">EI<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="DC" style="left:50%;top:9%" aria-pressed="false" title="DC · Striker">DC<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="ED" style="left:84%;top:11%" aria-pressed="false" title="ED · Right winger">ED<span class="ord"></span></button>
-          <button class="posnode" type="button" data-pos="MCO" style="left:50%;top:28%" aria-pressed="false" title="MCO · Attacking midfielder">MCO<span class="ord"></span></button>
+          <button class="posnode" type="button" data-pos="MCO" style="left:50%;top:28%" aria-pressed="false" title="MCO · Mediapunta">MCO<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="MI" style="left:16%;top:45%" aria-pressed="false" title="MI · Left midfielder">MI<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="MC" style="left:50%;top:47%" aria-pressed="false" title="MC · Central midfielder">MC<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="MD" style="left:84%;top:45%" aria-pressed="false" title="MD · Right midfielder">MD<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="MCD" style="left:50%;top:64%" aria-pressed="false" title="MCD · Defensive midfielder">MCD<span class="ord"></span></button>
-          <button class="posnode" type="button" data-pos="LB" style="left:14%;top:79%" aria-pressed="false" title="LB · Left back">LB<span class="ord"></span></button>
+          <button class="posnode" type="button" data-pos="LI" style="left:14%;top:79%" aria-pressed="false" title="LI · Lateral izquierdo">LI<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="CB" style="left:50%;top:81%" aria-pressed="false" title="CB · Centre back">CB<span class="ord"></span></button>
           <button class="posnode" type="button" data-pos="RB" style="left:86%;top:79%" aria-pressed="false" title="RB · Right back">RB<span class="ord"></span></button>
-          <button class="posnode" type="button" data-pos="GK" style="left:50%;top:93%" aria-pressed="false" title="GK · Goalkeeper">GK<span class="ord"></span></button>
+          <button class="posnode" type="button" data-pos="POR" style="left:50%;top:93%" aria-pressed="false" title="POR · Portero">POR<span class="ord"></span></button>
         </div>
         <div class="poschips" role="group" aria-label="Position list">
-          <button class="poschip" type="button" data-pos="GK" aria-pressed="false"><b>GK</b><span>Goalkeeper</span><span class="ord"></span></button>
-          <button class="poschip" type="button" data-pos="LB" aria-pressed="false"><b>LB</b><span>Left back</span><span class="ord"></span></button>
+          <button class="poschip" type="button" data-pos="POR" aria-pressed="false"><b>POR</b><span>Portero</span><span class="ord"></span></button>
+          <button class="poschip" type="button" data-pos="LI" aria-pressed="false"><b>LI</b><span>Lateral izquierdo</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="CB" aria-pressed="false"><b>CB</b><span>Centre back</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="RB" aria-pressed="false"><b>RB</b><span>Right back</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="MCD" aria-pressed="false"><b>MCD</b><span>Defensive midfielder</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="MI" aria-pressed="false"><b>MI</b><span>Left midfielder</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="MD" aria-pressed="false"><b>MD</b><span>Right midfielder</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="MC" aria-pressed="false"><b>MC</b><span>Central midfielder</span><span class="ord"></span></button>
-          <button class="poschip" type="button" data-pos="MCO" aria-pressed="false"><b>MCO</b><span>Attacking midfielder</span><span class="ord"></span></button>
+          <button class="poschip" type="button" data-pos="MCO" aria-pressed="false"><b>MCO</b><span>Mediapunta</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="EI" aria-pressed="false"><b>EI</b><span>Left winger</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="ED" aria-pressed="false"><b>ED</b><span>Right winger</span><span class="ord"></span></button>
           <button class="poschip" type="button" data-pos="DC" aria-pressed="false"><b>DC</b><span>Striker</span><span class="ord"></span></button>
@@ -1338,7 +1309,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h2>Why we use it</h2>
     <p>To create and secure your VPCL account, review and approve the link between your EA ID and your club, assign Player/Manager roles, organise competitions, publish tables and results, prevent abuse, and answer your messages. The legal bases are your consent when you register, the steps needed to run the competition you asked to join, and VPCL's legitimate interest in keeping the league fair and secure.</p>
     <h2>Where it is stored</h2>
-    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Your password is handled by Supabase Auth and is never visible to the admin; use "Forgot password?" on the Register page to reset it by email. Your browser only keeps your signed-in session and, briefly during email confirmation, your pending registration details. This website itself is hosted on <b>GitHub Pages</b>. Fonts are loaded from <b>Google Fonts</b>. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies.</p>
+    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Your password is handled by Supabase Auth and is never visible to the admin; use "Forgot password?" on the Register page to reset it by email. Your browser only keeps your signed-in session and, briefly during email confirmation, your pending registration details. This website itself is hosted on <b>GitHub Pages</b>. Fonts are system fonts loaded locally by your browser. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies.</p>
     <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link <b>pending admin approval</b>. Only the website admin (Didac Mariscal), verified on the server, can approve links, verify platform IDs or grant the Manager role. Optional contacts (Discord, X, Instagram, phone) are visible only to you and the admin, never published.</p>
     <p>We do not sell personal data and this site does not use advertising or analytics trackers.</p>
     <h2>How long we keep it</h2>
@@ -1346,7 +1317,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h2>Your rights</h2>
     <p>You may request access, correction, deletion, restriction, portability and objection to the processing of your personal data, and withdraw consent where processing is based on consent. Write to <a href="mailto:virtualproclubsleague.official@gmail.com">virtualproclubsleague.official@gmail.com</a>. You may also complain to your national data-protection authority (in Spain, the AEPD).</p>
     <h2>Children</h2>
-    <p>VPCL competitions are aimed at adult players. If you are under the age required in your country to consent to online services, only register with the involvement of a parent or legal guardian.</p>
+    <p>Minimum age to register on this website: <b>14 in Spain</b> (digital consent age) and the applicable age in your country. Under that age, do not register; a parent or legal guardian must contact VPCL first. VPCL may delete accounts that do not meet this rule.</p><h2>Resumen en español</h2><p lang="es">Responsable: VPCL, administrada por Didac Mariscal. Contacto: virtualproclubsleague.official@gmail.com. Usamos los datos de registro para crear tu cuenta, vincular tu EA ID a tu club con aprobación del admin y organizar la competición. No vendemos datos ni usamos publicidad o analítica. Puedes pedir acceso, corrección o borrado por email. Edad mínima web en España: 14 años.</p><h2>Riassunto in italiano</h2><p lang="it">Titolare: VPCL, amministrata da Didac Mariscal. Contatto: virtualproclubsleague.official@gmail.com. Usiamo i dati di registrazione per creare l’account, collegare l’EA ID al club con approvazione admin e organizzare la competizione. Non vendiamo dati né usiamo pubblicità o analytics. Puoi chiedere accesso, correzione o cancellazione via email.</p>
     <h2>Changes</h2>
     <p>If this policy changes, the new version will be published on this page with its update date. Material changes to how accounts work will also be announced through VPCL's official channels.</p>
   </section>
@@ -1368,12 +1339,13 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     </ul>
     <p>These are strictly necessary for the account features you request. Rejecting in the banner does not block the site: it simply records that you do not want non-essential storage, and VPCL will not add any without asking again.</p>
     <h2>Third-party services</h2>
-    <p>Loading this site contacts GitHub Pages (hosting) and Google Fonts, which may process technical data such as your IP address. Following links to Instagram, X, TikTok, YouTube, Discord, EA, EAFC Stats or TransferPlay means those services may set their own cookies under their own policies.</p>
+    <p>Loading this site contacts GitHub Pages (hosting), which may process technical data such as your IP address. Following links to Instagram, X, TikTok, YouTube, Discord, EA, EAFC Stats or TransferPlay means those services may set their own cookies under their own policies.</p>
     <h2>Change your choice</h2>
     <p>Use <b>Cookie settings</b> in the footer at any time to see the banner again and change your choice. You can also delete cookies and site data in your browser settings; doing so will sign you out on this device (your Supabase account itself is deleted only on request, see the Privacy Policy).</p>
   </section>
 </div></main>
 
+<main class="view" id="view-transparency" lang="en"><div class="wrap legal"><div class="hero"><p class="eyebrow">VPCL · Transparency</p><h1>Transparency<br><em>&amp; legal notice.</em></h1><p class="sub">Figures checked 20 December 2026.</p></div><section class="block"><h2>Season VII accounts</h2><p>Income: <b>0 €</b>. Expenses: <b>8 €</b> (X subscription). Balance: <b>−8 €</b>. Sponsor funds, if received, are kept separately by the CEO, spent on league systems, prizes and casters, and documented with images/receipts for sponsors.</p><h2>Legal notice</h2><p>VPCL (Virtual Pro Clubs League) is a community EA FC Pro Clubs league administered by Didac Mariscal. Contact: <a href="mailto:virtualproclubsleague.official@gmail.com">virtualproclubsleague.official@gmail.com</a>. Not affiliated with or sponsored by Electronic Arts Inc. No shop or paid subscription is on sale on this website at present; playing VPCL is free.</p><p lang="es"><b>Aviso legal:</b> VPCL es una liga comunitaria administrada por Didac Mariscal; contacto virtualproclubsleague.official@gmail.com. Sin tienda ni suscripciones de pago en venta actualmente.</p><p lang="it"><b>Avviso legale:</b> VPCL è una lega community amministrata da Didac Mariscal; contatto virtualproclubsleague.official@gmail.com. Nessun negozio o abbonamento a pagamento in vendita al momento.</p></section></div></main>
 <!-- ================= PLAYER PROFILE (EN) ================= -->
 <main class="view" id="view-profile" lang="en"><div class="wrap">
   <div class="hero"><p class="eyebrow">VPCL · Player profile</p>
@@ -1387,7 +1359,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <div class="cta" style="margin-top:16px">
       <a class="btn small" href="#register">Register / Sign in</a>
       <a class="btn ghost small" href="#competitions">Competitions</a>
-      <a class="btn ghost small" href="#rankings">Rankings</a>
+      <a class="btn ghost small" href="#transparency">Transparency</a>
     </div>
   </section>
 </div></main>
@@ -1410,7 +1382,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           <li><a href="#news">News</a></li>
           <li><a href="#calendar">Calendar</a></li>
           <li><a href="#rankings">Rankings</a></li>
-          <li><a href="#shop">Shop</a></li>
+          <li></li>
         </ul>
       </nav>
       <nav aria-label="Join VPCL">
@@ -1426,7 +1398,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <h3>Legal</h3>
         <ul class="footlinks">
           <li><a href="#privacy">Privacy Policy</a></li>
-          <li><a href="#cookies">Cookie Policy</a></li>
+          <li><a href="#cookies">Cookie Policy</a></li><li><a href="#transparency">Transparency &amp; legal notice</a></li>
           <li><button type="button" id="cookie-settings">Cookie settings</button></li>
         </ul>
       </nav>
@@ -2123,7 +2095,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   window.__vpclPlayerId=vpclId;
   function profileText(pr,head){
     var vc=vpclClub(pr.club);
-    return head+'\nYour VPCL ID (player): '+pr.id+(pr.identityType==='platform'?'\nPlatform ID ('+pr.platform+', pending admin verification — not verified automatically): '+pr.platformId:'\nYour EA ID (player): '+pr.eaId)+(pr.playerBotId?'\nPlayer bot account assigned: '+pr.playerBotId+(pr.botClub?' (EA club: '+pr.botClub+')':''):'')+
+    return head+'\nYour VPCL ID (player): '+pr.id+(pr.identityType==='platform'?'\nPlatform ID ('+pr.platform+', pending admin verification — not verified automatically): '+pr.platformId:'\nYour EA ID (player): '+pr.eaId)+(pr.playerBotId?'\nPlayer pre-created profile assigned: '+pr.playerBotId+(pr.botClub?' (EA club: '+pr.botClub+')':''):'')+
       (pr.club?'\nClub in EA Clubs: '+pr.club+'\nVPCL club: '+(vc?vc.name+' ('+vc.tier+' '+vc.division+', VPCL Spain)':'—'):'\nSituation: '+(pr.situation||'Looking for a club')+' (no club assigned)')+
       (pr.email?'\nEmail: '+pr.email:'')+
       (pr.positions&&pr.positions.length?'\nPositions: '+pr.positions.join(' · '):'')+(pr.discord?'\nDiscord: '+pr.discord:'')+(pr.twitter?'\nTwitter/X: '+pr.twitter:'')+(pr.instagram?'\nInstagram: '+pr.instagram:'')+(pr.phone?'\nPhone: '+pr.phone:'')+
@@ -2135,7 +2107,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     var box=document.getElementById('reg-profile'); if(!box||!pr)return;
     var vc=vpclClub(pr.club);
     box.hidden=false;
-    box.innerHTML='Your VPCL ID: <span class="pid">'+esc(pr.id)+'</span> · '+(pr.identityType==='platform'?esc(pr.platform)+' ID (pending admin verification): <b>'+esc(pr.platformId)+'</b>':'Your EA ID (player): <b>'+esc(pr.eaId)+'</b>')+(pr.playerBotId?'<br>Player bot account assigned to you: <b>'+esc(pr.playerBotId)+'</b>'+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
+    box.innerHTML='Your VPCL ID: <span class="pid">'+esc(pr.id)+'</span> · '+(pr.identityType==='platform'?esc(pr.platform)+' ID (pending admin verification): <b>'+esc(pr.platformId)+'</b>':'Your EA ID (player): <b>'+esc(pr.eaId)+'</b>')+(pr.playerBotId?'<br>Player pre-created profile assigned to you: <b>'+esc(pr.playerBotId)+'</b>'+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
       (pr.club?' → '+(vc?crestImg(vc.name)+' <b>'+esc(vc.name)+'</b> ('+esc(vc.tier)+' '+esc(vc.division)+')':'<b>'+esc(pr.club)+'</b>'):' · '+esc(pr.situation||'Looking for a club')+' · no club assigned')+
       '<br>Link: <span class="statebadge '+(pr.state==='Approved'?'ok':pr.state==='Rejected'?'no':'')+'">'+esc(pr.state)+'</span>'+
       ' <span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">Role: '+esc(pr.role)+'</span>'+
@@ -2155,7 +2127,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         (vc?' · '+esc(vc.tier)+' '+esc(vc.division)+' · VPCL Spain':' · EA club with no VPCL division detected')):'<b style="color:#fff">'+esc(pr.situation||'Looking for a club')+'</b> · no club assigned')+
         (pr.email?'<br>Email: '+esc(pr.email):'')+
         (pr.positions&&pr.positions.length?'<br>Positions: '+esc(pr.positions.join(' · ')):'')+
-        (pr.identityType==='platform'?'<br>Platform ID: '+esc(pr.platform)+' · '+esc(pr.platformId)+' · <b>pending admin verification</b>':'')+(pr.playerBotId?'<br>Player bot account: '+esc(pr.playerBotId)+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
+        (pr.identityType==='platform'?'<br>Platform ID: '+esc(pr.platform)+' · '+esc(pr.platformId)+' · <b>pending admin verification</b>':'')+(pr.playerBotId?'<br>Player pre-created profile: '+esc(pr.playerBotId)+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
         '<br>EA verification: '+esc(pr.eaStatus)+(pr.eaStats?'<br>EA stats: '+esc(JSON.stringify(pr.eaStats)):'<br>EA stats: pending verification')+((pr.botId&&(pr.role==='Manager'||pr.claimClub))?'<br>Club placeholder (separate): '+esc(pr.botId):'')+'</p>'+
         '<div class="qactions">'+
         (pr.state!=='Approved'?'<button type="button" class="accept" data-decide="Approved" data-i="'+i+'">Accept link</button>':'')+
@@ -2224,7 +2196,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
   window.__vpclContacts=function(){var g=function(id){var e=document.getElementById(id);return e?e.value.trim():'';};
     return {discord:g('reg-discord'),twitter:g('reg-twitter'),instagram:g('reg-instagram'),phone:g('reg-phone')};};
-  /* Identity: EA Clubs ID (claims the player's bot account) or, for players
+  /* Identity: EA Clubs ID (claims the player's pre-created profile) or, for players
      who have not played Clubs yet, a PSN/Xbox/Steam/Origin ID that stays
      pending admin verification. Never fake automatic verification. */
   window.__vpclIdentity=function(){
@@ -2239,7 +2211,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     return {identityType:'ea',platform:'',platformId:'',displayId:ea,platformState:''};
   };
   function botClaims(){try{return JSON.parse(localStorage.getItem('vpcl_bot_claims')||'{}');}catch(e){return {};}}
-  /* Local seed of player bot accounts (player-bots.js); the server copy in
+  /* Local seed of player pre-created profiles (player-bots.js); the server copy in
      Supabase player_placeholders is the source of truth when connected. */
   function findPlayerBot(eaId){
     var bots=window.VPCL_PLAYER_BOTS||[],claims=botClaims();
@@ -2312,7 +2284,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         '\nEA ranking: https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings'+
         '\nRole: Player (Manager is granted by the admin only)'+
         (function(){var pr=profiles.filter(function(x){return normName(x.eaId)===normName(ident.displayId);})[0];
-          return pr?'\nVPCL ID: '+pr.id+(pr.playerBotId?'\nPlayer bot account assigned: '+pr.playerBotId:'')+'\nLink status: '+pr.state:'\nVPCL ID: created when you request the link';})()+
+          return pr?'\nVPCL ID: '+pr.id+(pr.playerBotId?'\nPlayer pre-created profile assigned: '+pr.playerBotId:'')+'\nLink status: '+pr.state:'\nVPCL ID: created when you request the link';})()+
         '\nPositions: '+(positions.length?positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '):'— (pick 3)')+
         '\nSituation: '+v('reg-busca');
       }else{
@@ -2481,7 +2453,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies'];
+var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies'];
 var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','registro':'register','perfil':'profile','player':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
@@ -2536,5 +2508,6 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js"></script>
 <script src="auth.js"></script>
+<script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';document.documentElement.lang=h==='spain'?'es':h==='italy'?'it':'en';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 </body>
 </html>

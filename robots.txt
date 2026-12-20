@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vpcl-official.github.io/sitemap.xml

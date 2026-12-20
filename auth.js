@@ -26,9 +26,9 @@
     if(!s){page.innerHTML='<p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>';return;}
     var contacts=[s.discord?'Discord: <b>'+esc(s.discord)+'</b>':'',s.twitter?'Twitter/X: <b>'+esc(s.twitter)+'</b>':'',
       s.instagram?'Instagram: <b>'+esc(s.instagram)+'</b>':'',s.phone?'Phone: <b>'+esc(s.phone)+'</b>':''].filter(Boolean);
-    page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.email)+'</b>'+
+    page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.platformId||s.email)+'</b>'+
       '<p style="line-height:1.9;margin:14px 0 0">'+
-      'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>Your EA ID (player): <b>'+esc(s.eaId||'—')+'</b><br>'+(s.club?'Club: <b>'+esc(s.club)+'</b><br>':'Situation: <b>'+esc(s.situation||'Looking for a club')+'</b> · no club assigned<br>')+
+      'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>'+(s.identityType==='platform'?esc(s.platform||'Platform')+' ID: <b>'+esc(s.platformId||'—')+'</b> · '+esc(s.platformState||'Pending verification')+' (admin checks it manually; not verified automatically)<br>':'Your EA ID (player): <b>'+esc(s.eaId||'—')+'</b><br>')+(s.playerBotId?'Player bot account assigned to you: <b>'+esc(s.playerBotId)+'</b>'+(s.botClub?' · EA club '+esc(s.botClub):'')+'<br>':'')+(s.club?'Club: <b>'+esc(s.club)+'</b><br>':'Situation: <b>'+esc(s.situation||'Looking for a club')+'</b> · no club assigned<br>')+
       'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
       'EA link: <span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span><br>'+
       'Email: '+esc(s.email)+
@@ -41,7 +41,7 @@
     if(!s){box.hidden=true;gateAdmin(false);return;}
     box.hidden=false;
     box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+
-      (s.eaId?' · Your EA ID (player) <b>'+esc(s.eaId)+'</b>':'')+(s.club?'<br>Club: '+esc(s.club):'<br>'+esc(s.situation||'Looking for a club')+' · no club assigned')+
+      (s.identityType==='platform'?' · '+esc(s.platform||'Platform')+' ID <b>'+esc(s.platformId||'')+'</b> · '+esc(s.platformState||'Pending verification'):(s.eaId?' · Your EA ID (player) <b>'+esc(s.eaId)+'</b>':''))+(s.playerBotId?'<br>Player bot account assigned: '+esc(s.playerBotId):'')+(s.club?'<br>Club: '+esc(s.club):'<br>'+esc(s.situation||'Looking for a club')+' · no club assigned')+
       ((s.discord||s.twitter||s.instagram||s.phone)?'<br>Contact: '+[s.discord?'Discord '+esc(s.discord):'',s.twitter?'X '+esc(s.twitter):'',s.instagram?'Instagram '+esc(s.instagram):'',s.phone?'Phone '+esc(s.phone):''].filter(Boolean).join(' · '):'')+'<br>Role: '+esc(s.role||'Player')+' · EA link: '+esc(s.linkState||'Pending approval')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'')+'<br><a href="#profile" style="color:var(--pink2);font-weight:700">View my player profile</a>';
     /* Admin panel only with a profile freshly read from the server in this
@@ -86,32 +86,85 @@
       body:JSON.stringify(row)}).catch(function(e){
       /* Contact columns may not exist yet in Supabase: never lose the
          registration over optional contacts; retry without them. */
-      if(/discord|twitter|instagram|phone|situation|column|schema cache/i.test(e.message)){
+      if(/discord|twitter|instagram|phone|situation|platform|player_bot|identity|column|schema cache/i.test(e.message)){
         var r2=Object.assign({},row);delete r2.discord;delete r2.twitter;delete r2.instagram;delete r2.phone;delete r2.situation;
+        delete r2.identity_type;delete r2.platform;delete r2.platform_id;delete r2.platform_state;delete r2.player_bot_id;
         return sb('/rest/v1/profiles',{method:'POST',headers:{Prefer:represent?'return=representation':'resolution=merge-duplicates'},
           body:JSON.stringify(r2)});
       }
       throw e;
     });
   }
+  function normId(x){return String(x||'').trim().toLowerCase();}
+  /* Player bot account (placeholder) waiting for this EA ID, if any.
+     Public read in Supabase; claiming itself is the RPC below, which only
+     succeeds for the signed-in owner of a profile with that exact EA ID. */
+  function lookupPlayerBot(eaId){
+    if(!server||!eaId)return Promise.resolve(null);
+    return sb('/rest/v1/player_placeholders?ea_id_norm=eq.'+encodeURIComponent(normId(eaId))+
+      '&claimed_by=is.null&select=*').then(function(rows){return (rows&&rows[0])||null;})
+      .catch(function(){return null;});
+  }
+  function claimPlayerBot(botId){
+    if(!server||!botId)return Promise.resolve(null);
+    return sb('/rest/v1/rpc/claim_player_placeholder',{method:'POST',
+      body:JSON.stringify({p_bot_id:botId})}).catch(function(){return null;});
+  }
+  function applyBot(extra,bot){
+    if(!bot)return extra;
+    extra.playerBotId=bot.bot_id;
+    if(bot.vpcl_id)extra.vpclId=bot.vpcl_id;
+    extra.botClub=bot.club||'';
+    if(!extra.club&&bot.club&&(extra.situation==='I already have a club'||extra.claimClub))extra.club=bot.club;
+    if(!extra.eaStats&&bot.ea_stats)extra.eaStats=bot.ea_stats;
+    return extra;
+  }
+  function profileRow(userId,email,extra){
+    var platform=extra.identityType==='platform';
+    return {id:userId,email:email,vpcl_id:cleanVpclId(extra.vpclId),
+      ea_id:platform?null:(extra.eaId||null),
+      identity_type:platform?'platform':'ea',
+      platform:platform?(extra.platform||null):null,
+      platform_id:platform?(extra.platformId||null):null,
+      platform_state:platform?'Pending verification':'Not applicable',
+      player_bot_id:extra.playerBotId||null,
+      club:extra.situation&&extra.situation!=='I already have a club'&&!extra.claimClub?null:(extra.club||null),
+      situation:extra.situation||(extra.club?'I already have a club':'Looking for a club'),
+      bot_id:extra.claimClub?(extra.botId||null):null,ea_stats:extra.eaStats||null,
+      discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,
+      role:'Player',link_state:'Pending approval'};
+  }
+  function sessionFromRow(user,pr,extra){
+    extra=extra||{};
+    return {email:user.email,access_token:user.access_token,verified:true,
+      vpclId:pr.vpcl_id,eaId:pr.ea_id,
+      identityType:pr.identity_type||extra.identityType||'ea',
+      platform:pr.platform||extra.platform||'',platformId:pr.platform_id||extra.platformId||'',
+      platformState:pr.platform_state||extra.platformState||'',
+      playerBotId:pr.player_bot_id||extra.playerBotId||'',botClub:extra.botClub||'',
+      club:pr.situation&&pr.situation!=='I already have a club'&&pr.role!=='Manager'?null:pr.club,
+      situation:pr.situation||(pr.club?'I already have a club':'Looking for a club'),
+      discord:pr.discord||'',twitter:pr.twitter||'',instagram:pr.instagram||'',phone:pr.phone||'',
+      role:pr.role||'Player',linkState:pr.link_state||'Pending approval',
+      botId:pr.role==='Manager'?pr.bot_id:null,claimClub:pr.role==='Manager'};
+  }
   function serverProfile(user){
     return sb('/rest/v1/profiles?id=eq.'+user.id+'&select=*').then(function(rows){
       var pr=rows&&rows[0];
-      if(pr)return {email:user.email,access_token:user.access_token,verified:true,vpclId:pr.vpcl_id,eaId:pr.ea_id,club:pr.situation&&pr.situation!=='I already have a club'&&pr.role!=='Manager'?null:pr.club,situation:pr.situation||(pr.club?'I already have a club':'Looking for a club'),
-        discord:pr.discord||'',twitter:pr.twitter||'',instagram:pr.instagram||'',phone:pr.phone||'',role:pr.role||'Player',linkState:pr.link_state||'Pending approval',botId:pr.role==='Manager'?pr.bot_id:null,claimClub:pr.role==='Manager'};
+      if(pr)return sessionFromRow(user,pr);
       /* Email-confirmation flow: signup had no session, so the profile row
          was never created. Create it now from the pending registration. */
       var pend=pendingProfile(user.email)||{};
       setSession({email:user.email,access_token:user.access_token});
-      var row={id:user.id,email:user.email,vpcl_id:cleanVpclId(pend.vpclId),ea_id:pend.eaId||null,
-          club:pend.situation&&pend.situation!=='I already have a club'&&!pend.claimClub?null:(pend.club||null),situation:pend.situation||(pend.club?'I already have a club':'Looking for a club'),bot_id:pend.claimClub?(pend.botId||null):null,ea_stats:pend.eaStats||null,
-          discord:pend.discord||null,twitter:pend.twitter||null,instagram:pend.instagram||null,phone:pend.phone||null,
-          role:'Player',link_state:'Pending approval'};
-      return insertProfile(row,true).then(function(created){
-        try{localStorage.removeItem('vpcl_pending_profile');}catch(e){}
-        var c=(created&&created[0])||{};
-        return {email:user.email,access_token:user.access_token,verified:true,vpclId:c.vpcl_id,eaId:c.ea_id,club:pend.situation&&pend.situation!=='I already have a club'&&!pend.claimClub?null:c.club,situation:c.situation||pend.situation||(c.club?'I already have a club':'Looking for a club'),
-          discord:c.discord||pend.discord||'',twitter:c.twitter||pend.twitter||'',instagram:c.instagram||pend.instagram||'',phone:c.phone||pend.phone||'',role:c.role||'Player',linkState:c.link_state||'Pending approval',botId:pend.claimClub?c.bot_id:null,claimClub:!!pend.claimClub};
+      return lookupPlayerBot(pend.identityType==='platform'?null:pend.eaId).then(function(bot){
+        applyBot(pend,bot);
+        return insertProfile(profileRow(user.id,user.email,pend),true).then(function(created){
+          try{localStorage.removeItem('vpcl_pending_profile');}catch(e){}
+          var c=(created&&created[0])||{};
+          return claimPlayerBot(pend.playerBotId).then(function(){
+            return sessionFromRow(user,Object.assign({},c,{vpcl_id:c.vpcl_id||pend.vpclId}),pend);
+          });
+        });
       });
     });
   }
@@ -120,21 +173,25 @@
     sb('/rest/v1/profiles?select=*&order=created_at.asc').then(function(rows){
       if(!rows||!rows.length){q.innerHTML='<p class="note" style="margin:0">No requests yet.</p>';return;}
       q.innerHTML=rows.map(function(pr){
-        return '<article class="qitem"><div class="qitem-head"><span class="pid">'+esc(pr.vpcl_id||'')+'</span><b>'+esc(pr.ea_id||'')+'</b>'+
+        return '<article class="qitem"><div class="qitem-head"><span class="pid">'+esc(pr.vpcl_id||'')+'</span><b>'+esc(pr.ea_id||pr.platform_id||'')+'</b>'+
         '<span class="statebadge '+(pr.link_state==='Approved'?'ok':pr.link_state==='Rejected'?'no':'')+'">'+esc(pr.link_state)+'</span>'+
         '<span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">'+esc(pr.role)+'</span></div>'+
         '<p>'+(pr.club&&(!pr.situation||pr.situation==='I already have a club'||pr.role==='Manager')?'<b style="color:#fff">'+esc(pr.club)+'</b>':'<b style="color:#fff">'+esc(pr.situation||'Looking for a club')+'</b> · no club assigned')+'<br>Email: '+esc(pr.email)+((pr.discord||pr.twitter||pr.instagram||pr.phone)?'<br>Contact: '+[pr.discord?'Discord '+esc(pr.discord):'',pr.twitter?'X '+esc(pr.twitter):'',pr.instagram?'Instagram '+esc(pr.instagram):'',pr.phone?'Phone '+esc(pr.phone):''].filter(Boolean).join(' · '):'')+
+        (pr.identity_type==='platform'?'<br>Platform ID: '+esc(pr.platform||'')+' · '+esc(pr.platform_id||'')+' · <b>'+esc(pr.platform_state||'Pending verification')+'</b> (manual admin check)':'')+
+        (pr.player_bot_id?'<br>Player bot account assigned: '+esc(pr.player_bot_id):'')+
         ((pr.bot_id&&pr.role==='Manager')?'<br>Club placeholder (separate): '+esc(pr.bot_id):'')+'</p>'+
         '<div class="qactions">'+
         (pr.link_state!=='Approved'?'<button type="button" class="accept" data-srv="Approved" data-id="'+esc(pr.id)+'">Accept link</button>':'')+
         (pr.link_state!=='Rejected'?'<button type="button" class="reject" data-srv="Rejected" data-id="'+esc(pr.id)+'">Reject</button>':'')+
         (pr.link_state==='Approved'&&pr.role==='Player'?'<button type="button" class="manager" data-srvrole="Manager" data-id="'+esc(pr.id)+'">Promote to Manager</button>':'')+
         (pr.role==='Manager'?'<button type="button" data-srvrole="Player" data-id="'+esc(pr.id)+'">Back to Player</button>':'')+
+        (pr.identity_type==='platform'&&pr.platform_state!=='Verified'?'<button type="button" class="accept" data-srvplatform="Verified" data-id="'+esc(pr.id)+'">Verify platform ID</button>':'')+
+        (pr.identity_type==='platform'&&pr.platform_state!=='Rejected'?'<button type="button" class="reject" data-srvplatform="Rejected" data-id="'+esc(pr.id)+'">Reject platform ID</button>':'')+
         '</div></article>';
       }).join('');
-      q.querySelectorAll('[data-srv],[data-srvrole]').forEach(function(b){
+      q.querySelectorAll('[data-srv],[data-srvrole],[data-srvplatform]').forEach(function(b){
         b.addEventListener('click',function(){
-          var patch=b.dataset.srv?{link_state:b.dataset.srv}:{role:b.dataset.srvrole};
+          var patch=b.dataset.srv?{link_state:b.dataset.srv}:(b.dataset.srvplatform?{platform_state:b.dataset.srvplatform}:{role:b.dataset.srvrole});
           if(patch.link_state==='Rejected')patch.role='Player';
           sb('/rest/v1/profiles?id=eq.'+b.dataset.id,{method:'PATCH',headers:{Prefer:'return=minimal'},
             body:JSON.stringify(patch)}).then(renderServerQueue)
@@ -157,7 +214,7 @@
     if(!acc){status('No account with that email on this device. Register below first.');return;}
     hash(pw,acc.salt).then(function(h){
       if(h!==acc.hash){status('Wrong password.');return;}
-      var s={email:acc.email,vpclId:cleanVpclId(acc.vpclId),eaId:acc.eaId,club:acc.situation&&acc.situation!=='I already have a club'&&!acc.claimClub?null:acc.club,situation:acc.situation||(acc.club?'I already have a club':'Looking for a club'),role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,discord:acc.discord||'',twitter:acc.twitter||'',instagram:acc.instagram||'',phone:acc.phone||'',claimClub:!!acc.claimClub};
+      var s={email:acc.email,vpclId:cleanVpclId(acc.vpclId),eaId:acc.identityType==='platform'?null:acc.eaId,identityType:acc.identityType||'ea',platform:acc.platform||'',platformId:acc.platformId||'',platformState:acc.platformState||'',playerBotId:acc.playerBotId||'',botClub:acc.botClub||'',club:acc.situation&&acc.situation!=='I already have a club'&&!acc.claimClub?null:acc.club,situation:acc.situation||(acc.club?'I already have a club':'Looking for a club'),role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,discord:acc.discord||'',twitter:acc.twitter||'',instagram:acc.instagram||'',phone:acc.phone||'',claimClub:!!acc.claimClub};
       setSession(s);showProfile(s);status('Signed in on this device.');
     });
   }
@@ -177,7 +234,11 @@
         :(situation==='I already have a club'?(($('reg-ea-club')||{}).value||'').trim():'');
       var profiles=(window.__vpclProfiles?window.__vpclProfiles():[]);
       var pr=profiles.filter(function(x){return eaId&&x.eaId.toLowerCase()===eaId.toLowerCase();})[0]||{};
+      var ident=window.__vpclIdentity?window.__vpclIdentity():{identityType:'ea'};
+      if(!claimClub&&ident.displayId)eaId=ident.displayId;
       var extra={vpclId:cleanVpclId(pr.id),eaId:eaId,club:club||null,situation:situation,claimClub:claimClub,
+        identityType:claimClub?'ea':(ident.identityType||'ea'),platform:ident.platform||'',platformId:ident.platformId||'',
+        platformState:ident.platformState||'',playerBotId:pr.playerBotId||'',botClub:pr.botClub||'',
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};
       if(server){
@@ -190,21 +251,23 @@
             return null;
           }
           setSession({email:email,access_token:token});
-          var attempt=function(n){
-            return insertProfile({id:user.id,email:email,vpcl_id:extra.vpclId,ea_id:eaId,club:club||null,situation:situation,bot_id:extra.botId,
-                discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,
-                ea_stats:extra.eaStats,role:'Player',link_state:'Pending approval'},false)
-              .catch(function(e){
-                if(n<3&&/duplicate|unique|23505/i.test(e.message)){extra.vpclId=playerId();return attempt(n+1);}
-                throw e;
-              });
-          };
-          return attempt(0).then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
-        }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server. EA link pending admin approval.');}})
+          return lookupPlayerBot(extra.identityType==='platform'?null:eaId).then(function(bot){
+            applyBot(extra,bot);
+            var attempt=function(n){
+              return insertProfile(profileRow(user.id,email,extra),false)
+                .catch(function(e){
+                  if(n<3&&/duplicate|unique|23505/i.test(e.message)&&!/player_bot|ea_id/i.test(e.message)){extra.vpclId=playerId();return attempt(n+1);}
+                  throw e;
+                });
+            };
+            return attempt(0).then(function(){return claimPlayerBot(extra.playerBotId);})
+              .then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
+          });
+        }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(s.playerBotId?' Your player bot account '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
         .catch(function(e){status('Server account failed: '+e.message+'. Your card was still copied.');});
       }else{
         saveLocal(email,pw,extra).then(function(acc){
-          var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.eaId,club:acc.club,situation:acc.situation,role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,discord:acc.discord||'',twitter:acc.twitter||'',instagram:acc.instagram||'',phone:acc.phone||'',claimClub:!!acc.claimClub};
+          var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.identityType==='platform'?null:acc.eaId,identityType:acc.identityType||'ea',platform:acc.platform||'',platformId:acc.platformId||'',platformState:acc.platformState||'',playerBotId:acc.playerBotId||'',botClub:acc.botClub||'',club:acc.club,situation:acc.situation,role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,discord:acc.discord||'',twitter:acc.twitter||'',instagram:acc.instagram||'',phone:acc.phone||'',claimClub:!!acc.claimClub};
           setSession(s);showProfile(s);
           status('Account saved on this device with VPCL ID '+(acc.vpclId||'')+'. EA link pending admin approval; send your copied card so Didac can approve it.');
         });

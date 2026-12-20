@@ -1107,7 +1107,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   If you are a player, pick your <b>3 positions</b> and enter <b>your own EA ID</b> (the player's, not a club's). Your club is optional: only add it if you already have one; if you are looking for a club, no club is assigned or shown. When you add a club, the site checks the link in EA Clubs, from the
   <a href="https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings" target="_blank" rel="noopener" style="color:var(--pink2);font-weight:700">official EA ranking</a>.
   You start with the <b>Player</b> role; only the website admin can promote you to <b>Manager</b>.
-  Registration creates your VPCL ID and your EA link request stays pending until the admin approves it. Your password is never shown on your card.</p></div>
+  Every EA Clubs player already has a <b>bot account</b> waiting on this site: register with that exact EA ID/gamertag and that bot account (with its VPCL ID, club and EA data) is assigned to you, pending admin approval. Never played Clubs yet? Register with your <b>PSN, Xbox, Steam or Origin ID</b> instead; it stays <b>pending admin verification</b> (there is no automatic platform verification). Registration creates your VPCL ID and your link request stays pending until the admin approves it. Your password is never shown on your card.</p></div>
   <section class="block">
     <div class="step" id="auth-box">
         <div class="step-head"><span class="step-num">↪</span><div>
@@ -1156,9 +1156,17 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <div class="step-head"><span class="step-num">3</span><div>
           <h3>Your player details</h3><p>Your own EA ID and your 3 positions in order of preference: the 1st is your main position. Club is optional.</p></div></div>
         <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
-          <div><label for="reg-nick">Your EA ID (player)</label>
+          <div style="grid-column:1/-1"><label for="reg-identity">How do you register?</label>
+            <select id="reg-identity"><option value="ea">I play EA Clubs — with my EA ID / gamertag (claims my bot account)</option><option value="platform">I haven't played Clubs yet — with my PSN / Xbox / Steam / Origin ID</option></select>
+            <p class="fieldhint">EA Clubs players: your bot account is assigned to you when you register with the exact ID that appears in EA Clubs. No Clubs yet: your platform ID is checked by the admin manually — it is <b>not</b> verified automatically.</p></div>
+          <div id="reg-ea-wrap"><label for="reg-nick">Your EA ID (player)</label>
             <input id="reg-nick" autocomplete="username" placeholder="Your exact player EA ID">
             <p class="fieldhint">Your personal ID, the one you play Clubs with — not your club's ID or name.</p></div>
+          <div id="reg-platform-wrap" hidden><label for="reg-platform-type">Platform</label>
+            <select id="reg-platform-type"><option>PSN</option><option>Xbox</option><option>Steam</option><option>Origin</option></select>
+            <label for="reg-platform-id" style="margin-top:10px">Your platform ID</label>
+            <input id="reg-platform-id" autocomplete="username" placeholder="Your exact PSN / Xbox / Steam / Origin ID">
+            <p class="fieldhint">Pending admin verification: the admin checks this ID manually. We never claim it is verified automatically.</p></div>
           <div><label for="reg-busca">Situation</label>
             <select id="reg-busca"><option>Looking for a club</option><option>I already have a club</option><option>Just registering</option></select></div>
           <div style="grid-column:1/-1" id="reg-club-wrap" hidden><label for="reg-ea-club">Your club in EA Clubs (optional)</label>
@@ -1177,7 +1185,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           </div>
           <p class="fieldhint">Your profile always shows <b>your player EA ID</b>, never a club ID. If you are looking for a club, no club is assigned or shown.
           Only if you say you already have a club and add its name (optional) does the site check that club's public EA Clubs squad for your ID.
-          Requesting approval creates your <b>VPCL profile</b> with its own ID, <b>pending approval</b> by the admin.</p>
+          Requesting approval creates your <b>VPCL profile</b> with its own ID, <b>pending approval</b> by the admin. If a bot account exists for your EA ID, it is assigned to your account when you register.</p>
           <div class="profilecard" id="reg-profile" hidden></div>
         </div>
         <div class="poshead"><b>Pick your 3 positions</b>
@@ -1937,7 +1945,8 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   function eaPreview(){
     var prev=document.getElementById('ea-link-preview'),st=document.getElementById('ea-link-status');
     if(!prev)return;
-    var id=(document.getElementById('reg-nick')||{}).value||'';
+    var ident=window.__vpclIdentity?window.__vpclIdentity():{identityType:'ea',displayId:''};
+    var id=ident.identityType==='platform'?ident.displayId:((document.getElementById('reg-nick')||{}).value||'');
     var situation=(document.getElementById('reg-busca')||{}).value||'Looking for a club';
     var club=situation==='I already have a club'?((document.getElementById('reg-ea-club')||{}).value||'').trim():'';
     id=id.trim();
@@ -1945,7 +1954,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     st.textContent=eaState.status;
     st.classList.toggle('ok',eaState.member===true);
     if(!id&&!club){prev.innerHTML=situation==='I already have a club'?'Enter your player EA ID: it will appear here. Club is optional.':'Enter your player EA ID: it will appear here. No club is assigned while you are looking for one.';return;}
-    var html='Your EA ID (player): <b>'+esc(id||'—')+'</b>';
+    var html=ident.identityType==='platform'?esc(ident.platform)+' ID: <b>'+esc(id||'—')+'</b> <span>· pending admin verification (not verified automatically)</span>':'Your EA ID (player): <b>'+esc(id||'—')+'</b>';
     if(situation!=='I already have a club')html+=' <span>· '+esc(situation)+' · no club assigned</span>';
     else if(vc)html+=' <span class="ea-arrow">→</span> '+crestImg(vc.name)+'<b>'+esc(vc.name)+'</b> <span>· '+esc(vc.tier)+' '+esc(vc.division)+' · VPCL Spain</span>';
     else if(club)html+=' <span class="ea-arrow">→</span> <b>'+esc(club)+'</b> <span>· EA club, no VPCL division detected</span>';
@@ -1961,6 +1970,10 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error('EA '+r.status);return r.json();});
   }
   function verifyEa(done){
+    if(window.__vpclIdentity&&window.__vpclIdentity().identityType==='platform'&&!document.querySelector('[data-regtype="club"]').classList.contains('on')){
+      eaState={status:'Platform ID pending admin verification',clubId:'',clubName:'',member:null,stats:null};eaPreview();
+      if(done)done(false);return;
+    }
     var isClub=document.querySelector('[data-regtype="club"]').classList.contains('on');
     var clubName=isClub?((document.getElementById('reg-club-ea').value||document.getElementById('reg-club').value)||'').trim()
                        :(document.getElementById('reg-ea-club').value||'').trim();
@@ -2028,7 +2041,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   window.__vpclPlayerId=vpclId;
   function profileText(pr,head){
     var vc=vpclClub(pr.club);
-    return head+'\nYour VPCL ID (player): '+pr.id+'\nYour EA ID (player): '+pr.eaId+
+    return head+'\nYour VPCL ID (player): '+pr.id+(pr.identityType==='platform'?'\nPlatform ID ('+pr.platform+', pending admin verification — not verified automatically): '+pr.platformId:'\nYour EA ID (player): '+pr.eaId)+(pr.playerBotId?'\nPlayer bot account assigned: '+pr.playerBotId+(pr.botClub?' (EA club: '+pr.botClub+')':''):'')+
       (pr.club?'\nClub in EA Clubs: '+pr.club+'\nVPCL club: '+(vc?vc.name+' ('+vc.tier+' '+vc.division+', VPCL Spain)':'—'):'\nSituation: '+(pr.situation||'Looking for a club')+' (no club assigned)')+
       (pr.email?'\nEmail: '+pr.email:'')+
       (pr.positions&&pr.positions.length?'\nPositions: '+pr.positions.join(' · '):'')+(pr.discord?'\nDiscord: '+pr.discord:'')+(pr.twitter?'\nTwitter/X: '+pr.twitter:'')+(pr.instagram?'\nInstagram: '+pr.instagram:'')+(pr.phone?'\nPhone: '+pr.phone:'')+
@@ -2040,7 +2053,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     var box=document.getElementById('reg-profile'); if(!box||!pr)return;
     var vc=vpclClub(pr.club);
     box.hidden=false;
-    box.innerHTML='Your VPCL ID: <span class="pid">'+esc(pr.id)+'</span> · Your EA ID (player): <b>'+esc(pr.eaId)+'</b>'+
+    box.innerHTML='Your VPCL ID: <span class="pid">'+esc(pr.id)+'</span> · '+(pr.identityType==='platform'?esc(pr.platform)+' ID (pending admin verification): <b>'+esc(pr.platformId)+'</b>':'Your EA ID (player): <b>'+esc(pr.eaId)+'</b>')+(pr.playerBotId?'<br>Player bot account assigned to you: <b>'+esc(pr.playerBotId)+'</b>'+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
       (pr.club?' → '+(vc?crestImg(vc.name)+' <b>'+esc(vc.name)+'</b> ('+esc(vc.tier)+' '+esc(vc.division)+')':'<b>'+esc(pr.club)+'</b>'):' · '+esc(pr.situation||'Looking for a club')+' · no club assigned')+
       '<br>Link: <span class="statebadge '+(pr.state==='Approved'?'ok':pr.state==='Rejected'?'no':'')+'">'+esc(pr.state)+'</span>'+
       ' <span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">Role: '+esc(pr.role)+'</span>'+
@@ -2060,6 +2073,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         (vc?' · '+esc(vc.tier)+' '+esc(vc.division)+' · VPCL Spain':' · EA club with no VPCL division detected')):'<b style="color:#fff">'+esc(pr.situation||'Looking for a club')+'</b> · no club assigned')+
         (pr.email?'<br>Email: '+esc(pr.email):'')+
         (pr.positions&&pr.positions.length?'<br>Positions: '+esc(pr.positions.join(' · ')):'')+
+        (pr.identityType==='platform'?'<br>Platform ID: '+esc(pr.platform)+' · '+esc(pr.platformId)+' · <b>pending admin verification</b>':'')+(pr.playerBotId?'<br>Player bot account: '+esc(pr.playerBotId)+(pr.botClub?' · EA club '+esc(pr.botClub):''):'')+
         '<br>EA verification: '+esc(pr.eaStatus)+(pr.eaStats?'<br>EA stats: '+esc(JSON.stringify(pr.eaStats)):'<br>EA stats: pending verification')+((pr.botId&&(pr.role==='Manager'||pr.claimClub))?'<br>Club placeholder (separate): '+esc(pr.botId):'')+'</p>'+
         '<div class="qactions">'+
         (pr.state!=='Approved'?'<button type="button" class="accept" data-decide="Approved" data-i="'+i+'">Accept link</button>':'')+
@@ -2092,6 +2106,11 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     renderQueue();renderOwnProfile(pr);
   }
   function createProfile(data){
+    var bot=(data.identityType!=='platform'&&data.eaId)?findPlayerBot(data.eaId):null;
+    if(bot){data.playerBotId=bot.botId;data.botClub=bot.club||'';
+      if(bot.vpclId)data.botVpclId=bot.vpclId;
+      if(!data.club&&bot.club&&(data.situation==='I already have a club'||data.claimClub))data.club=bot.club;
+      if(!data.eaStats&&bot.eaStats)data.eaStats=bot.eaStats;}
     var existing=profiles.filter(function(x){return normName(x.eaId)===normName(data.eaId);})[0];
     if(existing){
       existing.situation=data.situation||existing.situation||(data.club?'I already have a club':'Looking for a club');
@@ -2102,20 +2121,49 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       if(data.positions&&data.positions.length)existing.positions=data.positions.slice();
       existing.eaStatus=data.eaStatus||existing.eaStatus; existing.eaStats=existing.club?(data.eaStats||eaState.stats||existing.eaStats||null):null;
       existing.discord=data.discord||existing.discord||'';existing.twitter=data.twitter||existing.twitter||'';existing.instagram=data.instagram||existing.instagram||'';existing.phone=data.phone||existing.phone||'';existing.claimClub=!!data.claimClub;
+      existing.identityType=data.identityType||existing.identityType||'ea';existing.platform=data.platform||existing.platform||'';existing.platformId=data.platformId||existing.platformId||'';existing.platformState=data.platformState||existing.platformState||'';
+      if(data.playerBotId){existing.playerBotId=data.playerBotId;existing.botClub=data.botClub||existing.botClub||'';
+        if(data.botVpclId)existing.id=data.botVpclId;
+        var cl=botClaims();cl[data.playerBotId]=existing.email||data.eaId;try{localStorage.setItem('vpcl_bot_claims',JSON.stringify(cl));}catch(e){}}
       existing.botId=(data.claimClub||existing.role==='Manager')?botId(existing.club):null; saveProfiles();
       if(existing.state==='Rejected')existing.state='Pending approval';
       renderQueue();renderOwnProfile(existing);return existing;
     }
     var situation=data.situation||(data.club?'I already have a club':'Looking for a club');
     var club=(situation==='I already have a club'||data.claimClub)?(data.club||''):'';
-    var pr={id:vpclId(data.eaId,club,data.email),eaId:data.eaId,club:club,situation:situation,email:data.email||'',
+    var pr={id:data.botVpclId||vpclId(data.eaId,club,data.email),eaId:data.eaId,club:club,situation:situation,email:data.email||'',
+      identityType:data.identityType||'ea',platform:data.platform||'',platformId:data.platformId||'',platformState:data.platformState||'',
+      playerBotId:data.playerBotId||'',botClub:data.botClub||'',
       positions:(data.positions||[]).slice(),eaStatus:data.eaStatus||eaState.status,eaStats:club?(data.eaStats||eaState.stats||null):null,
       discord:data.discord||'',twitter:data.twitter||'',instagram:data.instagram||'',phone:data.phone||'',claimClub:!!data.claimClub,botId:data.claimClub?botId(club):null,
       state:'Pending approval',role:'Player'};
+    if(pr.playerBotId){var cl2=botClaims();cl2[pr.playerBotId]=pr.email||pr.eaId;try{localStorage.setItem('vpcl_bot_claims',JSON.stringify(cl2));}catch(e){}}
     profiles.unshift(pr);saveProfiles();renderQueue();renderOwnProfile(pr);return pr;
   }
   window.__vpclContacts=function(){var g=function(id){var e=document.getElementById(id);return e?e.value.trim():'';};
     return {discord:g('reg-discord'),twitter:g('reg-twitter'),instagram:g('reg-instagram'),phone:g('reg-phone')};};
+  /* Identity: EA Clubs ID (claims the player's bot account) or, for players
+     who have not played Clubs yet, a PSN/Xbox/Steam/Origin ID that stays
+     pending admin verification. Never fake automatic verification. */
+  window.__vpclIdentity=function(){
+    var mode=(document.getElementById('reg-identity')||{}).value||'ea';
+    if(mode==='platform'){
+      var pt=(document.getElementById('reg-platform-type')||{}).value||'PSN';
+      var pid=((document.getElementById('reg-platform-id')||{}).value||'').trim();
+      return {identityType:'platform',platform:pt,platformId:pid,displayId:pid,
+        platformState:'Pending verification'};
+    }
+    var ea=((document.getElementById('reg-nick')||{}).value||'').trim();
+    return {identityType:'ea',platform:'',platformId:'',displayId:ea,platformState:''};
+  };
+  function botClaims(){try{return JSON.parse(localStorage.getItem('vpcl_bot_claims')||'{}');}catch(e){return {};}}
+  /* Local seed of player bot accounts (player-bots.js); the server copy in
+     Supabase player_placeholders is the source of truth when connected. */
+  function findPlayerBot(eaId){
+    var bots=window.VPCL_PLAYER_BOTS||[],claims=botClaims();
+    return bots.filter(function(b){return b.eaId&&normName(b.eaId)===normName(eaId)&&!claims[b.botId];})[0]||null;
+  }
+  window.__vpclFindPlayerBot=findPlayerBot;
   window.__vpclCreateProfile=createProfile;
   window.__vpclProfiles=function(){return profiles;}; renderQueue();
 
@@ -2175,13 +2223,14 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       if(regType==='player'){
         var hasClub=v('reg-busca')==='I already have a club'&&v('reg-ea-club');
         var vc=hasClub?vpclClub(v('reg-ea-club')):null;
-        out.value=head+'Your EA ID (player): '+(v('reg-nick')||'—')+
+        var ident=window.__vpclIdentity();
+        out.value=head+(ident.identityType==='platform'?'Platform ID ('+ident.platform+', pending admin verification — not verified automatically): '+(ident.platformId||'—'):'Your EA ID (player): '+(v('reg-nick')||'—'))+
         (hasClub?'\nClub in EA Clubs: '+v('reg-ea-club')+'\nLinked VPCL club: '+(vc?vc.name+' ('+vc.tier+' '+vc.division+', VPCL Spain)':'—'):'\nSituation: '+v('reg-busca')+' (no club assigned)')+
         '\nEA verification: '+eaState.status+
         '\nEA ranking: https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings'+
         '\nRole: Player (Manager is granted by the admin only)'+
-        (function(){var pr=profiles.filter(function(x){return normName(x.eaId)===normName(v('reg-nick'));})[0];
-          return pr?'\nVPCL ID: '+pr.id+'\nLink status: '+pr.state:'\nVPCL ID: created when you request the link';})()+
+        (function(){var pr=profiles.filter(function(x){return normName(x.eaId)===normName(ident.displayId);})[0];
+          return pr?'\nVPCL ID: '+pr.id+(pr.playerBotId?'\nPlayer bot account assigned: '+pr.playerBotId:'')+'\nLink status: '+pr.state:'\nVPCL ID: created when you request the link';})()+
         '\nPositions: '+(positions.length?positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '):'— (pick 3)')+
         '\nSituation: '+v('reg-busca');
       }else{
@@ -2211,13 +2260,14 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     });
     var reqBtn=document.getElementById('ea-request');
     if(reqBtn)reqBtn.addEventListener('click',function(){
-      var eaId=v('reg-nick'),situation=v('reg-busca'),club=situation==='I already have a club'?v('reg-ea-club'):'';
+      var ident=window.__vpclIdentity();
+      var eaId=ident.displayId,situation=v('reg-busca'),club=situation==='I already have a club'?v('reg-ea-club'):'';
       if(!eaId){
-        status.textContent='To request approval, enter your player EA ID.';
-        el('reg-nick').focus();return;
+        status.textContent=ident.identityType==='platform'?'To request approval, enter your platform ID.':'To request approval, enter your player EA ID.';
+        el(ident.identityType==='platform'?'reg-platform-id':'reg-nick').focus();return;
       }
       function send(){
-        var pr=createProfile(Object.assign({eaId:eaId,club:club,situation:situation,email:v('reg-email'),positions:positions,eaStatus:eaState.status},window.__vpclContacts()));
+        var pr=createProfile(Object.assign({eaId:eaId,club:club,situation:situation,email:v('reg-email'),positions:positions,eaStatus:eaState.status,identityType:ident.identityType,platform:ident.platform,platformId:ident.platformId,platformState:ident.platformState},window.__vpclContacts()));
         gen();
         var txt=profileText(pr,'VPCL · EA LINK REQUEST');
         out.value=txt+'\n\n'+out.value;
@@ -2278,7 +2328,9 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       check('reg-pass',el('reg-pass').value.length<8,'the password needs at least 8 characters');
       check('reg-pass2',el('reg-pass2').value!==el('reg-pass').value||!el('reg-pass2').value,'the two passwords do not match');
       if(regType==='player'){
-        check('reg-nick',!v('reg-nick'),'enter your player EA ID');
+        var ident=window.__vpclIdentity();
+        if(ident.identityType==='platform')check('reg-platform-id',!ident.platformId,'enter your '+ident.platform+' ID (pending admin verification)');
+        else check('reg-nick',!v('reg-nick'),'enter your player EA ID');
         if(positions.length!==3)errors.push('pick exactly 3 positions (you have '+positions.length+'/3)');
       }else{
         check('reg-club',!v('reg-club'),'enter the club name');
@@ -2291,8 +2343,9 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         else el('reg-pitch').scrollIntoView({behavior:'smooth',block:'center'});
         return;
       }
-      if(regType==='player'&&v('reg-nick')){
-        createProfile(Object.assign({eaId:v('reg-nick'),club:v('reg-busca')==='I already have a club'?v('reg-ea-club'):'',situation:v('reg-busca'),email:v('reg-email'),positions:positions,eaStatus:eaState.status,claimClub:false},window.__vpclContacts()));
+      if(regType==='player'&&window.__vpclIdentity().displayId){
+        var ident2=window.__vpclIdentity();
+        createProfile(Object.assign({eaId:ident2.displayId,club:v('reg-busca')==='I already have a club'?v('reg-ea-club'):'',situation:v('reg-busca'),email:v('reg-email'),positions:positions,eaStatus:eaState.status,claimClub:false,identityType:ident2.identityType,platform:ident2.platform,platformId:ident2.platformId,platformState:ident2.platformState},window.__vpclContacts()));
         gen();
       }else if(regType==='club'&&(v('reg-manager-eaid')||v('reg-manager'))){
         createProfile(Object.assign({eaId:v('reg-manager-eaid')||v('reg-manager'),club:v('reg-club-ea')||v('reg-club'),email:v('reg-email'),eaStatus:eaState.status,claimClub:true},window.__vpclContacts()));
@@ -2301,10 +2354,10 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       function done(){
         status.textContent='Card copied. Paste it into Discord or Instagram to complete your registration.';
         el('reg-success-title').textContent=regType==='player'?
-          'Player registration ready: '+v('reg-nick')+' · '+positions.join(' · '):
+          'Player registration ready: '+window.__vpclIdentity().displayId+' · '+positions.join(' · '):
           'Club registration ready: '+v('reg-club');
         el('reg-success-txt').textContent='Email: '+v('reg-email')+'. '+(regType==='player'?
-          'Your VPCL ID is '+((profiles.filter(function(x){return normName(x.eaId)===normName(v('reg-nick'));})[0]||{}).id||'')+'. Your player EA ID is '+(v('reg-nick')||'')+((v('reg-busca')==='I already have a club'&&v('reg-ea-club'))?((eaState.member===true?' is linked to ':' is pending linking to ')+v('reg-ea-club')):' · '+v('reg-busca')+', no club assigned')+' ('+eaState.status+') with the Player role. ':
+          'Your VPCL ID is '+((profiles.filter(function(x){return normName(x.eaId)===normName(window.__vpclIdentity().displayId);})[0]||{}).id||'')+'. '+(window.__vpclIdentity().identityType==='platform'?'Your '+window.__vpclIdentity().platform+' ID is '+window.__vpclIdentity().platformId+' (pending admin verification, not verified automatically)':'Your player EA ID is '+(v('reg-nick')||''))+((v('reg-busca')==='I already have a club'&&v('reg-ea-club'))?((eaState.member===true?' is linked to ':' is pending linking to ')+v('reg-ea-club')):' · '+v('reg-busca')+', no club assigned')+' ('+eaState.status+') with the Player role. ':
           'The club '+(eaState.clubId?'is linked to EA Clubs':'is pending linking to EA Clubs')+' ('+eaState.status+'); the admin will grant the Manager role to its captain. ')+
           'Paste the copied card into Discord or Instagram and we will confirm your registration. Your password is not on the card: keep it safe, it will be your login once accounts are live.';
         success.hidden=false;
@@ -2321,6 +2374,16 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       eaPreview();gen();
     }
     el('reg-busca').addEventListener('change',syncSituation);
+    function syncIdentity(){
+      var platform=window.__vpclIdentity().identityType==='platform';
+      el('reg-ea-wrap').hidden=platform;
+      el('reg-platform-wrap').hidden=!platform;
+      if(platform){eaState={status:'Platform ID pending admin verification',clubId:'',clubName:'',member:null,stats:null};}
+      else if(eaState.status==='Platform ID pending admin verification'){eaState={status:'Not verified',clubId:'',clubName:'',member:null,stats:null};}
+      eaPreview();gen();
+    }
+    el('reg-identity').addEventListener('change',syncIdentity);
+    el('reg-platform-type').addEventListener('change',syncIdentity);
     f.addEventListener('input',function(e){
       if(e.target.classList)e.target.classList.remove('invalid');
       if(e.target.id==='reg-nick'||e.target.id==='reg-ea-club'){
@@ -2332,7 +2395,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       }
       success.hidden=true;strength();eaPreview();gen();
     });
-    syncPos();strength();syncSituation();
+    syncPos();strength();syncSituation();syncIdentity();
   }
 })();
 
@@ -2387,6 +2450,7 @@ window.addEventListener('hashchange',route);
 route();
 </script>
 <script>window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
+<script src="player-bots.js"></script>
 <script src="auth.js"></script>
 </body>
 </html>

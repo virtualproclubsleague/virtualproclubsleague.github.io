@@ -31,7 +31,7 @@
       'Email: '+esc(s.email)+
       (contacts.length?'<br>'+contacts.join('<br>'):'<br><span class="note">No optional contacts added.</span>')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
-      '<br><a href="mailto:vpcl.organitzation@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span>'+
+      '<br><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span>'+
       '</p>';
   }
   function showProfile(s){

@@ -1044,14 +1044,14 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <p><span class="rolebadge">Website admin</span></p>
     <a class="btn" href="https://discord.com/users/620654385445339136" target="_blank" rel="noopener">Contact on Discord</a></div>
   </div>
-  <div class="step adminpanel">
+  <div class="step adminpanel" id="adm-panel" hidden>
     <div class="step-head"><span class="step-num" aria-hidden="true">⚙</span><div>
       <h3>Admin panel · Roles</h3>
       <p>A player requests linking their <b>EA ID</b> to their club and it stays <b>pending</b>:
       only the website admin (Didac Mariscal) <b>accepts or rejects</b> it here.
       Every new registration starts as a <b>Player</b>; the <b>Manager</b> role is also granted here, never at sign-up.</p></div></div>
     <h3 class="subhead" style="margin-top:4px">EA link requests</h3>
-    <div class="queue" id="adm-queue"><p class="note" style="margin:0">No requests in this session. When a player taps
+    <div class="queue" id="adm-queue"><p class="note" style="margin:0">No requests yet. When a player taps
     "Request link" in Register, their VPCL profile will appear here to accept or reject.
     If a request reaches you on Discord or Instagram, add it with the form below.</p></div>
     <h3 class="subhead">Add a received request / change a role</h3>
@@ -1070,7 +1070,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <button class="btn ghost" type="button" id="adm-apply">Change role and copy</button>
       <button class="btn ghost" type="button" id="adm-from-reg">Use current registration</button>
     </div>
-    <p class="note" id="adm-status" role="status" style="margin-top:16px">Beta 0.1 has no server accounts yet: requests and profiles live in this session and every decision generates a text to copy and send to the player. Once accounts are live, this panel will only open with Didac's admin session and everything will save to the profile instantly.</p>
+    <p class="note" id="adm-status" role="status" style="margin-top:16px">Admin only. This panel is hidden from the public and opens only with an admin session. Decisions save to the profile when the accounts server is connected.</p>
     <ul class="rolelist" id="adm-list" aria-label="Role changes in this session"></ul>
   </div></section>
 </div></main>
@@ -1083,9 +1083,22 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   If you are a player, pick your <b>3 positions</b> and enter your <b>EA ID</b> and your club: the site automatically checks the link in EA Clubs, from the
   <a href="https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings" target="_blank" rel="noopener" style="color:var(--pink2);font-weight:700">official EA ranking</a>.
   You start with the <b>Player</b> role; only the website admin can promote you to <b>Manager</b>.
-  In this beta 0.1, registration generates your profile card to send via Discord or Instagram:
-  account login will switch on when we connect the accounts server, and your password is neither stored nor sent.</p></div>
+  Registration creates your VPCL ID and your EA link request stays pending until the admin approves it. Your password is never shown on your card.</p></div>
   <section class="block">
+    <div class="step" id="auth-box">
+        <div class="step-head"><span class="step-num">↪</span><div>
+          <h3>Sign in</h3><p id="auth-mode">Checking accounts server…</p></div></div>
+        <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@email.com"></div>
+          <div><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+        </div>
+        <div class="cta" style="margin-top:14px">
+          <button class="btn small" type="button" id="auth-login">Sign in</button>
+          <button class="btn ghost small" type="button" id="auth-logout" hidden>Sign out</button>
+        </div>
+        <p class="note" id="auth-status" role="status" style="margin-top:12px"></p>
+        <div class="profilecard" id="auth-profile" hidden></div>
+      </div>
     <form id="reg-form" novalidate>
       <div class="step">
         <div class="step-head"><span class="step-num">1</span><div>
@@ -1206,7 +1219,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           <a class="btn ghost" href="https://discord.com/users/620654385445339136" target="_blank" rel="noopener">Send via Discord</a>
           <a class="btn ghost" href="https://www.instagram.com/vpcl_spain" target="_blank" rel="noopener">Send via Instagram</a>
         </div>
-        <p class="note" id="reg-status" role="status" style="margin-top:16px">Beta 0.1: this site does not store accounts on a server yet, so your password is neither stored nor sent. Registering copies your card (email, type and positions or club) to paste into Discord or Instagram; once account login is live, you will sign in with that email and password.</p>
+        <p class="note" id="reg-status" role="status" style="margin-top:16px">Your account and profile are saved. Never share your password: it is not on your card and the admin will never ask for it.</p>
         <div class="reg-success" id="reg-success" hidden>
           <b id="reg-success-title">Card copied.</b>
           <p id="reg-success-txt"></p>
@@ -1755,7 +1768,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   function normName(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
   var dl=document.getElementById('vpcl-clubs');
   if(dl){dl.innerHTML=Object.keys(VPCL_CLUBS).map(function(k){return '<option value="'+esc(VPCL_CLUBS[k].name)+'">';}).join('');}
-  var eaState={status:'Not verified',clubId:'',clubName:'',member:null};
+  var eaState={status:'Not verified',clubId:'',clubName:'',member:null,stats:null};
   function vpclClub(name){return VPCL_CLUBS[normName(name)]||null;}
   function eaPreview(){
     var prev=document.getElementById('ea-link-preview'),st=document.getElementById('ea-link-status');
@@ -1804,16 +1817,20 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       if(!clubId||!eaId){eaState.status='EA club found: '+foundName;eaPreview();if(done)done(true);return null;}
       return eaFetch('members/stats',{platform:'common-gen5',clubId:clubId}).then(function(data){
         var members=(data&&data.members)||[];
-        var found=members.some(function(m){
+        var me=members.filter(function(m){
           return [m.name,m.proName,m.playerName,m.personaName].some(function(n){return n&&normName(n)===normName(eaId);});
-        });
+        })[0];
+        var found=!!me;
+        eaState.stats=me?{gamesPlayed:me.gamesPlayed,wins:me.wins,losses:me.losses,ties:me.ties,
+          goals:me.goals,assists:me.assists,rating:me.ratingAve||me.rating,manOfTheMatch:me.manOfTheMatch,
+          cleanSheets:me.cleanSheets,saves:me.saves,source:'EA Clubs public data',checkedAt:new Date().toISOString()}:null;
         eaState.member=found;
         eaState.status=found?'Linked: '+eaId+' is in '+foundName
                             :'EA club found; your ID is not in its squad';
         eaPreview();if(done)done(found);
       });
     }).catch(function(){
-      eaState={status:'Pending EA verification',clubId:'',clubName:clubName,member:null};
+      eaState={status:'Pending EA verification',clubId:'',clubName:clubName,member:null,stats:null};
       eaPreview();
       if(status)status.textContent='EA would not let us query its data from the browser right now. Your ID and club stay on the card as pending verification against the official EA Clubs ranking.';
       if(done)done(false);
@@ -1822,12 +1839,18 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   var eaBtn=document.getElementById('ea-verify');
   if(eaBtn)eaBtn.addEventListener('click',function(){verifyEa();});
 
-  /* VPCL profiles + EA link requests (beta, in-session) */
+  /* VPCL profiles + EA link requests (persisted on this device; server when connected) */
   var profiles=[];
+  try{profiles=JSON.parse(localStorage.getItem('vpcl_profiles')||'[]');}catch(e){profiles=[];}
+  function saveProfiles(){try{localStorage.setItem('vpcl_profiles',JSON.stringify(profiles));}catch(e){}}
+  function botId(club){var h=0,x=normName(club);for(var i=0;i<x.length;i++){h=((h<<5)-h+x.charCodeAt(i))|0;}
+    return 'VPCL-BOT-'+Math.abs(h).toString(36).toUpperCase().padStart(5,'0').slice(0,5);}
+  window.__vpclBotId=botId;
   function vpclId(eaId,club,email){
     var s=normName(eaId)+'|'+normName(club)+'|'+String(email||'').toLowerCase(),h=0,i;
     for(i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}
-    return 'VPCL-'+Math.abs(h).toString(36).toUpperCase().padStart(6,'0').slice(0,6);
+    var r=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint32Array(1))[0]:Math.abs(h);
+    return 'VPCL-'+r.toString(36).toUpperCase().padStart(6,'0').slice(0,6);
   }
   function profileText(pr,head){
     var vc=vpclClub(pr.club);
@@ -1835,7 +1858,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       '\nVPCL club: '+(vc?vc.name+' ('+vc.tier+' '+vc.division+', VPCL Spain)':'—')+
       (pr.email?'\nEmail: '+pr.email:'')+
       (pr.positions&&pr.positions.length?'\nPositions: '+pr.positions.join(' · '):'')+
-      '\nEA verification: '+pr.eaStatus+
+      '\nEA verification: '+pr.eaStatus+(pr.eaStats?'\nEA stats (public EA Clubs data): '+JSON.stringify(pr.eaStats):'\nEA stats: pending verification')+(pr.botId?'\nClub placeholder: '+pr.botId:'')+
       '\nEA ranking: https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings'+
       '\nLink status: '+pr.state+'\nRole: '+pr.role;
   }
@@ -1863,7 +1886,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         (vc?' · '+esc(vc.tier)+' '+esc(vc.division)+' · VPCL Spain':' · EA club with no VPCL division detected')+
         (pr.email?'<br>Email: '+esc(pr.email):'')+
         (pr.positions&&pr.positions.length?'<br>Positions: '+esc(pr.positions.join(' · ')):'')+
-        '<br>EA verification: '+esc(pr.eaStatus)+'</p>'+
+        '<br>EA verification: '+esc(pr.eaStatus)+(pr.eaStats?'<br>EA stats: '+esc(JSON.stringify(pr.eaStats)):'<br>EA stats: pending verification')+(pr.botId?'<br>Club placeholder: '+esc(pr.botId):'')+'</p>'+
         '<div class="qactions">'+
         (pr.state!=='Approved'?'<button type="button" class="accept" data-decide="Approved" data-i="'+i+'">Accept link</button>':'')+
         (pr.state!=='Rejected'?'<button type="button" class="reject" data-decide="Rejected" data-i="'+i+'">Reject</button>':'')+
@@ -1876,7 +1899,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     });
     q.querySelectorAll('[data-manager]').forEach(function(b){
       b.addEventListener('click',function(){
-        var pr=profiles[+b.dataset.i]; pr.role=b.dataset.manager==='1'?'Manager':'Player';
+        var pr=profiles[+b.dataset.i]; pr.role=b.dataset.manager==='1'?'Manager':'Player'; saveProfiles();
         adminResolution(pr,'VPCL · ROLE CHANGE (admin: Didac Mariscal)');
         renderQueue();renderOwnProfile(pr);
       });
@@ -1890,7 +1913,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
   function decideProfile(i,state){
     var pr=profiles[i]; if(!pr)return;
-    pr.state=state; if(state==='Rejected')pr.role='Player';
+    pr.state=state; if(state==='Rejected')pr.role='Player'; saveProfiles();
     adminResolution(pr,'VPCL · EA LINK '+state.toUpperCase()+' (admin: Didac Mariscal)');
     renderQueue();renderOwnProfile(pr);
   }
@@ -1899,17 +1922,17 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     if(existing){
       existing.club=data.club||existing.club; existing.email=data.email||existing.email;
       if(data.positions&&data.positions.length)existing.positions=data.positions.slice();
-      existing.eaStatus=data.eaStatus||existing.eaStatus;
+      existing.eaStatus=data.eaStatus||existing.eaStatus; existing.eaStats=data.eaStats||eaState.stats||existing.eaStats||null; existing.botId=botId(existing.club); saveProfiles();
       if(existing.state==='Rejected')existing.state='Pending approval';
       renderQueue();renderOwnProfile(existing);return existing;
     }
     var pr={id:vpclId(data.eaId,data.club,data.email),eaId:data.eaId,club:data.club,email:data.email||'',
-      positions:(data.positions||[]).slice(),eaStatus:data.eaStatus||eaState.status,
+      positions:(data.positions||[]).slice(),eaStatus:data.eaStatus||eaState.status,eaStats:data.eaStats||eaState.stats||null,botId:botId(data.club),
       state:'Pending approval',role:'Player'};
-    profiles.unshift(pr);renderQueue();renderOwnProfile(pr);return pr;
+    profiles.unshift(pr);saveProfiles();renderQueue();renderOwnProfile(pr);return pr;
   }
   window.__vpclCreateProfile=createProfile;
-  window.__vpclProfiles=function(){return profiles;};
+  window.__vpclProfiles=function(){return profiles;}; renderQueue();
 
   /* Admin panel: Player -> Manager role change (admin only) */
   var admApply=document.getElementById('adm-apply');
@@ -1922,7 +1945,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       document.getElementById('adm-club').value=(club&&club.value.trim())||(clubEa&&clubEa.value.trim())||'';
       document.getElementById('adm-status').textContent=document.getElementById('adm-user').value?
         'Current registration loaded. Choose the role and tap "Change role and copy".':
-        'No registration filled in yet this session: type the EA ID and club manually.';
+        'No registration filled in yet: type the EA ID and club manually.';
     });
     var admAdd=document.getElementById('adm-add-req');
     if(admAdd)admAdd.addEventListener('click',function(){
@@ -2169,5 +2192,7 @@ function route(){
 window.addEventListener('hashchange',route);
 route();
 </script>
+<script>window.VPCL_SUPABASE={url:"",anonKey:""};</script>
+<script src="auth.js"></script>
 </body>
 </html>

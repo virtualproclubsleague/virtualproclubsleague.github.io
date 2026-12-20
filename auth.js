@@ -21,14 +21,29 @@
   }
   function session(){try{return JSON.parse(localStorage.getItem('vpcl_session')||'null');}catch(e){return null;}}
   function setSession(s){try{s?localStorage.setItem('vpcl_session',JSON.stringify(s)):localStorage.removeItem('vpcl_session');}catch(e){}}
+  function renderPlayerPage(s){
+    var page=$('player-profile'); if(!page)return;
+    if(!s){page.innerHTML='<p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>';return;}
+    var contacts=[s.discord?'Discord: <b>'+esc(s.discord)+'</b>':'',s.twitter?'Twitter/X: <b>'+esc(s.twitter)+'</b>':'',
+      s.instagram?'Instagram: <b>'+esc(s.instagram)+'</b>':'',s.phone?'Phone: <b>'+esc(s.phone)+'</b>':''].filter(Boolean);
+    page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.email)+'</b>'+
+      '<p style="line-height:1.9;margin:14px 0 0">'+
+      'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>EA ID: <b>'+esc(s.eaId||'—')+'</b><br>Club: <b>'+esc(s.club||'—')+'</b><br>'+
+      'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
+      'EA link: <span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span><br>'+
+      'Email: '+esc(s.email)+
+      (contacts.length?'<br>'+contacts.join('<br>'):'<br><span class="note">No optional contacts added.</span>')+
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
+      '</p>';
+  }
   function showProfile(s){
-    var box=$('auth-profile'); if(!box)return;
+    var box=$('auth-profile'); renderPlayerPage(s); if(!box)return;
     if(!s){box.hidden=true;gateAdmin(false);return;}
     box.hidden=false;
     box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+
       (s.eaId?' · EA ID <b>'+esc(s.eaId)+'</b>':'')+(s.club?'<br>Club: '+esc(s.club):'')+
       ((s.discord||s.twitter||s.instagram||s.phone)?'<br>Contact: '+[s.discord?'Discord '+esc(s.discord):'',s.twitter?'X '+esc(s.twitter):'',s.instagram?'Instagram '+esc(s.instagram):'',s.phone?'Phone '+esc(s.phone):''].filter(Boolean).join(' · '):'')+'<br>Role: '+esc(s.role||'Player')+' · EA link: '+esc(s.linkState||'Pending approval')+
-      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'');
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'')+'<br><a href="#profile" style="color:var(--pink2);font-weight:700">View my player profile</a>';
     /* Admin panel only with a profile freshly read from the server in this
        page load. A cached/local session can never open it. */
     gateAdmin(server&&s.role==='admin'&&s.verified===true);

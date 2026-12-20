@@ -47,3 +47,33 @@ create policy "placeholders admin write" on public.club_placeholders
 -- After Didac registers on the site, make him the only admin (run once):
 -- update public.profiles set role='admin', link_state='Approved'
 -- where email = 'vpcl.espana@gmail.com';
+
+-- A player must never approve their own EA link or change their own role.
+-- RLS WITH CHECK cannot compare old vs new, so enforce it with a trigger.
+create or replace function public.protect_profile_privileges()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- auth.uid() is null in the SQL Editor / service role: that is Didac
+  -- running the one-time admin promotion below, so allow it.
+  if auth.uid() is null or public.is_admin() then
+    return new;
+  end if;
+  if new.role is distinct from old.role
+     or new.link_state is distinct from old.link_state
+     or new.vpcl_id is distinct from old.vpcl_id
+     or new.bot_id is distinct from old.bot_id
+     or new.email is distinct from old.email then
+    raise exception 'Only the admin can change role, link state or VPCL ID';
+  end if;
+  -- Changing EA ID or club sends the link back to pending approval.
+  if new.ea_id is distinct from old.ea_id
+     or new.club is distinct from old.club then
+    new.link_state := 'Pending approval';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_profile_privileges on public.profiles;
+create trigger protect_profile_privileges
+  before update on public.profiles
+  for each row execute function public.protect_profile_privileges();

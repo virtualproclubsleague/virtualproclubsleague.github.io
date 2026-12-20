@@ -154,6 +154,16 @@ tr:last-child td{border-bottom:0}
 td.pos{font-family:"IBM Plex Mono",monospace;color:var(--dim);width:38px}
 tr.top1 td{background:rgba(255,0,95,.09)}
 tr.top1 td.pos{color:var(--pink2);font-weight:600}
+tr.promo-direct td{background:rgba(0,110,55,.62)}
+tr.promo-playoff td{background:rgba(70,190,115,.28)}
+tr.relegated td{background:rgba(140,10,25,.62)}
+tr.promo-direct td.pos,tr.promo-playoff td.pos,tr.relegated td.pos{color:#fff;font-weight:700}
+.tablelegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:-6px 0 18px;font-size:12.5px;color:var(--muted)}
+.tablelegend span{display:inline-flex;align-items:center;gap:7px}
+.tablelegend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.tablelegend .lg-direct{background:rgba(0,110,55,.9)}
+.tablelegend .lg-playoff{background:rgba(70,190,115,.55)}
+.tablelegend .lg-down{background:rgba(140,10,25,.9)}
 td.pts{font-weight:900;color:#fff;font-size:16px}
 td.teamname{font-weight:700;color:#fff}
 
@@ -1584,13 +1594,19 @@ function roundsHTML(rounds, openFirst, lang, country){
       '<div class="matches-grid">'+r.matches.map(function(m){return matchRow(m,lang,it?'IT':country);}).join('')+'</div></details>';
   }).join('');
 }
-function tableHTML(table, ptsNote){
+function tableHTML(table, ptsNote, zones){
   var html='<div class="tablewrap"><table><thead><tr><th>#</th><th class="l">Equipo</th><th>PJ</th>'+
     '<th class="opt">G</th><th class="opt">E</th><th class="opt">P</th><th class="opt">GF</th><th class="opt">GC</th>'+
     '<th>DG</th><th>PTS</th></tr></thead><tbody>';
   table.forEach(function(t,i){
     var dg=t[5]-t[6];
-    html+='<tr'+(i===0?' class="top1"':'')+'><td class="pos">'+(i+1)+'</td>'+
+    var cls=i===0?'top1':'';
+    if(zones){
+      if(zones.direct&&i<2)cls='promo-direct';
+      else if(zones.playoff&&t[0]===zones.playoff)cls='promo-playoff';
+      else if(zones.down&&i>=table.length-3)cls='relegated';
+    }
+    html+='<tr'+(cls?' class="'+cls+'"':'')+'><td class="pos">'+(i+1)+'</td>'+
       '<td class="l teamname"><span class="tname">'+crestImg(t[0])+'<span>'+esc(t[0])+'</span></span></td><td>'+t[1]+'</td>'+
       '<td class="opt">'+t[2]+'</td><td class="opt">'+t[3]+'</td><td class="opt">'+t[4]+'</td>'+
       '<td class="opt">'+t[5]+'</td><td class="opt">'+t[6]+'</td>'+
@@ -1790,7 +1806,15 @@ function renderCompetition(kind,comp,seasonKey){
       '<div class="stat"><b>'+totalGoals+'</b><span>Goles registrados</span></div></div>';
     html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
       '<p class="eyebrow">Clasificación · 14 dic 2026</p><h2 class="title">Tabla</h2>'+
-      tableHTML(d.table, d.id==='national-league'?{'Clan Mendoza':'(−3)'}:null)+
+      tableHTML(d.table, d.id==='national-league'?{'Clan Mendoza':'(−3)'}:null,
+        {'premier':{down:true},
+         'championship':{direct:true,playoff:'Nastel FC',down:true},
+         'one':{direct:true,playoff:'NYTO eSports',down:true},
+         'two':{direct:true,playoff:'Rovella eSports',down:true},
+         'national-league':{direct:true,playoff:'Zenithf FCB'}}[d.id])+
+      '<div class="tablelegend">'+
+      (d.id!=='premier'?'<span><i class="lg-direct"></i>Ascenso directo</span><span><i class="lg-playoff"></i>Ascenso por playoffs</span>':'')+
+      (d.id!=='national-league'?'<span><i class="lg-down"></i>Descenso</span>':'')+'</div>'+
       '<div class="cta"><a class="btn ghost small" href="#spain">← Todas las divisiones</a></div>'+
       '</section></aside>';
     html+='<section class="block" style="padding-top:8px">'+

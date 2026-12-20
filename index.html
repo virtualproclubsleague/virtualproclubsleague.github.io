@@ -473,7 +473,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   </div>
 </header>
 
-<div class="ticker" id="ticker" role="region" aria-label="Latest results, promotion playoffs and 16 December 2026, VPCL Spain Season VI"></div>
+<div class="ticker" id="ticker" role="region" aria-label="Latest results, promotion playoffs 17 December and league 16 December 2026, VPCL Spain Season VI"></div>
 
 <!-- ================= HOME (EN · Concepto B) ================= -->
 <main class="view" id="view-home" lang="en">
@@ -1829,7 +1829,7 @@ function fmtDate(iso){
   var p=iso.split('-'), months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return parseInt(p[2],10)+' '+months[parseInt(p[1],10)-1]+' '+p[0];
 }
-/* Barra de últimos resultados: playoffs de ascenso del 18 dic 2026 y
+/* Barra de últimos resultados: playoffs de ascenso del 17 dic 2026 y
    los 25 resultados reales del 16 dic 2026 según EAFC Stats, solo resultados,
    sin avisos. Partido de Italia (m[6]==='IT') con cabecero verde. */
 (function renderTicker(){
@@ -1866,7 +1866,7 @@ function fmtDate(iso){
   }
   var copy=items.map(itemHTML).join('');
   var dup=copy;
-  bar.innerHTML='<span class="ticker-label">Latest results · Promotion playoffs + 16 Dec 2026</span>'+
+  bar.innerHTML='<span class="ticker-label">Latest results · Promotion playoffs 17 Dec + 16 Dec 2026</span>'+
     '<div class="ticker-viewport"><div class="ticker-track" style="animation-duration:'+
     Math.max(45,items.length*3.4)+'s">'+
     '<div class="ticker-copy">'+copy+'</div>'+

@@ -154,7 +154,7 @@ create table if not exists public.player_placeholders (
   positions text[],
   ea_stats jsonb,
   source text not null default 'EA Clubs Ratings / EAFC Stats',
-  claimed_by uuid unique references auth.users(id) on delete set null,
+  claimed_by uuid unique references auth.users(id) on delete restrict,
   claimed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -192,10 +192,17 @@ begin
     where bot_id = p_bot_id for update;
   if not found then raise exception 'Player bot account not found'; end if;
   if ph.claimed_by is not null and ph.claimed_by <> auth.uid() then
-    raise exception 'Player bot account already claimed';
+    raise exception 'Player bot account already claimed by another account and cannot be claimed again';
   end if;
-  select * into pr from public.profiles where id = auth.uid();
+  if exists (select 1 from public.player_placeholders
+             where claimed_by = auth.uid() and bot_id <> p_bot_id) then
+    raise exception 'This account already has a claimed player bot account';
+  end if;
+  select * into pr from public.profiles where id = auth.uid() for update;
   if not found then raise exception 'Profile not found'; end if;
+  if pr.player_bot_id is not null and pr.player_bot_id <> p_bot_id then
+    raise exception 'This account already has a claimed player bot account';
+  end if;
   if pr.ea_id is null or lower(btrim(pr.ea_id)) <> ph.ea_id_norm then
     raise exception 'EA ID does not match this player bot account';
   end if;
@@ -210,8 +217,11 @@ begin
   update public.player_placeholders
     set claimed_by = auth.uid(), claimed_at = coalesce(claimed_at, now()),
         updated_at = now()
-  where bot_id = p_bot_id
+  where bot_id = p_bot_id and (claimed_by is null or claimed_by = auth.uid())
   returning * into ph;
+  if not found then
+    raise exception 'Player bot account already claimed by another account and cannot be claimed again';
+  end if;
   return ph;
 end;
 $$;
@@ -254,3 +264,28 @@ drop trigger if exists protect_profile_privileges on public.profiles;
 create trigger protect_profile_privileges
   before update on public.profiles
   for each row execute function public.protect_profile_privileges();
+
+-- One-time claim lock (2026-12-20): once claimed, a player bot can never
+-- be unclaimed or transferred to another account (admin/SQL Editor only).
+-- Run this block (and the updated claim RPC above) in Supabase SQL Editor.
+alter table public.player_placeholders
+  drop constraint if exists player_placeholders_claimed_by_fkey;
+alter table public.player_placeholders
+  add constraint player_placeholders_claimed_by_fkey
+  foreign key (claimed_by) references auth.users(id) on delete restrict;
+create or replace function public.protect_player_bot_claim()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_admin() then return new; end if;
+  if old.claimed_by is not null
+     and (new.claimed_by is distinct from old.claimed_by
+          or new.claimed_at is distinct from old.claimed_at) then
+    raise exception 'Player bot account already claimed and cannot be claimed again';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_player_bot_claim on public.player_placeholders;
+create trigger protect_player_bot_claim
+  before update on public.player_placeholders
+  for each row execute function public.protect_player_bot_claim();

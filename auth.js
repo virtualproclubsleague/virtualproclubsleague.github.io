@@ -100,16 +100,17 @@
   function lookupPlayerBot(eaId){
     if(!server||!eaId)return Promise.resolve(null);
     return sb('/rest/v1/player_placeholders?ea_id_norm=eq.'+encodeURIComponent(normId(eaId))+
-      '&claimed_by=is.null&select=*').then(function(rows){return (rows&&rows[0])||null;})
+      '&select=*').then(function(rows){return (rows&&rows[0])||null;})
       .catch(function(){return null;});
   }
   function claimPlayerBot(botId){
     if(!server||!botId)return Promise.resolve(null);
     return sb('/rest/v1/rpc/claim_player_placeholder',{method:'POST',
-      body:JSON.stringify({p_bot_id:botId})}).catch(function(){return null;});
+      body:JSON.stringify({p_bot_id:botId})});
   }
   function applyBot(extra,bot){
     if(!bot)return extra;
+    if(bot.claimed_by){extra.botAlreadyClaimed=true;extra.playerBotId='';return extra;}
     extra.playerBotId=bot.bot_id;
     if(bot.vpcl_id)extra.vpclId=bot.vpcl_id;
     extra.botClub=bot.club||'';
@@ -160,6 +161,10 @@
           try{localStorage.removeItem('vpcl_pending_profile');}catch(e){}
           var c=(created&&created[0])||{};
           return claimPlayerBot(pend.playerBotId).then(function(){
+            return sessionFromRow(user,Object.assign({},c,{vpcl_id:c.vpcl_id||pend.vpclId}),pend);
+          }).catch(function(e){
+            if(/already claimed/i.test(e.message))status('This player bot account has already been claimed by another account and cannot be claimed again.');
+            pend.playerBotId='';
             return sessionFromRow(user,Object.assign({},c,{vpcl_id:c.vpcl_id||pend.vpclId}),pend);
           });
         });
@@ -288,10 +293,12 @@
                   throw e;
                 });
             };
-            return attempt(0).then(function(){return claimPlayerBot(extra.playerBotId);})
+            return attempt(0).then(function(){return claimPlayerBot(extra.playerBotId).catch(function(e){
+              if(/already claimed/i.test(e.message))extra.botAlreadyClaimed=true;
+              extra.playerBotId='';return null;});})
               .then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
           });
-        }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(s.playerBotId?' Your player bot account '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
+        }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player bot account has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player bot account '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
         .catch(function(e){status('Server account failed: '+e.message+'. Your card was still copied.');});
       }else{
         saveLocal(email,pw,extra).then(function(acc){

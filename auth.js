@@ -4,6 +4,18 @@
 (function(){
   var cfg=window.VPCL_SUPABASE||{};
   var server=!!(cfg.url&&cfg.anonKey);
+  /* Cloudflare Turnstile: set window.VPCL_TURNSTILE_SITEKEY in index.html and
+     enable captcha (secret key) in Supabase Auth to activate. Empty = off. */
+  var turnstileToken='';
+  (function(){
+    var key=window.VPCL_TURNSTILE_SITEKEY||'',box=document.getElementById('turnstile-box');
+    if(!key||!box)return;
+    var sc=document.createElement('script');
+    sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.defer=true;
+    sc.onload=function(){if(window.turnstile)window.turnstile.render(box,{sitekey:key,
+      callback:function(t){turnstileToken=t;},'expired-callback':function(){turnstileToken='';}});};
+    document.head.appendChild(sc);
+  })();
   var $=function(id){return document.getElementById(id);};
   function status(t){var e=$('auth-status');if(e)e.textContent=t;}
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -275,7 +287,8 @@
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};
       if(server){
-        sb('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:email,password:pw})})
+        sb('/auth/v1/signup',{method:'POST',body:JSON.stringify(Object.assign({email:email,password:pw},
+          turnstileToken?{gotrue_meta_security:{captcha_token:turnstileToken}}:{}))})
         .then(function(j){
           var user=j.user||j,token=j.access_token;
           if(!token){
@@ -299,12 +312,12 @@
               .then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
           });
         }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
-        .catch(function(e){status('Server account failed: '+e.message+'. Your card was still copied.');});
+        .catch(function(e){status('Server account failed: '+e.message+'. Check your details and try again.');});
       }else{
         saveLocal(email,pw,extra).then(function(acc){
           var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.identityType==='platform'?null:acc.eaId,identityType:acc.identityType||'ea',platform:acc.platform||'',platformId:acc.platformId||'',platformState:acc.platformState||'',playerBotId:acc.playerBotId||'',botClub:acc.botClub||'',club:acc.club,situation:acc.situation,role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,discord:acc.discord||'',twitter:acc.twitter||'',instagram:acc.instagram||'',phone:acc.phone||'',claimClub:!!acc.claimClub};
           setSession(s);showProfile(s);
-          status('Account saved on this device with VPCL ID '+(acc.vpclId||'')+'. EA link pending admin approval; send your copied card so Didac can approve it.');
+          status('Account saved on this device with VPCL ID '+(acc.vpclId||'')+'. EA link pending admin approval.');
         });
       }
     },50);

@@ -99,3 +99,12 @@ alter table public.profiles add column if not exists discord text;
 alter table public.profiles add column if not exists twitter text;
 alter table public.profiles add column if not exists instagram text;
 alter table public.profiles add column if not exists phone text;
+
+-- Player EA ID vs club (2026-12-20). ea_id is always the player's own EA ID.
+-- Club is optional: a player looking for a club has no club assigned/shown.
+-- Run in Supabase SQL Editor:
+alter table public.profiles add column if not exists situation text
+  check (situation is null or situation in ('Looking for a club','I already have a club','Just registering'));
+update public.profiles
+set club = null, ea_stats = null
+where situation is not null and situation <> 'I already have a club' and role <> 'Manager';

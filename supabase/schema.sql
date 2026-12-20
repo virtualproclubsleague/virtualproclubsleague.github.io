@@ -77,3 +77,19 @@ drop trigger if exists protect_profile_privileges on public.profiles;
 create trigger protect_profile_privileges
   before update on public.profiles
   for each row execute function public.protect_profile_privileges();
+
+-- Fix 2026-12-20: a player's VPCL ID must be their own, never the club/bot ID.
+-- Run this whole file again in SQL Editor to apply to existing rows.
+update public.profiles
+set bot_id = case when role = 'Manager' then coalesce(bot_id, vpcl_id) else null end,
+    vpcl_id = 'VPCL-' || upper(substr(md5(id::text || email), 1, 6))
+where vpcl_id is null or vpcl_id like 'VPCL-BOT-%';
+update public.profiles set bot_id = null where role <> 'Manager' and bot_id is not null;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'profiles_vpcl_id_is_player_id') then
+    alter table public.profiles
+      add constraint profiles_vpcl_id_is_player_id
+      check (vpcl_id is null or (vpcl_id like 'VPCL-%' and vpcl_id not like 'VPCL-BOT-%'));
+  end if;
+end $$;

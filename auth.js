@@ -25,10 +25,10 @@
     var box=$('auth-profile'); if(!box)return;
     if(!s){box.hidden=true;gateAdmin(false);return;}
     box.hidden=false;
-    box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?' · <span class="pid">'+esc(s.vpclId)+'</span>':'')+
-      (s.eaId?' · EA ID <b>'+esc(s.eaId)+'</b>':'')+(s.club?' → '+esc(s.club):'')+
+    box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+
+      (s.eaId?' · EA ID <b>'+esc(s.eaId)+'</b>':'')+(s.club?'<br>Club: '+esc(s.club):'')+
       '<br>Role: '+esc(s.role||'Player')+' · EA link: '+esc(s.linkState||'Pending approval')+
-      (s.botId?'<br>Club placeholder account: '+esc(s.botId)+' (claimable by the club manager)':'');
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'');
     /* Admin panel only with a profile freshly read from the server in this
        page load. A cached/local session can never open it. */
     gateAdmin(server&&s.role==='admin'&&s.verified===true);
@@ -60,23 +60,29 @@
     try{var x=JSON.parse(localStorage.getItem('vpcl_pending_profile')||'null');
       return (x&&x.email&&x.email.toLowerCase()===String(email).toLowerCase())?x:null;}catch(e){return null;}
   }
+  function playerId(){
+    if(window.__vpclPlayerId)return window.__vpclPlayerId();
+    var r=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296);
+    return 'VPCL-'+r.toString(36).toUpperCase().padStart(6,'0').slice(0,6);
+  }
+  function cleanVpclId(id){return (id&&!/^VPCL-BOT-/.test(id))?id:playerId();}
   function serverProfile(user){
     return sb('/rest/v1/profiles?id=eq.'+user.id+'&select=*').then(function(rows){
       var pr=rows&&rows[0];
       if(pr)return {email:user.email,access_token:user.access_token,verified:true,vpclId:pr.vpcl_id,eaId:pr.ea_id,club:pr.club,
-        role:pr.role||'Player',linkState:pr.link_state||'Pending approval',botId:pr.bot_id};
+        role:pr.role||'Player',linkState:pr.link_state||'Pending approval',botId:pr.role==='Manager'?pr.bot_id:null,claimClub:pr.role==='Manager'};
       /* Email-confirmation flow: signup had no session, so the profile row
          was never created. Create it now from the pending registration. */
       var pend=pendingProfile(user.email)||{};
       setSession({email:user.email,access_token:user.access_token});
       return sb('/rest/v1/profiles',{method:'POST',headers:{Prefer:'return=representation'},
-        body:JSON.stringify({id:user.id,email:user.email,vpcl_id:pend.vpclId||null,ea_id:pend.eaId||null,
-          club:pend.club||null,bot_id:pend.botId||null,ea_stats:pend.eaStats||null,
+        body:JSON.stringify({id:user.id,email:user.email,vpcl_id:cleanVpclId(pend.vpclId),ea_id:pend.eaId||null,
+          club:pend.club||null,bot_id:pend.claimClub?(pend.botId||null):null,ea_stats:pend.eaStats||null,
           role:'Player',link_state:'Pending approval'})}).then(function(created){
         try{localStorage.removeItem('vpcl_pending_profile');}catch(e){}
         var c=(created&&created[0])||{};
         return {email:user.email,access_token:user.access_token,verified:true,vpclId:c.vpcl_id,eaId:c.ea_id,club:c.club,
-          role:c.role||'Player',linkState:c.link_state||'Pending approval',botId:c.bot_id};
+          role:c.role||'Player',linkState:c.link_state||'Pending approval',botId:pend.claimClub?c.bot_id:null,claimClub:!!pend.claimClub};
       });
     });
   }
@@ -89,7 +95,7 @@
         '<span class="statebadge '+(pr.link_state==='Approved'?'ok':pr.link_state==='Rejected'?'no':'')+'">'+esc(pr.link_state)+'</span>'+
         '<span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">'+esc(pr.role)+'</span></div>'+
         '<p><b style="color:#fff">'+esc(pr.club||'')+'</b><br>Email: '+esc(pr.email)+
-        (pr.bot_id?'<br>Club placeholder: '+esc(pr.bot_id):'')+'</p>'+
+        ((pr.bot_id&&pr.role==='Manager')?'<br>Club placeholder (separate): '+esc(pr.bot_id):'')+'</p>'+
         '<div class="qactions">'+
         (pr.link_state!=='Approved'?'<button type="button" class="accept" data-srv="Approved" data-id="'+esc(pr.id)+'">Accept link</button>':'')+
         (pr.link_state!=='Rejected'?'<button type="button" class="reject" data-srv="Rejected" data-id="'+esc(pr.id)+'">Reject</button>':'')+
@@ -122,7 +128,7 @@
     if(!acc){status('No account with that email on this device. Register below first.');return;}
     hash(pw,acc.salt).then(function(h){
       if(h!==acc.hash){status('Wrong password.');return;}
-      var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.eaId,club:acc.club,role:acc.role,linkState:acc.linkState,botId:acc.botId};
+      var s={email:acc.email,vpclId:cleanVpclId(acc.vpclId),eaId:acc.eaId,club:acc.club,role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,claimClub:!!acc.claimClub};
       setSession(s);showProfile(s);status('Signed in on this device.');
     });
   }
@@ -139,7 +145,9 @@
       var club=(($('reg-ea-club')||{}).value||($('reg-club-ea')||{}).value||($('reg-club')||{}).value||'').trim();
       var profiles=(window.__vpclProfiles?window.__vpclProfiles():[]);
       var pr=profiles.filter(function(x){return eaId&&x.eaId.toLowerCase()===eaId.toLowerCase();})[0]||{};
-      var extra={vpclId:pr.id,eaId:eaId,club:club,botId:pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null),
+      var claimClub=!!(document.querySelector('[data-regtype="club"]')||{classList:{contains:function(){return false;}}}).classList.contains('on');
+      var extra={vpclId:cleanVpclId(pr.id),eaId:eaId,club:club,claimClub:claimClub,
+        botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         eaStats:pr.eaStats||null};
       if(server){
         sb('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:email,password:pw})})
@@ -151,15 +159,21 @@
             return null;
           }
           setSession({email:email,access_token:token});
-          return sb('/rest/v1/profiles',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},
-            body:JSON.stringify({id:user.id,email:email,vpcl_id:extra.vpclId,ea_id:eaId,club:club,bot_id:extra.botId,
-              ea_stats:extra.eaStats,role:'Player',link_state:'Pending approval'})})
-            .then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
+          var attempt=function(n){
+            return sb('/rest/v1/profiles',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},
+              body:JSON.stringify({id:user.id,email:email,vpcl_id:extra.vpclId,ea_id:eaId,club:club,bot_id:extra.botId,
+                ea_stats:extra.eaStats,role:'Player',link_state:'Pending approval'})})
+              .catch(function(e){
+                if(n<3&&/duplicate|unique|23505/i.test(e.message)){extra.vpclId=playerId();return attempt(n+1);}
+                throw e;
+              });
+          };
+          return attempt(0).then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
         }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server. EA link pending admin approval.');}})
         .catch(function(e){status('Server account failed: '+e.message+'. Your card was still copied.');});
       }else{
         saveLocal(email,pw,extra).then(function(acc){
-          var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.eaId,club:acc.club,role:acc.role,linkState:acc.linkState,botId:acc.botId};
+          var s={email:acc.email,vpclId:acc.vpclId,eaId:acc.eaId,club:acc.club,role:acc.role,linkState:acc.linkState,botId:(acc.role==='Manager'||acc.claimClub)?acc.botId:null,claimClub:!!acc.claimClub};
           setSession(s);showProfile(s);
           status('Account saved on this device with VPCL ID '+(acc.vpclId||'')+'. EA link pending admin approval; send your copied card so Didac can approve it.');
         });

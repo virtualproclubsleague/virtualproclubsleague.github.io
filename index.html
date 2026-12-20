@@ -473,7 +473,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   </div>
 </header>
 
-<div class="ticker" id="ticker" role="region" aria-label="Latest results, 16 December 2026, VPCL Spain Season VI"></div>
+<div class="ticker" id="ticker" role="region" aria-label="Latest results, promotion playoffs and 16 December 2026, VPCL Spain Season VI"></div>
 
 <!-- ================= HOME (EN · Concepto B) ================= -->
 <main class="view" id="view-home" lang="en">
@@ -1829,11 +1829,15 @@ function fmtDate(iso){
   var p=iso.split('-'), months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return parseInt(p[2],10)+' '+months[parseInt(p[1],10)-1]+' '+p[0];
 }
-/* Barra de últimos resultados: los 25 resultados reales del 16 dic 2026
-   según EAFC Stats (Premier, Championship, One y Two), solo resultados,
+/* Barra de últimos resultados: playoffs de ascenso del 18 dic 2026 y
+   los 25 resultados reales del 16 dic 2026 según EAFC Stats, solo resultados,
    sin avisos. Partido de Italia (m[6]==='IT') con cabecero verde. */
 (function renderTicker(){
   var items=[
+    ['Black Owls FC',1,'Nórdika eSports',0],['Nórdika eSports',0,'Black Owls FC',0],
+    ['Nastel FC',3,'DPR eSports',0],['DPR eSports',1,'Nastel FC',3],
+    ['NYTO eSports',0,'ADICTOS CF',0],['ADICTOS CF',0,'NYTO eSports',0],
+    ['Albacete Pomada',0,'Audaces FC',0],['Audaces FC',0,'Albacete Pomada',0],
     ['Doom Reapers',4,'Bl4ck Arrow',2],['Inter España',0,'Golden Lions',1],
     ['Jwalkers eSport',1,'Chile EU',0],['TROIT1A LGF',1,'FERA eSports',0],
     ['MALAKITO FC',1,'Raccoon Gaming',0],['ADR ESPORTS',1,'Guanchester City',1],
@@ -1862,7 +1866,7 @@ function fmtDate(iso){
   }
   var copy=items.map(itemHTML).join('');
   var dup=copy;
-  bar.innerHTML='<span class="ticker-label">Latest results · 16 Dec 2026</span>'+
+  bar.innerHTML='<span class="ticker-label">Latest results · Promotion playoffs + 16 Dec 2026</span>'+
     '<div class="ticker-viewport"><div class="ticker-track" style="animation-duration:'+
     Math.max(45,items.length*3.4)+'s">'+
     '<div class="ticker-copy">'+copy+'</div>'+

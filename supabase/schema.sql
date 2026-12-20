@@ -93,3 +93,9 @@ begin
       check (vpcl_id is null or (vpcl_id like 'VPCL-%' and vpcl_id not like 'VPCL-BOT-%'));
   end if;
 end $$;
+
+-- Optional player contacts (2026-12-20). Run in Supabase SQL Editor:
+alter table public.profiles add column if not exists discord text;
+alter table public.profiles add column if not exists twitter text;
+alter table public.profiles add column if not exists instagram text;
+alter table public.profiles add column if not exists phone text;

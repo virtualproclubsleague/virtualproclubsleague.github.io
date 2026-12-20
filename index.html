@@ -1234,7 +1234,10 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <div class="step-head"><span class="step-num">4</span><div>
           <h3>Contact and sending</h3><p>How we reach you, and your registration card ready to send.</p></div></div>
         <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          <div><label for="reg-discord">Your Discord</label><input id="reg-discord" autocomplete="off" placeholder="user#0000 or @user"></div>
+          <div><label for="reg-discord">Discord (optional)</label><input id="reg-discord" autocomplete="off" placeholder="user#0000 or @user"></div>
+          <div><label for="reg-twitter">Twitter / X (optional)</label><input id="reg-twitter" autocomplete="off" placeholder="@yourhandle"></div>
+          <div><label for="reg-instagram">Instagram (optional)</label><input id="reg-instagram" autocomplete="off" placeholder="@yourhandle"></div>
+          <div><label for="reg-phone">Phone number (optional)</label><input id="reg-phone" type="tel" autocomplete="tel" placeholder="+34 600 000 000"></div>
           <div><label for="reg-pais">Country</label><select id="reg-pais"><option>Spain</option><option>Italy</option><option>Other</option></select></div>
           <div><label for="reg-plataforma">Platform</label><select id="reg-plataforma"><option>PS5</option><option>Xbox Series X/S</option><option>PC</option><option>Crossplay / several</option></select></div>
           <div style="grid-column:1/-1"><label for="reg-msg">Registration card (without your password)</label><textarea id="reg-msg" readonly></textarea></div>
@@ -1273,7 +1276,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <p>VPCL (Virtual Pro Clubs League) is a community EA FC Pro Clubs league administered by Didac Mariscal. For privacy questions or to exercise your rights, contact <a href="mailto:vpcl.organitzation@gmail.com">vpcl.organitzation@gmail.com</a> or the admin on <a href="https://discord.com/users/620654385445339136" target="_blank" rel="noopener">Discord</a>. VPCL is not affiliated with or sponsored by Electronic Arts Inc. or its licensors.</p>
     <h2>What data we use</h2>
     <ul>
-      <li><b>Account and registration data you provide:</b> email, EA ID, club, country, platform, Discord username, manager/captain name, squad size, playing positions and your VPCL ID / club placeholder ID.</li>
+      <li><b>Account and registration data you provide:</b> email, EA ID, club, country, platform, Discord, Twitter/X and Instagram handles, phone number (all optional), manager/captain name, squad size, playing positions and your VPCL ID / club placeholder ID.</li>
       <li><b>Competition data:</b> club, division, results, tables and public EA Clubs statistics linked to your EA ID and club, when available.</li>
       <li><b>Technical data:</b> the hosting and font providers below may process your IP address, browser/device information and request logs when the site loads.</li>
     </ul>
@@ -2006,7 +2009,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     return head+'\nYour VPCL ID (player): '+pr.id+'\nEA ID: '+pr.eaId+'\nClub in EA Clubs: '+pr.club+
       '\nVPCL club: '+(vc?vc.name+' ('+vc.tier+' '+vc.division+', VPCL Spain)':'—')+
       (pr.email?'\nEmail: '+pr.email:'')+
-      (pr.positions&&pr.positions.length?'\nPositions: '+pr.positions.join(' · '):'')+
+      (pr.positions&&pr.positions.length?'\nPositions: '+pr.positions.join(' · '):'')+(pr.discord?'\nDiscord: '+pr.discord:'')+(pr.twitter?'\nTwitter/X: '+pr.twitter:'')+(pr.instagram?'\nInstagram: '+pr.instagram:'')+(pr.phone?'\nPhone: '+pr.phone:'')+
       '\nEA verification: '+pr.eaStatus+(pr.eaStats?'\nEA stats (public EA Clubs data): '+JSON.stringify(pr.eaStats):'\nEA stats: pending verification')+((pr.botId&&(pr.role==='Manager'||pr.claimClub))?'\nClub placeholder (separate from your player ID): '+pr.botId:'')+
       '\nEA ranking: https://www.ea.com/es-es/games/ea-sports-fc/clubs/rankings'+
       '\nLink status: '+pr.state+'\nRole: '+pr.role;
@@ -2019,7 +2022,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       (vc?crestImg(vc.name)+' <b>'+esc(vc.name)+'</b> ('+esc(vc.tier)+' '+esc(vc.division)+')':'<b>'+esc(pr.club)+'</b>')+
       '<br>Link: <span class="statebadge '+(pr.state==='Approved'?'ok':pr.state==='Rejected'?'no':'')+'">'+esc(pr.state)+'</span>'+
       ' <span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">Role: '+esc(pr.role)+'</span>'+
-      '<br>'+(pr.state==='Pending approval'?'Request created: copy it and send it via Discord or Instagram; the admin will accept or reject it.':
+      ((pr.discord||pr.twitter||pr.instagram||pr.phone)?'<br>Contact: '+[pr.discord?'Discord '+esc(pr.discord):'',pr.twitter?'X '+esc(pr.twitter):'',pr.instagram?'Instagram '+esc(pr.instagram):'',pr.phone?'Phone '+esc(pr.phone):''].filter(Boolean).join(' · '):'')+'<br>'+(pr.state==='Pending approval'?'Request created: copy it and send it via Discord or Instagram; the admin will accept or reject it.':
               pr.state==='Approved'?'The admin has approved linking your EA ID to your club.':
               'The admin has rejected this link: check your EA ID and club and request it again.');
   }
@@ -2073,17 +2076,19 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       if(!existing.id||/^VPCL-BOT-/.test(existing.id))existing.id=vpclId(existing.eaId,existing.club,existing.email);
       if(data.positions&&data.positions.length)existing.positions=data.positions.slice();
       existing.eaStatus=data.eaStatus||existing.eaStatus; existing.eaStats=data.eaStats||eaState.stats||existing.eaStats||null;
-      existing.claimClub=!!data.claimClub;
+      existing.discord=data.discord||existing.discord||'';existing.twitter=data.twitter||existing.twitter||'';existing.instagram=data.instagram||existing.instagram||'';existing.phone=data.phone||existing.phone||'';existing.claimClub=!!data.claimClub;
       existing.botId=(data.claimClub||existing.role==='Manager')?botId(existing.club):null; saveProfiles();
       if(existing.state==='Rejected')existing.state='Pending approval';
       renderQueue();renderOwnProfile(existing);return existing;
     }
     var pr={id:vpclId(data.eaId,data.club,data.email),eaId:data.eaId,club:data.club,email:data.email||'',
       positions:(data.positions||[]).slice(),eaStatus:data.eaStatus||eaState.status,eaStats:data.eaStats||eaState.stats||null,
-      claimClub:!!data.claimClub,botId:data.claimClub?botId(data.club):null,
+      discord:data.discord||'',twitter:data.twitter||'',instagram:data.instagram||'',phone:data.phone||'',claimClub:!!data.claimClub,botId:data.claimClub?botId(data.club):null,
       state:'Pending approval',role:'Player'};
     profiles.unshift(pr);saveProfiles();renderQueue();renderOwnProfile(pr);return pr;
   }
+  window.__vpclContacts=function(){var g=function(id){var e=document.getElementById(id);return e?e.value.trim():'';};
+    return {discord:g('reg-discord'),twitter:g('reg-twitter'),instagram:g('reg-instagram'),phone:g('reg-phone')};};
   window.__vpclCreateProfile=createProfile;
   window.__vpclProfiles=function(){return profiles;}; renderQueue();
 
@@ -2162,7 +2167,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         '\nRole requested for the manager: Manager (granted by the admin)'+
         '\nSquad: '+(v('reg-plantilla')||'—')+' players';
       }
-      out.value+='\nDiscord: '+(v('reg-discord')||'—')+'\nCountry: '+v('reg-pais')+'\nPlatform: '+v('reg-plataforma');
+      out.value+='\nDiscord: '+(v('reg-discord')||'—')+'\nTwitter/X: '+(v('reg-twitter')||'—')+'\nInstagram: '+(v('reg-instagram')||'—')+'\nPhone: '+(v('reg-phone')||'—')+'\nCountry: '+v('reg-pais')+'\nPlatform: '+v('reg-plataforma');
     }
     function setType(t){
       regType=t;
@@ -2185,7 +2190,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         el(!eaId?'reg-nick':'reg-ea-club').focus();return;
       }
       function send(){
-        var pr=createProfile({eaId:eaId,club:club,email:v('reg-email'),positions:positions,eaStatus:eaState.status});
+        var pr=createProfile(Object.assign({eaId:eaId,club:club,email:v('reg-email'),positions:positions,eaStatus:eaState.status},window.__vpclContacts()));
         gen();
         var txt=profileText(pr,'VPCL · EA LINK REQUEST');
         out.value=txt+'\n\n'+out.value;
@@ -2261,10 +2266,10 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         return;
       }
       if(regType==='player'&&v('reg-nick')){
-        createProfile({eaId:v('reg-nick'),club:v('reg-ea-club'),email:v('reg-email'),positions:positions,eaStatus:eaState.status,claimClub:false});
+        createProfile(Object.assign({eaId:v('reg-nick'),club:v('reg-ea-club'),email:v('reg-email'),positions:positions,eaStatus:eaState.status,claimClub:false},window.__vpclContacts()));
         gen();
       }else if(regType==='club'&&(v('reg-manager-eaid')||v('reg-manager'))){
-        createProfile({eaId:v('reg-manager-eaid')||v('reg-manager'),club:v('reg-club-ea')||v('reg-club'),email:v('reg-email'),eaStatus:eaState.status,claimClub:true});
+        createProfile(Object.assign({eaId:v('reg-manager-eaid')||v('reg-manager'),club:v('reg-club-ea')||v('reg-club'),email:v('reg-email'),eaStatus:eaState.status,claimClub:true},window.__vpclContacts()));
         gen();
       }
       function done(){

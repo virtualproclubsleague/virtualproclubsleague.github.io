@@ -473,7 +473,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   </div>
 </header>
 
-<div class="ticker" id="ticker" role="region" aria-label="Latest results, VPCL Spain Season VI"></div>
+<div class="ticker" id="ticker" role="region" aria-label="Latest results, 16 December 2026, VPCL Spain Season VI"></div>
 
 <!-- ================= HOME (EN · Concepto B) ================= -->
 <main class="view" id="view-home" lang="en">
@@ -1829,23 +1829,25 @@ function fmtDate(iso){
   var p=iso.split('-'), months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return parseInt(p[2],10)+' '+months[parseInt(p[1],10)-1]+' '+p[0];
 }
-/* Barra de últimos resultados: solo resultados, sin avisos ni día ni hora:
-   escudo junto al nombre de cada equipo y el resultado. Partido de Italia
-   (m[6]==='IT') con cabecero verde. Por división, la última jornada con
-   resultados; si solo se ha adelantado algún partido de la siguiente, se
-   completa con la jornada anterior completa. */
+/* Barra de últimos resultados: los 25 resultados reales del 16 dic 2026
+   según EAFC Stats (Premier, Championship, One y Two), solo resultados,
+   sin avisos. Partido de Italia (m[6]==='IT') con cabecero verde. */
 (function renderTicker(){
-  var items=[];
-  DIVISIONS.forEach(function(d){
-    var taken=0;
-    for(var i=d.rounds.length-1;i>=0;i--){
-      var played=d.rounds[i].matches.filter(function(m){return m[4]==='jugado'||m[4]==='futuro';});
-      if(!played.length)continue;
-      played.forEach(function(m){items.push(m);});
-      taken+=played.length;
-      if(taken>=4)break;
-    }
-  });
+  var items=[
+    ['Doom Reapers',4,'Bl4ck Arrow',2],['Inter España',0,'Golden Lions',1],
+    ['Jwalkers eSport',1,'Chile EU',0],['TROIT1A LGF',1,'FERA eSports',0],
+    ['MALAKITO FC',1,'Raccoon Gaming',0],['ADR ESPORTS',1,'Guanchester City',1],
+    ['Vozka Juniors CF',2,'Palanquistas eSports',2],['Nórdika eSports',0,'Nastel FC',1],
+    ['MODO DIABLO FC',2,'Black Owls FC',0],['DPR eSports',1,'Sobrenaturales FC',3],
+    ['Racing Spain',1,'Los Payitos FC',0],['Atlas FC',1,'Xerez CD eSports',0],
+    ['Athletic Vortex',0,'Rikisimo Splash',1],['Águilas Doradas',1,'The Furias eSports',0],
+    ['RCD ROBACOBRE',0,'Novaskil FC',0],['TH Original FC',0,'Sinsajo Imperial',1],
+    ['Venus Esports',1,'Futbol Papa FC',0],['ADICTOS CF',3,'ElBayo',1],
+    ['K4mikaze esports',1,'Jiley FC',2],['Biota FC',0,'Nexo Arena Club',1],
+    ['Aureon eSports',1,'Pibes Locos',0],['Rovella eSports',2,'Albacete Pomada',3],
+    ['Audaces FC',1,'NovaX eSports',0],['Nothingam Prisas',0,'Hispanos FC',1],
+    ['Els Bous',0,'Exile Reapers',1]
+  ];
   var bar=document.getElementById('ticker');
   if(!items.length){bar.style.display='none';return;}
   function crest(name){ return crestImg(name,'tlogo'); }
@@ -1860,7 +1862,7 @@ function fmtDate(iso){
   }
   var copy=items.map(itemHTML).join('');
   var dup=copy;
-  bar.innerHTML='<span class="ticker-label">Latest results</span>'+
+  bar.innerHTML='<span class="ticker-label">Latest results · 16 Dec 2026</span>'+
     '<div class="ticker-viewport"><div class="ticker-track" style="animation-duration:'+
     Math.max(45,items.length*3.4)+'s">'+
     '<div class="ticker-copy">'+copy+'</div>'+

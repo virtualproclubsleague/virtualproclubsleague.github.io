@@ -1,9 +1,6 @@
-/* VPCL accounts.
-   Server mode: fill window.VPCL_SUPABASE in index.html (URL + anon key from
-   Didac's own Supabase project; anon key is public, RLS protects data).
-   Until then: accounts persist ONLY on this device (localStorage, salted
-   SHA-256 hash, never plaintext) and the admin panel stays hidden, because
-   a static page cannot prove who the admin is. No fake server persistence. */
+/* VPCL accounts. Supabase is connected (window.VPCL_SUPABASE in index.html;
+   publishable key is public, RLS protects data). Local fallback only if the
+   config is removed. Admin panel requires a server-verified admin profile. */
 (function(){
   var cfg=window.VPCL_SUPABASE||{};
   var server=!!(cfg.url&&cfg.anonKey);
@@ -34,6 +31,7 @@
       'Email: '+esc(s.email)+
       (contacts.length?'<br>'+contacts.join('<br>'):'<br><span class="note">No optional contacts added.</span>')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
+      '<br><a href="mailto:vpcl.organitzation@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span>'+
       '</p>';
   }
   function showProfile(s){
@@ -220,6 +218,36 @@
   }
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
   var ob=$('auth-logout'); if(ob)ob.addEventListener('click',function(){setSession(null);showProfile(null);status('Signed out.');});
+  var fb=$('auth-forgot'); if(fb)fb.addEventListener('click',function(){
+    var email=($('auth-email').value||'').trim();
+    if(!email){status('Enter your account email above first, then tap Forgot password.');return;}
+    if(!server){status('Password reset by email needs the accounts server. Contact the admin.');return;}
+    sb('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:email})})
+      .then(function(){status('If that email has a VPCL account, a password reset link is on its way. Open it and set a new password here.');})
+      .catch(function(e){status('Reset failed: '+e.message);});
+  });
+  /* Recovery link lands here with #access_token=...&type=recovery in the URL. */
+  var recoveryToken=null;
+  (function(){
+    var h=window.location.hash||'';
+    if(h.indexOf('type=recovery')>-1){
+      var m=/access_token=([^&]+)/.exec(h);
+      if(m){recoveryToken=decodeURIComponent(m[1]);
+        var box=$('auth-reset'); if(box)box.hidden=false;
+        status('Set your new password below.');
+        if(window.history&&history.replaceState)history.replaceState(null,'','#register');
+      }
+    }
+  })();
+  var rb=$('auth-reset-btn'); if(rb)rb.addEventListener('click',function(){
+    var pw=($('auth-newpass').value||'');
+    if(!recoveryToken){status('Open the reset link from your email first.');return;}
+    if(pw.length<8){status('Use at least 8 characters.');return;}
+    sb('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+recoveryToken},body:JSON.stringify({password:pw})})
+      .then(function(){recoveryToken=null;$('auth-reset').hidden=true;$('auth-newpass').value='';
+        status('Password updated. Sign in above with your new password.');})
+      .catch(function(e){status('Could not update password: '+e.message+'. Request a new reset link.');});
+  });
 
   /* After the existing register form validates and copies the card, persist the account. */
   var form=$('reg-form');

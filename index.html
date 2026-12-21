@@ -2723,8 +2723,9 @@ route();
 <script>/* Single source of truth for dates/seasons/platforms: edit here only, then update the matching static text. */
 window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 2027',startLabelEs:'18 de enero de 2027',days:'Monday to Wednesday',daysEs:'lunes a miercoles',time:'22:20 CET',registrationCloses:'2027-01-15',platform:'EAFC Stats',historySeason:'VI'},italy:{season:'1',start:'2027-01-25',startLabelIt:'25 gennaio 2027',startLabel:'25 January 2027',time:'22:20',platform:'eProClubs',divisions:'Premier only'}};</script>
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
-<script src="player-bots.js" defer></script>
-<script src="auth.js?v=20261221-logout-multidevice" defer></script>
+<script src="player-bots.js?v=20261221-bots" defer></script>
+<script src="players.js?v=20261221-bots" defer></script>
+<script src="auth.js?v=20261221-assign-bot" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 <script>/* VPCL header translator: EN ES IT FR PT DE via Google Translate, loaded only on choice. */
 (function(){

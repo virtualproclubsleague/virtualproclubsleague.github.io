@@ -125,7 +125,7 @@
     if(!e.newValue){showProfile(null);status('Signed out.');}
     else location.reload();
   });
-  function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['matches','played','goals','assists','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
+  function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['gamesPlayed','goals','assists','ratingAve','proOverall','winRate','manOfTheMatch','cleanSheetsDef','cleanSheetsGK','passesMade','passSuccessRate','tacklesMade','tackleSuccessRate','redCards','matches','played','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
     if(!s){page.innerHTML='<p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>';return;}
@@ -148,7 +148,7 @@
     '4-4-2':[['POR'],['LI','DFC','DFC','LD'],['MI','MC','MC','MD'],['DC','DC']]};
   function renderManagerClub(s){
     var box=$('manager-club'); if(!box)return;
-    if(!s||!(s.role==='Manager'||s.role==='admin')||!s.club){box.hidden=true;box.innerHTML='';return;}
+    if(!s||!s.club){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
     box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
     var clubQ=encodeURIComponent(s.club);
@@ -416,12 +416,22 @@
       (!locked&&pr.link_state!=='Rejected'?'<button type="button" class="reject" data-act="reject">Reject</button>':'')+
       (!locked?'<button type="button" data-act="save">Save all fields</button>':'<span class="note">Mods cannot edit the only admin.</span>')+
       (isAdmin&&!self&&!targetAdmin?'<button type="button" class="reject" data-act="delete">Delete profile</button>':'')+
+      (isAdmin&&!targetAdmin?'<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input data-assign-bot placeholder="Bot EA ID or VPCL-BOT-…" value="'+esc(pr.ea_id||'')+'" style="min-width:220px"><button type="button" data-act="assign-bot">Assign / replace bot account</button></span>':'')+
       '</div></article>';
     }).join('');
     q.querySelectorAll('[data-profile]').forEach(function(card){
       var id=card.dataset.profile;
       card.querySelectorAll('[data-act]').forEach(function(b){
         b.addEventListener('click',function(){
+          if(b.dataset.act==='assign-bot'){
+            var q=(card.querySelector('[data-assign-bot]')||{}).value.trim();
+            var bots=window.VPCL_PLAYER_BOTS||[];
+            var bot=bots.filter(function(x){return x.botId.toLowerCase()===q.toLowerCase()||x.eaId.toLowerCase()===q.toLowerCase();})[0];
+            if(!bot){status('Bot account not found for that EA ID. Check the exact EA ID.');return;}
+            if(!window.confirm('Assign '+bot.botId+' ('+bot.eaId+', '+bot.club+') to this player? It replaces their current bot, VPCL ID, club and statistics.'))return;
+            sb('/rest/v1/rpc/admin_assign_player_bot',{method:'POST',body:JSON.stringify({p_profile_id:id,p_bot_id:bot.botId})})
+            .then(function(){status('Bot account assigned: '+bot.eaId+' now replaces the player profile data.');return renderServerQueue(queueMe);})
+            .catch(function(e){status('Assign failed: '+e.message+' (run supabase/admin-assign-bot-2026-12-21.sql and player bot seed in Supabase)');});return;}
           if(b.dataset.act==='approve'){patchProfile(id,{link_state:'Approved',email_approved:true},'Email/profile approved.');return;}
           if(b.dataset.act==='reject'){patchProfile(id,{link_state:'Rejected',email_approved:false},'Profile rejected.');return;}
           if(b.dataset.act==='delete'){

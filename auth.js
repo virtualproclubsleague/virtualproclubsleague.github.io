@@ -98,10 +98,10 @@
       'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>'+(s.identityType==='platform'?esc(s.platform||'Platform')+' ID: <b>'+esc(s.platformId||'—')+'</b> · '+esc(s.platformState||'Pending verification')+' (admin checks it manually; not verified automatically)<br>':'Your EA ID (player): <b>'+esc(s.eaId||'—')+'</b><br>')+(s.playerBotId?'Player pre-created profile assigned to you: <b>'+esc(s.playerBotId)+'</b>'+(s.botClub?' · EA club '+esc(s.botClub):'')+'<br>':'')+(s.club?'Club: <b>'+esc(s.club)+'</b><br>':'Situation: <b>'+esc(s.situation||'Looking for a club')+'</b> · no club assigned<br>')+
       ((s.positions&&s.positions.length)?'Positions: <b>'+esc(s.positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '))+'</b><br>':'Positions: <b>—</b><br>')+(s.country?'Country: <b>'+esc(s.country)+'</b>'+(s.platform?' · Platform: <b>'+esc(s.platform)+'</b>':'')+'<br>':'')+'VPCL statistics: <b>'+esc(statsText(s))+'</b><br>'+'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
       'EA link: <span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span><br>'+
-      'Email: '+esc(s.email)+
-      (contacts.length?'<br>'+contacts.join('<br>'):'<br><span class="note">No optional contacts added.</span>')+
+      '<span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
+      (contacts.length?''+contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
-      '<br><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span>'+
+      '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
       '</p>';
   }
   function showProfile(s){

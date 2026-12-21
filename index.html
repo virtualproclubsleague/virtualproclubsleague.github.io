@@ -427,6 +427,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .profilecard{border:1px solid var(--pink);background:rgba(255,0,95,.08);border-radius:14px;padding:16px 18px;margin-top:14px;line-height:1.6;color:var(--muted)}
 .profilecard b{color:#fff}
 .profilecard .pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-weight:600}
+.profilecard{overflow-wrap:anywhere}
+.profilecard .note{border:0;background:none;padding:0;margin:0;display:inline}
+.profilecard .prow{display:block;margin:0 0 10px;line-height:1.55}
+.profilecard .phead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+.profilecard .pdelete{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:560px){.profilecard{padding:14px}.profilecard .prow{margin-bottom:12px}}
 .statebadge{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid #4a3410;color:#ffb020;background:#1d1505}
 .statebadge.ok{color:#3ddc84;border-color:#14532d;background:#071a10}
 .statebadge.no{color:#ff6b6b;border-color:#5b1a1a;background:#1d0707}
@@ -2635,7 +2641,7 @@ route();
 window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 2027',startLabelEs:'18 de enero de 2027',days:'Monday to Wednesday',daysEs:'lunes a miercoles',time:'22:20 CET',registrationCloses:'2027-01-15',platform:'EAFC Stats',historySeason:'VI'},italy:{season:'1',start:'2027-01-25',startLabelIt:'25 gennaio 2027',startLabel:'25 January 2027',time:'22:20',platform:'eProClubs',divisions:'Premier only'}};</script>
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js" defer></script>
-<script src="auth.js?v=20261221-private-login" defer></script>
+<script src="auth.js?v=20261221-profile-fix" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';document.documentElement.lang=h==='spain'?'es':h==='italy'?'it':'en';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 </body>
 </html>

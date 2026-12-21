@@ -104,8 +104,54 @@
       '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
       '</p>';
   }
+  var FORMATIONS={'4-3-3':[['POR'],['LI','DFC','DFC','LD'],['MC','MCD','MC'],['EI','DC','ED']],
+    '4-2-3-1':[['POR'],['LI','DFC','DFC','LD'],['MCD','MCD'],['MI','MCO','MD'],['DC']],
+    '3-5-2':[['POR'],['DFC','DFC','DFC'],['MI','MC','MCD','MC','MD'],['DC','DC']],
+    '4-4-2':[['POR'],['LI','DFC','DFC','LD'],['MI','MC','MC','MD'],['DC','DC']]};
+  function renderManagerClub(s){
+    var box=$('manager-club'); if(!box)return;
+    if(!s||!(s.role==='Manager'||s.role==='admin')||!s.club){box.hidden=true;box.innerHTML='';return;}
+    box.hidden=false;
+    box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
+    var clubQ=encodeURIComponent(s.club);
+    var reqs=[sb('/rest/v1/player_placeholders?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,claimed_at&order=ea_id.asc').catch(function(){return[];}),
+      sb('/rest/v1/profiles?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,role,link_state&order=ea_id.asc').catch(function(){return[];})];
+    Promise.all(reqs).then(function(res){
+      var seen={},players=[];
+      (res[1]||[]).concat(res[0]||[]).forEach(function(x){if(!x.ea_id||seen[normId(x.ea_id)])return;seen[normId(x.ea_id)]=1;players.push(x);});
+      players.sort(function(a,b){return a.ea_id.localeCompare(b.ea_id);});
+      var key='vpcl_lineup_'+normId(s.club),saved={formation:'4-3-3',slots:{}};
+      try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+      var host=$('mgr-squad'); if(!host)return;
+      host.innerHTML='<h3>Squad ('+players.length+')</h3>'+(players.length?'<div class="squadgrid">'+players.map(function(x){return '<div class="squadplayer"><b>'+esc(x.ea_id)+'</b><br><span class="note">'+esc((x.positions||[]).join(' · ')||'Position not set')+(x.role?' · '+esc(x.role):'')+(x.link_state?' · '+esc(x.link_state):x.claimed_at?' · claimed':' · pre-created')+'</span></div>';}).join('')+'</div>':'<p class="note">No players are linked to this club yet. They will appear here when their profile or pre-created profile is assigned to '+esc(s.club)+'.</p>')+
+      '<h3>Starting lineup</h3><label>Formation <select id="mgr-formation">'+Object.keys(FORMATIONS).map(function(f){return '<option'+(f===saved.formation?' selected':'')+'>'+f+'</option>';}).join('')+'</select></label><div class="pitch" id="mgr-pitch" style="margin-top:14px"></div><p class="note" id="mgr-status" role="status"></p><button class="btn small" type="button" id="mgr-save">Save lineup</button>';
+      function draw(){
+        var f=$('mgr-formation').value,idx=0;
+        $('mgr-pitch').innerHTML=FORMATIONS[f].map(function(row){return '<div class="pitchrow">'+row.map(function(pos){var i=idx++;return '<div class="slot"><label>'+pos+'</label><select data-slot="'+i+'" data-pos="'+pos+'"><option value="">— Empty —</option>'+players.map(function(x){return '<option value="'+esc(x.ea_id)+'"'+(saved.slots[i]===x.ea_id?' selected':'')+'>'+esc(x.ea_id)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>';}).join('');
+        box.querySelectorAll('[data-slot]').forEach(function(sel){sel.addEventListener('change',function(){
+          if(sel.value)box.querySelectorAll('[data-slot]').forEach(function(o){if(o!==sel&&o.value===sel.value)o.value='';});
+        });});
+      }
+      draw();
+      $('mgr-formation').addEventListener('change',function(){saved={formation:this.value,slots:{}};draw();});
+      $('mgr-save').addEventListener('click',function(){
+        var slots={},lineup=[];
+        box.querySelectorAll('[data-slot]').forEach(function(sel){slots[sel.dataset.slot]=sel.value;lineup.push({position:sel.dataset.pos,ea_id:sel.value||null});});
+        saved={formation:$('mgr-formation').value,slots:slots};
+        try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}
+        $('mgr-status').textContent='Saving…';
+        sb('/rest/v1/club_lineups?on_conflict=club',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({club:s.club,formation:saved.formation,lineup:lineup,updated_by:s.id,updated_at:new Date().toISOString()})})
+        .then(function(){$('mgr-status').textContent='Lineup saved on the server.';})
+        .catch(function(){$('mgr-status').textContent='Lineup saved on this device. Server saving activates when the club_lineups table is enabled in Supabase.';});
+      });
+      /* Prefer the server lineup when the table is enabled. */
+      sb('/rest/v1/club_lineups?club=eq.'+clubQ+'&select=formation,lineup').then(function(rows){
+        if(rows&&rows[0]&&FORMATIONS[rows[0].formation]){saved={formation:rows[0].formation,slots:{}};(rows[0].lineup||[]).forEach(function(x,i){saved.slots[i]=x.ea_id||'';});$('mgr-formation').value=saved.formation;draw();}
+      }).catch(function(){});
+    });
+  }
   function showProfile(s){
-    var box=$('auth-profile'); renderPlayerPage(s); if(!box)return;
+    var box=$('auth-profile'); renderPlayerPage(s); renderManagerClub(s); if(!box)return;
     if(!s){box.hidden=true;gateAdmin('');return;}
     box.hidden=false;
     box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+

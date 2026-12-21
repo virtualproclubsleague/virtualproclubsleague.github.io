@@ -458,6 +458,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .qactions button.reject{background:#5b1a1a;border-color:#5b1a1a}
 .qactions button.manager{background:var(--pink);border-color:var(--pink)}
 
+.managerclub{margin-top:22px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:20px}.managerclub h2{margin:0 0 6px}.squadgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:16px 0}.squadplayer{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px}.squadplayer b{color:#fff}.pitch{background:linear-gradient(180deg,#14532d,#052e16);border:2px solid #3ddc84;border-radius:16px;padding:18px;display:grid;gap:14px}.pitchrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.slot{background:rgba(0,0,0,.55);border:1px solid #3ddc84;border-radius:12px;padding:10px;min-width:150px}.slot label{display:block;color:#bbf7d0;font:700 12px system-ui;margin-bottom:6px}.slot select,.managerclub select{width:100%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}.sanction{color:#ff6b6b!important;font-weight:800;white-space:nowrap}.sanction-note{border-left:3px solid #ff6b6b;padding:8px 12px;color:var(--muted);line-height:1.6}
 /* histórico VPCL con escudos */
 .palmares .champcell{display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.3}
 .palmares .crest{width:40px;height:40px;border-radius:10px}
@@ -647,6 +648,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       Subcampeones de Premier: I Nazgul Nation · II Virus Gaming · III Doom Reapers · IV Kaishin eSports · V Outcast eSports.
       El detalle completo —clasificación final y los <b>1.900 partidos</b> de las 23 competiciones I–V—
       está dentro de cada división y cada torneo, eligiendo la temporada.</p>
+      <h3 class="subhead">Sanciones de puntos · TransferPlay</h3>
+      <p class="sanction-note">Sanciones reflejadas en las clasificaciones finales de TransferPlay (verificadas el 21 de diciembre de 2026). En la tabla de cada división aparecen junto a los puntos como <b class="sanction">Sanción −X pts</b>. <b>Premier V:</b> Tamaraceite eS −3, Cordoba Legends −3, Kaishin eSports −3, Bl4ck Arrow −3 y SINGUERLIN CF 0 pts con la anotación −70 de TransferPlay. <b>Championship V:</b> TROIT1A LGF −3, Hispan Academy −9, LEIPZIG eSports −9 y Locopringa −6. En el resto de clasificaciones I–V de TransferPlay no consta deducción entre paréntesis.</p>
       <h3 class="subhead">Temporada VI · EAFC Stats · Clasificaciones finales</h3>
       <p class="intro">Campeones de cada división y de los torneos de la VI, con el escudo
       de cada club en EAFC Stats.</p>
@@ -1502,6 +1505,7 @@ Print this page as PDF for a one-page media kit.</p><p lang="it"><b>Avviso legal
     <div class="profilecard" id="player-profile">
       <p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>
     </div>
+    <section class="managerclub" id="manager-club" hidden></section>
     <div class="cta" style="margin-top:16px">
       <a class="btn small" href="#register">Register / Sign in</a>
       <a class="btn ghost small" href="#competitions">Competitions</a>
@@ -1907,7 +1911,7 @@ function archiveTablesHTML(s){
   s.tables.forEach(function(t,gi){
     if(s.tables.length>1)html+='<h3 class="subhead">Grupo '+'ABCD'[gi]+'</h3>';
     var notes={};
-    t.forEach(function(r){var m=/\(([^)]+)\)/.exec(r[9]);if(m)notes[r[1]]='('+m[1]+')';});
+    t.forEach(function(r){var m=/\(([^)]+)\)/.exec(r[9]);if(m)notes[r[1]]='Sanción '+m[1].replace('-','−')+' pts';});
     html+=tableHTML(t.map(function(r){
       return [r[1],+r[2],+r[3],+r[4],+r[5],+r[6],+r[7],parseInt(r[9],10)];
     }),notes);
@@ -2669,7 +2673,7 @@ route();
 window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 2027',startLabelEs:'18 de enero de 2027',days:'Monday to Wednesday',daysEs:'lunes a miercoles',time:'22:20 CET',registrationCloses:'2027-01-15',platform:'EAFC Stats',historySeason:'VI'},italy:{season:'1',start:'2027-01-25',startLabelIt:'25 gennaio 2027',startLabel:'25 January 2027',time:'22:20',platform:'eProClubs',divisions:'Premier only'}};</script>
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js" defer></script>
-<script src="auth.js?v=20261221-profile-fix" defer></script>
+<script src="auth.js?v=20261221-manager-lineup" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';document.documentElement.lang=h==='spain'?'es':h==='italy'?'it':'en';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 </body>
 </html>

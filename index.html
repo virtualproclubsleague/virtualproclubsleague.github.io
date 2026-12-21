@@ -1102,6 +1102,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h3 class="subhead">Latest Results</h3>
     <div id="cal-latest"></div>
     <div class="hero"><h1>ALL MATCHDAYS</h1></div>
+    <div class="toolbar"><label>Competition <select id="cal-comp" aria-label="Competition"></select></label></div>
     <div id="cal-all"></div>
   </section>
 </div></main>
@@ -2114,9 +2115,20 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
 
 /* Calendar + rankings + register (EN) */
 (function(){
-  var up=[],all='';
+  var up=[],comps=[];
+  /* Calendar: ONE competition dropdown at the top, no VPCL España
+     dropdown list (the Spain section is entered from Home). Matchdays
+     of the chosen competition are shown open, not as dropdowns. */
+  function flatRoundsHTML(rounds){
+    return rounds.slice().reverse().map(function(r){
+      var label=r.label||('Matchday '+r.n);
+      var when=(r.date?fmtRoundDate(r.date,'en')+' · ':'')+'22:20 CET · '+r.matches.length+' matches';
+      return '<div class="board"><div class="board-head"><span>'+esc(label)+'</span><span>'+esc(when)+'</span></div>'+
+        '<div class="matches-grid">'+r.matches.map(function(m){return matchRow(m,'en');}).join('')+'</div></div>';
+    }).join('');
+  }
   DIVISIONS.forEach(function(d){
-    all+='<details class="round"><summary><span>'+esc(d.name)+' · Season VI</span><span class="when">'+d.rounds.length+' matchdays</span></summary><div style="padding:14px">'+roundsHTML(d.rounds,0,'en')+'</div></details>';
+    comps.push({label:d.name+' · Season VI',html:flatRoundsHTML(d.rounds)});
     d.rounds.forEach(function(r){r.matches.forEach(function(m){
       if(m[4]==='programado')up.push({div:d.name,date:r.date||'',n:r.n,m:m,country:d.country});
     });});
@@ -2133,8 +2145,8 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
           return [m[0],m[1],m[2],m[3],m[4],note];
         })};
     });
-    var total=rounds.reduce(function(x,r){return x+r.matches.length;},0);
-    all+='<details class="round"><summary><span>'+esc(a.comp)+' · '+esc(a.season.replace('Temporada','Season').replace('Edición','Edition'))+' · TransferPlay</span><span class="when">'+rounds.length+' matchdays · '+total+' matches</span></summary><div style="padding:14px"><p class="note">Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">TransferPlay · '+esc(a.comp)+' · '+esc(a.season)+'</a></p>'+roundsHTML(rounds,0,'en')+'</div></details>';
+    comps.push({label:a.comp+' · '+a.season.replace('Temporada','Season').replace('Edición','Edition')+' · TransferPlay',
+      html:'<p class="note">Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">TransferPlay · '+esc(a.comp)+' · '+esc(a.season)+'</a></p>'+flatRoundsHTML(rounds)});
   });
   /* Latest Results: last reported matches, the 4 Season VI promotion
      play-off finals (17 Dec 2026, EAFC Stats). */
@@ -2165,7 +2177,13 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>'+esc(f[2])+'</span></div>'+matchRow(f[1],'en')+'</div>';
     }).join('');
   }
-  var allEl=document.getElementById('cal-all'); if(allEl)allEl.innerHTML=all;
+  var allEl=document.getElementById('cal-all'), compSel=document.getElementById('cal-comp');
+  if(allEl&&compSel){
+    compSel.innerHTML=comps.map(function(c,i){
+      return '<option value="'+i+'">'+esc(c.label)+'</option>';}).join('');
+    var drawComp=function(){allEl.innerHTML=comps[+compSel.value||0].html;};
+    compSel.addEventListener('change',drawComp); drawComp();
+  }
   var clubs=[];
   DIVISIONS.forEach(function(d){d.table.forEach(function(t){clubs.push(t[0]);});});
   var cl=document.getElementById('rank-clublist');

@@ -1112,12 +1112,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <main class="view" id="view-calendar" lang="en"><div class="wrap">
   <div class="hero"><p class="eyebrow">VPCL · Calendar</p>
   <h1>Every<br><em>match.</em></h1>
-  <p class="sub">VPCL España fixtures and results. Official kick-off: 22:20 CET.</p></div>
+  <p class="sub">VPCL España fixtures and results, Seasons I–VI. Seasons I–V: all 1,900 matches from TransferPlay. Official kick-off: 22:20 CET.</p></div>
   <section class="block">
 
     <h3 class="subhead">Latest results - Season VI (history)</h3>
     <div id="cal-upcoming"></div>
-    <h3 class="subhead">All matchdays by division</h3>
+    <h3 class="subhead">All matchdays · Seasons I–VI</h3><p class="note">Season VI from EAFC Stats. Seasons I–V below: every TransferPlay competition, matchday and result (1,900 matches), each linked to its TransferPlay source.</p>
     <div id="cal-all"></div>
   </section>
 </div></main>
@@ -2136,6 +2136,21 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     d.rounds.forEach(function(r){r.matches.forEach(function(m){
       if(m[4]==='programado')up.push({div:d.name,date:r.date||'',n:r.n,m:m,country:d.country});
     });});
+  });
+  /* Seasons I-V: all TransferPlay matches already verified in ARCHIVE. */
+  ARCHIVE.slice().sort(function(a,b){
+    return (ROMAN[seasonRoman(b.season)]||0)-(ROMAN[seasonRoman(a.season)]||0)||a.comp.localeCompare(b.comp,'es');
+  }).forEach(function(a){
+    var season=archiveSeason(a);
+    var rounds=season.rounds.map(function(r){
+      return {n:r.n,date:r.date,label:r.label.replace('Jornada','Matchday').replace('Ronda','Round'),
+        matches:r.matches.map(function(m){
+          var note=(m[5]||'').replace('Grupo','Group');
+          return [m[0],m[1],m[2],m[3],m[4],note];
+        })};
+    });
+    var total=rounds.reduce(function(x,r){return x+r.matches.length;},0);
+    all+='<details class="round"><summary><span>'+esc(a.comp)+' · '+esc(a.season.replace('Temporada','Season').replace('Edición','Edition'))+' · TransferPlay</span><span class="when">'+rounds.length+' matchdays · '+total+' matches</span></summary><div style="padding:14px"><p class="note">Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">TransferPlay · '+esc(a.comp)+' · '+esc(a.season)+'</a></p>'+roundsHTML(rounds,0,'en')+'</div></details>';
   });
   var upEl=document.getElementById('cal-upcoming');
   if(upEl){

@@ -550,20 +550,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
     </section>
     <section class="block">
-      <p class="eyebrow">Latest finals · Spain, Season VI</p>
-      <h2 class="title">The results that <em>matter</em></h2>
-      <div class="board">
-        <div class="board-head"><span>Supercopa VPCL · Final</span><span>Season VI</span></div>
-        <div class="match"><span class="team"><img class="crest" src="data:," data-asset="assets/logos/doom-reapers.png" data-asset-frag="" alt="" loading="lazy"><span>Doom Reapers</span></span><span class="score">3 – 2</span>
-          <span class="team r lose"><span>FERA eSports</span><img class="crest" src="data:," data-asset="assets/logos/fera-esports.png" data-asset-frag="" alt="" loading="lazy"></span><small>MVP · Garik0w · 8.8</small></div>
-        <div class="board-head"><span>Promotion play-offs to 4th division · Final</span><span>Season VI</span></div>
-        <div class="match"><span class="team lose"><img class="crest" src="data:," data-asset="assets/logos/los-argamusinos-fc.png" data-asset-frag="" alt="" loading="lazy"><span>Los Argamusinos FC</span></span><span class="score">0 – 1</span>
-          <span class="team r"><span>Zenithf FCB</span><img class="crest" src="data:," data-asset="assets/logos/zenithf-fcb.png" data-asset-frag="" alt="" loading="lazy"></span><small>Zenithf FCB take the last promotion spot</small></div>
-      </div>
-      <div class="cta">
-        <a class="btn" href="#spain">All Spain divisions &amp; matches</a>
-        <a class="btn ghost" href="#spain">Spain divisions, cups &amp; history I–VI</a>
-      </div>
+      <h2 class="title">Latest Finals</h2>
+      <div id="home-latest-finals"></div>
     </section>
   </div>
 </main>
@@ -2160,6 +2148,21 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
     ];
     latestEl.innerHTML=finals.map(function(f){
       return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>17 Dec 2026</span></div>'+matchRow(f[1],'en')+'</div>';
+    }).join('');
+  }
+  /* Home: Latest Finals only — Season VI finals verified on EAFC Stats:
+     4 promotion play-off finals (17 Dec 2026) + Supercopa final (22 Oct 2026). */
+  var homeFinalsEl=document.getElementById('home-latest-finals');
+  if(homeFinalsEl){
+    var homeFinals=[
+      ['Promotion play-off final · to Premier',['Black Owls FC',0,'Nastel FC',2,'jugado',''],'17 Dec 2026'],
+      ['Promotion play-off final · to Championship',['NYTO eSports',2,'Novaskil FC',0,'jugado',''],'17 Dec 2026'],
+      ['Promotion play-off final · to One',['Audaces FC',1,'Rovella eSports',2,'jugado',''],'17 Dec 2026'],
+      ['Promotion play-off final · to VPCL Two',['Los Argamusinos FC',0,'Zenithf FCB',1,'jugado',''],'17 Dec 2026'],
+      ['Supercopa VPCL · Final',['Doom Reapers',3,'FERA eSports',2,'jugado',''],'22 Oct 2026']
+    ];
+    homeFinalsEl.innerHTML=homeFinals.map(function(f){
+      return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>'+esc(f[2])+'</span></div>'+matchRow(f[1],'en')+'</div>';
     }).join('');
   }
   var allEl=document.getElementById('cal-all'); if(allEl)allEl.innerHTML=all;

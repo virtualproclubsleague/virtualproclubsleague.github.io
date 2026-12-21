@@ -289,3 +289,8 @@ drop trigger if exists protect_player_bot_claim on public.player_placeholders;
 create trigger protect_player_bot_claim
   before update on public.player_placeholders
   for each row execute function public.protect_player_bot_claim();
+
+-- Player positions/country (2026-12-21)
+alter table public.profiles add column if not exists positions text[];
+alter table public.profiles add column if not exists country text;
+update public.profiles set positions=array['MI','MD','DC'], country='Spain' where email='aquatv64@gmail.com';

@@ -13,10 +13,12 @@
     var sc=document.createElement('script');
     sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.defer=true;
     sc.onload=function(){if(window.turnstile)window.turnstile.render(box,{sitekey:key,
-      callback:function(t){turnstileToken=t;},'expired-callback':function(){turnstileToken='';}});};
+      callback:function(t){turnstileToken=t;},'expired-callback':function(){turnstileToken='';},'error-callback':function(){turnstileToken='';}});};
     document.head.appendChild(sc);
   })();
   var $=function(id){return document.getElementById(id);};
+  function captchaBody(o){if(turnstileToken)o.gotrue_meta_security={captcha_token:turnstileToken};return o;}
+  function resetCaptcha(){turnstileToken='';try{if(window.turnstile)window.turnstile.reset();}catch(e){}}
   function status(t){var e=$('auth-status');if(e)e.textContent=t;}
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function mode(){
@@ -30,6 +32,7 @@
   }
   function session(){try{return JSON.parse(localStorage.getItem('vpcl_session')||'null');}catch(e){return null;}}
   function setSession(s){try{s?localStorage.setItem('vpcl_session',JSON.stringify(s)):localStorage.removeItem('vpcl_session');}catch(e){}}
+  function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['matches','played','goals','assists','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
     if(!s){page.innerHTML='<p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>';return;}
@@ -38,7 +41,7 @@
     page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.platformId||s.email)+'</b>'+
       '<p style="line-height:1.9;margin:14px 0 0">'+
       'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>'+(s.identityType==='platform'?esc(s.platform||'Platform')+' ID: <b>'+esc(s.platformId||'—')+'</b> · '+esc(s.platformState||'Pending verification')+' (admin checks it manually; not verified automatically)<br>':'Your EA ID (player): <b>'+esc(s.eaId||'—')+'</b><br>')+(s.playerBotId?'Player pre-created profile assigned to you: <b>'+esc(s.playerBotId)+'</b>'+(s.botClub?' · EA club '+esc(s.botClub):'')+'<br>':'')+(s.club?'Club: <b>'+esc(s.club)+'</b><br>':'Situation: <b>'+esc(s.situation||'Looking for a club')+'</b> · no club assigned<br>')+
-      'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
+      ((s.positions&&s.positions.length)?'Positions: <b>'+esc(s.positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '))+'</b><br>':'Positions: <b>—</b><br>')+(s.country?'Country: <b>'+esc(s.country)+'</b>'+(s.platform?' · Platform: <b>'+esc(s.platform)+'</b>':'')+'<br>':'')+'VPCL statistics: <b>'+esc(statsText(s))+'</b><br>'+'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
       'EA link: <span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span><br>'+
       'Email: '+esc(s.email)+
       (contacts.length?'<br>'+contacts.join('<br>'):'<br><span class="note">No optional contacts added.</span>')+
@@ -98,7 +101,7 @@
          registration over optional contacts; retry without them. */
       if(/discord|twitter|instagram|phone|situation|platform|player_bot|identity|column|schema cache/i.test(e.message)){
         var r2=Object.assign({},row);delete r2.discord;delete r2.twitter;delete r2.instagram;delete r2.phone;delete r2.situation;
-        delete r2.identity_type;delete r2.platform;delete r2.platform_id;delete r2.platform_state;delete r2.player_bot_id;
+        delete r2.positions;delete r2.country;delete r2.identity_type;delete r2.platform;delete r2.platform_id;delete r2.platform_state;delete r2.player_bot_id;
         return sb('/rest/v1/profiles',{method:'POST',headers:{Prefer:represent?'return=representation':'resolution=merge-duplicates'},
           body:JSON.stringify(r2)});
       }
@@ -142,7 +145,7 @@
       club:extra.situation&&extra.situation!=='I already have a club'&&!extra.claimClub?null:(extra.club||null),
       situation:extra.situation||(extra.club?'I already have a club':'Looking for a club'),
       bot_id:extra.claimClub?(extra.botId||null):null,ea_stats:extra.eaStats||null,
-      discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,
+      positions:extra.positions||null,country:extra.country||null,discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,
       role:'Player',link_state:'Pending approval'};
   }
   function sessionFromRow(user,pr,extra){
@@ -152,7 +155,7 @@
       identityType:pr.identity_type||extra.identityType||'ea',
       platform:pr.platform||extra.platform||'',platformId:pr.platform_id||extra.platformId||'',
       platformState:pr.platform_state||extra.platformState||'',
-      playerBotId:pr.player_bot_id||extra.playerBotId||'',botClub:extra.botClub||'',
+      playerBotId:pr.player_bot_id||extra.playerBotId||'',botClub:extra.botClub||'',positions:pr.positions||extra.positions||[],eaStats:pr.ea_stats||extra.eaStats||null,country:pr.country||extra.country||'',
       club:pr.situation&&pr.situation!=='I already have a club'&&pr.role!=='Manager'?null:pr.club,
       situation:pr.situation||(pr.club?'I already have a club':'Looking for a club'),
       discord:pr.discord||'',twitter:pr.twitter||'',instagram:pr.instagram||'',phone:pr.phone||'',
@@ -219,7 +222,7 @@
     var email=($('auth-email').value||'').trim(),pw=$('auth-pass').value||'';
     if(!email||!pw){status('Enter your email and password.');return;}
     if(server){
-      sb('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email,password:pw})})
+      sb('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify(captchaBody({email:email,password:pw}))})
       .then(function(j){return serverProfile({id:j.user.id,email:email,access_token:j.access_token});})
       .then(function(s){setSession(s);showProfile(s);status('Signed in.');})
       .catch(function(e){status('Sign-in failed: '+e.message);});
@@ -239,7 +242,7 @@
     var email=($('auth-email').value||'').trim();
     if(!email){status('Enter your account email above first, then tap Forgot password.');return;}
     if(!server){status('Password reset by email needs the accounts server. Contact the admin.');return;}
-    sb('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:email})})
+    sb('/auth/v1/recover',{method:'POST',body:JSON.stringify(captchaBody({email:email}))})
       .then(function(){status('If that email has a VPCL account, a password reset link is on its way. Open it and set a new password here.');})
       .catch(function(e){status('Reset failed: '+e.message);});
   });
@@ -247,6 +250,16 @@
   var recoveryToken=null;
   (function(){
     var h=window.location.hash||'';
+    if(h.indexOf('access_token=')>-1&&h.indexOf('type=recovery')<0){
+      var cm=/access_token=([^&]+)/.exec(h);
+      if(cm){var ct=decodeURIComponent(cm[1]);setSession({access_token:ct});
+        if(window.history&&history.replaceState)history.replaceState(null,'','#profile');
+        sb('/auth/v1/user').then(function(u){return serverProfile({id:u.id,email:u.email,access_token:ct});})
+        .then(function(fresh){setSession(fresh);showProfile(fresh);status('Email confirmed. Welcome to VPCL.');})
+        .catch(function(e){status('Email confirmation failed: '+e.message);});
+        return;
+      }
+    }
     if(h.indexOf('type=recovery')>-1){
       var m=/access_token=([^&]+)/.exec(h);
       if(m){recoveryToken=decodeURIComponent(m[1]);
@@ -282,13 +295,13 @@
       var ident=window.__vpclIdentity?window.__vpclIdentity():{identityType:'ea'};
       if(!claimClub&&ident.displayId)eaId=ident.displayId;
       var extra={vpclId:cleanVpclId(pr.id),eaId:eaId,club:club||null,situation:situation,claimClub:claimClub,
-        identityType:claimClub?'ea':(ident.identityType||'ea'),platform:ident.platform||'',platformId:ident.platformId||'',
+        positions:pr.positions||[],country:(($('reg-country')||{}).value||'').trim(),identityType:claimClub?'ea':(ident.identityType||'ea'),platform:ident.platform||'',platformId:ident.platformId||'',
         platformState:ident.platformState||'',playerBotId:pr.playerBotId||'',botClub:pr.botClub||'',
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};
       if(server){
         sb('/auth/v1/signup',{method:'POST',body:JSON.stringify(Object.assign({email:email,password:pw},
-          turnstileToken?{gotrue_meta_security:{captcha_token:turnstileToken}}:{}))})
+          captchaBody({})))})
         .then(function(j){
           var user=j.user||j,token=j.access_token;
           if(!token){

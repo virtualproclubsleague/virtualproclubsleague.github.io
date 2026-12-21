@@ -1,6 +1,6 @@
 /* VPCL accounts. Supabase is connected (window.VPCL_SUPABASE in index.html;
    publishable key is public, RLS protects data). Local fallback only if the
-   config is removed. Admin panel requires a server-verified admin profile. */
+   config is removed. Staff panel requires a server-verified admin/mod profile. Didac is the only admin; mods are limited by RLS. */
 (function(){
   var cfg=window.VPCL_SUPABASE||{};
   var server=!!(cfg.url&&cfg.anonKey);
@@ -26,8 +26,8 @@
     e.textContent=server?'Accounts server connected: your account, VPCL ID and EA link request are saved on the server.'
       :'Accounts server not connected yet: your account is saved on this device only, so you can sign in here. It will move to the server once Didac connects it (see ACTIVAR-CUENTAS.md).';
   }
-  function gateAdmin(isAdmin){
-    var panel=$('adm-panel'); if(panel)panel.hidden=!isAdmin;
+  function gateAdmin(role){
+    var panel=$('adm-panel'); if(panel){panel.hidden=!(role==='admin'||role==='Mod');panel.dataset.role=role||'';}
     var out=$('auth-logout'); if(out)out.hidden=!session();
   }
   function session(){try{return JSON.parse(localStorage.getItem('vpcl_session')||'null');}catch(e){return null;}}
@@ -51,7 +51,7 @@
   }
   function showProfile(s){
     var box=$('auth-profile'); renderPlayerPage(s); if(!box)return;
-    if(!s){box.hidden=true;gateAdmin(false);return;}
+    if(!s){box.hidden=true;gateAdmin('');return;}
     box.hidden=false;
     box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+
       (s.identityType==='platform'?' · '+esc(s.platform||'Platform')+' ID <b>'+esc(s.platformId||'')+'</b> · '+esc(s.platformState||'Pending verification'):(s.eaId?' · Your EA ID (player) <b>'+esc(s.eaId)+'</b>':''))+(s.playerBotId?'<br>Player pre-created profile assigned: '+esc(s.playerBotId):'')+(s.club?'<br>Club: '+esc(s.club):'<br>'+esc(s.situation||'Looking for a club')+' · no club assigned')+
@@ -59,8 +59,8 @@
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'')+'<br><a href="#profile" style="color:var(--pink2);font-weight:700">View my player profile</a>';
     /* Admin panel only with a profile freshly read from the server in this
        page load. A cached/local session can never open it. */
-    gateAdmin(server&&s.role==='admin'&&s.verified===true);
-    if(server&&s.role==='admin'&&s.verified===true)renderServerQueue();
+    gateAdmin(server&&s.verified===true?s.role:'');
+    if(server&&s.verified===true&&(s.role==='admin'||s.role==='Mod'))renderServerQueue(s);
   }
   function hash(pw,salt){
     var data=new TextEncoder().encode(salt+':'+pw);
@@ -150,7 +150,7 @@
   }
   function sessionFromRow(user,pr,extra){
     extra=extra||{};
-    return {email:user.email,access_token:user.access_token,verified:true,
+    return {id:user.id,email:user.email,access_token:user.access_token,verified:true,
       vpclId:pr.vpcl_id,eaId:pr.ea_id,
       identityType:pr.identity_type||extra.identityType||'ea',
       platform:pr.platform||extra.platform||'',platformId:pr.platform_id||extra.platformId||'',
@@ -165,7 +165,23 @@
   function serverProfile(user){
     return sb('/rest/v1/profiles?id=eq.'+user.id+'&select=*').then(function(rows){
       var pr=rows&&rows[0];
-      if(pr)return sessionFromRow(user,pr);
+      if(pr){
+        var pend0=pendingProfile(user.email);
+        if(pend0&&!pr.ea_id&&!pr.platform_id){
+          setSession({id:user.id,email:user.email,access_token:user.access_token});
+          return lookupPlayerBot(pend0.identityType==='platform'?null:pend0.eaId).then(function(bot){
+            applyBot(pend0,bot);
+            var row=profileRow(user.id,user.email,pend0);
+            delete row.id;delete row.email;delete row.vpcl_id;delete row.role;delete row.link_state;delete row.bot_id;delete row.player_bot_id;
+            return sb('/rest/v1/profiles?id=eq.'+user.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(row)})
+              .then(function(up){try{localStorage.removeItem('vpcl_pending_profile');}catch(e){}
+                var merged=(up&&up[0])||Object.assign({},pr,row);
+                return claimPlayerBot(pend0.playerBotId).then(function(){return sessionFromRow(user,merged,pend0);})
+                  .catch(function(){return sessionFromRow(user,merged,pend0);});});
+          });
+        }
+        return sessionFromRow(user,pr);
+      }
       /* Email-confirmation flow: signup had no session, so the profile row
          was never created. Create it now from the pending registration. */
       var pend=pendingProfile(user.email)||{};
@@ -186,37 +202,169 @@
       });
     });
   }
-  function renderServerQueue(){
-    var q=$('adm-queue'); if(!q)return;
-    sb('/rest/v1/profiles?select=*&order=created_at.asc').then(function(rows){
-      if(!rows||!rows.length){q.innerHTML='<p class="note" style="margin:0">No requests yet.</p>';return;}
-      q.innerHTML=rows.map(function(pr){
-        return '<article class="qitem"><div class="qitem-head"><span class="pid">'+esc(pr.vpcl_id||'')+'</span><b>'+esc(pr.ea_id||pr.platform_id||'')+'</b>'+
-        '<span class="statebadge '+(pr.link_state==='Approved'?'ok':pr.link_state==='Rejected'?'no':'')+'">'+esc(pr.link_state)+'</span>'+
-        '<span class="rolebadge '+(pr.role==='Manager'?'manager':'player')+'">'+esc(pr.role)+'</span></div>'+
-        '<p>'+(pr.club&&(!pr.situation||pr.situation==='I already have a club'||pr.role==='Manager')?'<b style="color:#fff">'+esc(pr.club)+'</b>':'<b style="color:#fff">'+esc(pr.situation||'Looking for a club')+'</b> · no club assigned')+'<br>Email: '+esc(pr.email)+((pr.discord||pr.twitter||pr.instagram||pr.phone)?'<br>Contact: '+[pr.discord?'Discord '+esc(pr.discord):'',pr.twitter?'X '+esc(pr.twitter):'',pr.instagram?'Instagram '+esc(pr.instagram):'',pr.phone?'Phone '+esc(pr.phone):''].filter(Boolean).join(' · '):'')+
-        (pr.identity_type==='platform'?'<br>Platform ID: '+esc(pr.platform||'')+' · '+esc(pr.platform_id||'')+' · <b>'+esc(pr.platform_state||'Pending verification')+'</b> (manual admin check)':'')+
-        (pr.player_bot_id?'<br>Player pre-created profile assigned: '+esc(pr.player_bot_id):'')+
-        ((pr.bot_id&&pr.role==='Manager')?'<br>Club placeholder (separate): '+esc(pr.bot_id):'')+'</p>'+
-        '<div class="qactions">'+
-        (pr.link_state!=='Approved'?'<button type="button" class="accept" data-srv="Approved" data-id="'+esc(pr.id)+'">Accept link</button>':'')+
-        (pr.link_state!=='Rejected'?'<button type="button" class="reject" data-srv="Rejected" data-id="'+esc(pr.id)+'">Reject</button>':'')+
-        (pr.link_state==='Approved'&&pr.role==='Player'?'<button type="button" class="manager" data-srvrole="Manager" data-id="'+esc(pr.id)+'">Promote to Manager</button>':'')+
-        (pr.role==='Manager'?'<button type="button" data-srvrole="Player" data-id="'+esc(pr.id)+'">Back to Player</button>':'')+
-        (pr.identity_type==='platform'&&pr.platform_state!=='Verified'?'<button type="button" class="accept" data-srvplatform="Verified" data-id="'+esc(pr.id)+'">Verify platform ID</button>':'')+
-        (pr.identity_type==='platform'&&pr.platform_state!=='Rejected'?'<button type="button" class="reject" data-srvplatform="Rejected" data-id="'+esc(pr.id)+'">Reject platform ID</button>':'')+
-        '</div></article>';
-      }).join('');
-      q.querySelectorAll('[data-srv],[data-srvrole],[data-srvplatform]').forEach(function(b){
+  var queueCache=[],queueMe=null,queueBound=false;
+  function field(label,name,value,opts){
+    opts=opts||{};
+    var dis=opts.disabled?' disabled':'';
+    if(opts.options)return '<label>'+esc(label)+'<select data-f="'+name+'"'+dis+'>'+opts.options.map(function(o){
+      return '<option value="'+esc(o)+'"'+(String(value||'')===o?' selected':'')+'>'+esc(o||'—')+'</option>';}).join('')+'</select></label>';
+    if(opts.textarea)return '<label style="grid-column:1/-1">'+esc(label)+'<textarea data-f="'+name+'" rows="3"'+dis+'>'+esc(value||'')+'</textarea></label>';
+    return '<label>'+esc(label)+'<input data-f="'+name+'" value="'+esc(value||'')+'"'+dis+'></label>';
+  }
+  function patchProfile(id,patch,msg){
+    return sb('/rest/v1/profiles?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)})
+      .then(function(){status(msg||'Saved.');return renderServerQueue(queueMe);})
+      .catch(function(e){status('Save failed: '+e.message);});
+  }
+  function renderQueueRows(){
+    var q=$('adm-queue'); if(!q||!queueMe)return;
+    var isAdmin=queueMe.role==='admin';
+    var term=(($('adm-search')||{}).value||'').toLowerCase();
+    var filter=($('adm-filter')||{}).value||'all';
+    var rows=queueCache.filter(function(pr){
+      if(filter==='pending'&&pr.link_state!=='Pending approval')return false;
+      if(filter==='approved'&&pr.link_state!=='Approved')return false;
+      if(filter==='rejected'&&pr.link_state!=='Rejected')return false;
+      if(filter==='mods'&&pr.role!=='Mod')return false;
+      if(filter==='managers'&&pr.role!=='Manager')return false;
+      return !term||JSON.stringify(pr).toLowerCase().indexOf(term)>-1;
+    });
+    if(!rows.length){q.innerHTML='<p class="note" style="margin:0">No profiles match.</p>';return;}
+    q.innerHTML=rows.map(function(pr){
+      var self=pr.id===queueMe.id, targetAdmin=pr.role==='admin';
+      var locked=!isAdmin&&targetAdmin;
+      return '<article class="qitem" data-profile="'+esc(pr.id)+'"><div class="qitem-head"><span class="pid">'+esc(pr.vpcl_id||'—')+'</span><b>'+esc(pr.ea_id||pr.platform_id||pr.email)+'</b>'+
+      '<span class="statebadge '+(pr.link_state==='Approved'?'ok':pr.link_state==='Rejected'?'no':'')+'">'+esc(pr.link_state)+'</span>'+
+      '<span class="statebadge '+(pr.email_approved?'ok':'')+'">'+(pr.email_approved?'Registration approved':'Registration not approved')+'</span>'+
+      '<span class="rolebadge '+(pr.role==='Manager'||pr.role==='Mod'||targetAdmin?'manager':'player')+'">'+esc(targetAdmin?'Admin (only Didac)':pr.role)+'</span></div>'+
+      '<p>Email: '+esc(pr.email)+(pr.created_at?' · Registered: '+esc(String(pr.created_at).slice(0,10)):'')+
+      (pr.club?'<br>Club: <b style="color:#fff">'+esc(pr.club)+'</b>':'<br>'+esc(pr.situation||'Looking for a club'))+
+      ((pr.positions&&pr.positions.length)?'<br>Positions: '+esc(pr.positions.join(' · ')):'')+'</p>'+
+      '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px">'+
+      field('Email (profile)','email',pr.email,{disabled:!isAdmin||locked})+
+      field('VPCL ID','vpcl_id',pr.vpcl_id,{disabled:!isAdmin||locked})+
+      field('EA ID','ea_id',pr.ea_id,{disabled:locked})+
+      field('Club','club',pr.club,{disabled:locked})+
+      field('Situation','situation',pr.situation||'Looking for a club',{options:['Looking for a club','I already have a club','Just registering'],disabled:locked})+
+      field('Positions (comma separated)','positions',(pr.positions||[]).join(', '),{disabled:locked})+
+      field('Country','country',pr.country,{disabled:locked})+
+      field('Discord','discord',pr.discord,{disabled:locked})+
+      field('Twitter/X','twitter',pr.twitter,{disabled:locked})+
+      field('Instagram','instagram',pr.instagram,{disabled:locked})+
+      field('Phone','phone',pr.phone,{disabled:locked})+
+      field('Identity type','identity_type',pr.identity_type||'ea',{options:['ea','platform'],disabled:!isAdmin||locked})+
+      field('Platform','platform',pr.platform||'',{options:['','PSN','Xbox','Steam','Origin','Epic','Nintendo'],disabled:locked})+
+      field('Platform ID','platform_id',pr.platform_id,{disabled:locked})+
+      field('Platform state','platform_state',pr.platform_state||'Not applicable',{options:['Not applicable','Pending verification','Verified','Rejected'],disabled:locked})+
+      field('Link / registration state','link_state',pr.link_state,{options:['Pending approval','Approved','Rejected'],disabled:locked})+
+      (isAdmin?field('Role (admin cannot be granted)','role',targetAdmin?'admin':pr.role,{options:targetAdmin?['admin']:['Player','Manager','Mod'],disabled:self||targetAdmin}):'')+
+      field('Player pre-created profile','player_bot_id',pr.player_bot_id,{disabled:!isAdmin||locked})+
+      field('Club placeholder','bot_id',pr.bot_id,{disabled:!isAdmin||locked})+
+      field('VPCL/EA statistics (JSON)','ea_stats',pr.ea_stats?JSON.stringify(pr.ea_stats):'',{textarea:true,disabled:locked})+
+      '</div><div class="qactions">'+
+      (!locked?'<button type="button" class="accept" data-act="approve">Approve email/profile</button>':'')+
+      (!locked&&pr.link_state!=='Rejected'?'<button type="button" class="reject" data-act="reject">Reject</button>':'')+
+      (!locked?'<button type="button" data-act="save">Save all fields</button>':'<span class="note">Mods cannot edit the only admin.</span>')+
+      (isAdmin&&!self&&!targetAdmin?'<button type="button" class="reject" data-act="delete">Delete profile</button>':'')+
+      '</div></article>';
+    }).join('');
+    q.querySelectorAll('[data-profile]').forEach(function(card){
+      var id=card.dataset.profile;
+      card.querySelectorAll('[data-act]').forEach(function(b){
         b.addEventListener('click',function(){
-          var patch=b.dataset.srv?{link_state:b.dataset.srv}:(b.dataset.srvplatform?{platform_state:b.dataset.srvplatform}:{role:b.dataset.srvrole});
-          if(patch.link_state==='Rejected')patch.role='Player';
-          sb('/rest/v1/profiles?id=eq.'+b.dataset.id,{method:'PATCH',headers:{Prefer:'return=minimal'},
-            body:JSON.stringify(patch)}).then(renderServerQueue)
-            .catch(function(e){status('Decision failed: '+e.message);});
+          if(b.dataset.act==='approve'){patchProfile(id,{link_state:'Approved',email_approved:true},'Email/profile approved.');return;}
+          if(b.dataset.act==='reject'){patchProfile(id,{link_state:'Rejected',email_approved:false},'Profile rejected.');return;}
+          if(b.dataset.act==='delete'){
+            if(!window.confirm('Delete this profile? The auth email remains and can register again.'))return;
+            sb('/rest/v1/profiles?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}})
+              .then(function(){status('Profile deleted.');return renderServerQueue(queueMe);})
+              .catch(function(e){status('Delete failed: '+e.message);});return;
+          }
+          var patch={};
+          card.querySelectorAll('[data-f]').forEach(function(inp){
+            if(inp.disabled)return;
+            var k=inp.dataset.f,v=inp.value.trim();
+            if(k==='positions')patch[k]=v?v.split(',').map(function(x){return x.trim();}).filter(Boolean):[];
+            else if(k==='ea_stats'){try{patch[k]=v?JSON.parse(v):null;}catch(e){patch.__badStats=true;}}
+            else patch[k]=v||null;
+          });
+          if(patch.__badStats){status('Statistics must be valid JSON.');return;}
+          if(patch.role==='admin'){status('There is only one admin: Didac.');return;}
+          if(patch.link_state==='Approved')patch.email_approved=true;
+          if(patch.link_state==='Rejected')patch.email_approved=false;
+          patchProfile(id,patch,'Profile saved.');
         });
       });
-    }).catch(function(e){status('Could not load requests: '+e.message);});
+    });
+  }
+  function renderPlaceholders(){
+    var box=$('adm-placeholders'); if(!box||!queueMe)return;
+    var isAdmin=queueMe.role==='admin';
+    Promise.all([
+      sb('/rest/v1/player_placeholders?select=*&order=club.asc&limit=200').catch(function(){return [];}),
+      sb('/rest/v1/club_placeholders?select=*&order=club.asc&limit=200').catch(function(){return [];})
+    ]).then(function(all){
+      var players=all[0]||[],clubs=all[1]||[];
+      box.innerHTML='<p class="note">'+players.length+' player pre-created profiles · '+clubs.length+' club placeholders shown. '+
+        (isAdmin?'As the only admin you can edit/delete them.':'Mods can view them, not edit or delete them.')+'</p>'+
+        players.slice(0,50).map(function(ph){
+          return '<article class="qitem" data-ph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.ea_id)+'</b>'+
+          '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_by?'Claimed':'Unclaimed')+'</span></div>'+
+          '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px">'+
+          field('EA ID','ea_id',ph.ea_id,{disabled:!isAdmin})+field('VPCL ID','vpcl_id',ph.vpcl_id,{disabled:!isAdmin})+
+          field('Club','club',ph.club,{disabled:!isAdmin})+field('EA club ID','ea_club_id',ph.ea_club_id,{disabled:!isAdmin})+
+          field('Positions','positions',(ph.positions||[]).join(', '),{disabled:!isAdmin})+
+          field('Statistics (JSON)','ea_stats',ph.ea_stats?JSON.stringify(ph.ea_stats):'',{textarea:true,disabled:!isAdmin})+'</div>'+
+          (isAdmin?'<div class="qactions"><button type="button" data-phact="save">Save placeholder</button><button type="button" class="reject" data-phact="delete">Delete placeholder</button></div>':'')+'</article>';
+        }).join('')+
+        clubs.slice(0,50).map(function(ph){
+          return '<article class="qitem" data-clubph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.club)+'</b>'+
+          '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_by?'Claimed':'Unclaimed')+'</span></div>'+
+          '<div class="reg" style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px">'+
+          field('Club','club',ph.club,{disabled:!isAdmin})+'</div>'+
+          (isAdmin?'<div class="qactions"><button type="button" data-clubact="save">Save club placeholder</button><button type="button" class="reject" data-clubact="delete">Delete club placeholder</button></div>':'')+'</article>';
+        }).join('');
+      box.querySelectorAll('[data-ph]').forEach(function(card){
+        card.querySelectorAll('[data-phact]').forEach(function(b){b.addEventListener('click',function(){
+          var id=encodeURIComponent(card.dataset.ph);
+          if(b.dataset.phact==='delete'){if(!window.confirm('Delete this player placeholder?'))return;
+            sb('/rest/v1/player_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(renderPlaceholders).catch(function(e){status('Delete failed: '+e.message);});return;}
+          var patch={};card.querySelectorAll('[data-f]').forEach(function(inp){var v=inp.value.trim();
+            if(inp.dataset.f==='positions')patch.positions=v?v.split(',').map(function(x){return x.trim();}).filter(Boolean):[];
+            else if(inp.dataset.f==='ea_stats'){try{patch.ea_stats=v?JSON.parse(v):null;}catch(e){patch.__bad=true;}}
+            else patch[inp.dataset.f]=v||null;});
+          if(patch.__bad){status('Statistics must be valid JSON.');return;}
+          patch.updated_at=new Date().toISOString();
+          sb('/rest/v1/player_placeholders?bot_id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)})
+            .then(function(){status('Placeholder saved.');renderPlaceholders();}).catch(function(e){status('Save failed: '+e.message);});
+        });});
+      });
+      box.querySelectorAll('[data-clubph]').forEach(function(card){
+        card.querySelectorAll('[data-clubact]').forEach(function(b){b.addEventListener('click',function(){
+          var id=encodeURIComponent(card.dataset.clubph);
+          if(b.dataset.clubact==='delete'){if(!window.confirm('Delete this club placeholder?'))return;
+            sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(renderPlaceholders).catch(function(e){status('Delete failed: '+e.message);});return;}
+          var club=card.querySelector('[data-f="club"]').value.trim();
+          sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({club:club})})
+            .then(function(){status('Club placeholder saved.');renderPlaceholders();}).catch(function(e){status('Save failed: '+e.message);});
+        });});
+      });
+    });
+  }
+  function renderServerQueue(me){
+    if(me)queueMe=me;
+    var q=$('adm-queue'); if(!q||!queueMe)return Promise.resolve();
+    var title=$('adm-panel-title'); if(title)title.textContent=queueMe.role==='admin'?'Admin panel · Didac (only admin)':'Mod panel · limited';
+    var note=$('adm-role-note'); if(note)note.textContent=queueMe.role==='admin'
+      ?'You can approve/reject registrations and edit or delete every profile and placeholder. Roles available: Player, Manager and Mod. Admin cannot be granted to anyone else.'
+      :'You can approve/reject registrations and edit ordinary profile data. You cannot change roles, VPCL IDs, emails, placeholders, delete profiles, or edit Didac.';
+    if(!queueBound){queueBound=true;
+      ['adm-search','adm-filter'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',renderQueueRows);if(e)e.addEventListener('change',renderQueueRows);});
+      var r=$('adm-refresh');if(r)r.addEventListener('click',function(){renderServerQueue(queueMe);});
+    }
+    return sb('/rest/v1/profiles?select=*&order=created_at.asc').then(function(rows){
+      queueCache=rows||[];renderQueueRows();renderPlaceholders();
+    }).catch(function(e){status('Could not load profiles: '+e.message);});
   }
   function login(){
     var email=($('auth-email').value||'').trim(),pw=$('auth-pass').value||'';
@@ -309,21 +457,9 @@
             status('Account created. Confirm your email, then sign in above: your VPCL ID and EA link request will be saved then.');
             return null;
           }
-          setSession({email:email,access_token:token});
-          return lookupPlayerBot(extra.identityType==='platform'?null:eaId).then(function(bot){
-            applyBot(extra,bot);
-            var attempt=function(n){
-              return insertProfile(profileRow(user.id,email,extra),false)
-                .catch(function(e){
-                  if(n<3&&/duplicate|unique|23505/i.test(e.message)&&!/player_bot|ea_id/i.test(e.message)){extra.vpclId=playerId();return attempt(n+1);}
-                  throw e;
-                });
-            };
-            return attempt(0).then(function(){return claimPlayerBot(extra.playerBotId).catch(function(e){
-              if(/already claimed/i.test(e.message))extra.botAlreadyClaimed=true;
-              extra.playerBotId='';return null;});})
-              .then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
-          });
+          setSession({id:user.id,email:email,access_token:token});
+          try{localStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
+          return serverProfile({id:user.id,email:email,access_token:token});
         }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
         .catch(function(e){status('Server account failed: '+e.message+'. Check your details and try again.');});
       }else{

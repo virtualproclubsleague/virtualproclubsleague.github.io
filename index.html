@@ -1143,11 +1143,16 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   </div>
   <div class="step adminpanel" id="adm-panel" hidden>
     <div class="step-head"><span class="step-num" aria-hidden="true">⚙</span><div>
-      <h3>Admin panel · Roles</h3>
-      <p>A player requests linking their <b>EA ID</b> to their club and it stays <b>pending</b>:
-      only the website admin (Didac Mariscal) <b>accepts or rejects</b> it here.
-      Every new registration starts as a <b>Player</b>; the <b>Manager</b> role is also granted here, never at sign-up.</p></div></div>
-    <h3 class="subhead" style="margin-top:4px">EA link requests</h3>
+      <h3 id="adm-panel-title">Admin panel · Roles</h3>
+      <p id="adm-role-note">Didac Mariscal is the <b>only admin</b> and can approve registrations and edit everything here.
+      <b>Mods</b> have a limited panel: approve/reject and edit ordinary profile data, never roles or admin access.
+      Every new registration starts as a <b>Player</b>; Manager and Mod are granted here, never at sign-up.</p></div></div>
+    <h3 class="subhead" style="margin-top:4px">Profiles, emails and roles</h3>
+    <div class="reg" style="display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:14px">
+      <div><label for="adm-search">Search profiles</label><input id="adm-search" autocomplete="off" placeholder="Email, EA ID, club, VPCL ID…"></div>
+      <div><label for="adm-filter">Show</label><select id="adm-filter"><option value="all">All profiles</option><option value="pending">Pending approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="mods">Mods</option><option value="managers">Managers</option></select></div>
+      <div style="align-self:end"><button class="btn ghost" type="button" id="adm-refresh">Refresh</button></div>
+    </div>
     <div class="queue" id="adm-queue"><p class="note" style="margin:0">No requests yet. When a player taps
     "Request link" in Register, their VPCL profile will appear here to accept or reject.
     Requests arrive from the Register page; add one manually with the form below if needed.</p></div>
@@ -1158,7 +1163,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <div><label for="adm-club">Club they will manage</label>
         <input id="adm-club" list="vpcl-clubs" autocomplete="off" placeholder="Start typing: the 69 VPCL clubs appear"></div>
       <div><label for="adm-role">New role</label>
-        <select id="adm-role"><option value="Manager">Manager</option><option value="Player">Player</option></select></div>
+        <select id="adm-role"><option value="Manager">Manager</option><option value="Mod">Mod</option><option value="Player">Player</option></select></div>
       <div style="grid-column:1/-1"><label for="adm-output">Generated role change</label>
         <textarea id="adm-output" readonly placeholder="The ready-to-copy role change will appear here."></textarea></div>
     </div>
@@ -1167,7 +1172,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <button class="btn ghost" type="button" id="adm-apply">Change role and copy</button>
       <button class="btn ghost" type="button" id="adm-from-reg">Use current registration</button>
     </div>
-    <p class="note" id="adm-status" role="status" style="margin-top:16px">Admin only. This panel is hidden from the public and opens only with an admin session. Decisions save to the profile on the accounts server (Supabase). Only a server-verified admin session opens this panel.</p>
+    <h3 class="subhead">Pre-created profiles and club placeholders</h3>
+    <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
+    <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
     <ul class="rolelist" id="adm-list" aria-label="Role changes in this session"></ul>
   </div></section>
 </div></main>

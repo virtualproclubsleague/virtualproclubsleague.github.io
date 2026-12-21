@@ -488,7 +488,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <header class="site">
   <div class="wrap">
     <a class="logo" href="#home" aria-label="VPCL — Home" title="Home"><img src="data:," data-asset="assets/vpcl-logo-white.png" data-asset-frag="" alt="VPCL" width="489" height="92"></a>
-    <span class="beta-badge" title="Website beta 0.6, in development">Beta 0.6</span>
+    <span class="beta-badge" title="Website beta 0.8, in development">Beta 0.8</span>
     <nav class="langsel notranslate" translate="no" aria-label="Language"><button type="button" data-vpcl-lang="en" title="English">EN</button><button type="button" data-vpcl-lang="es" title="Español">ES</button><button type="button" data-vpcl-lang="it" title="Italiano">IT</button><button type="button" data-vpcl-lang="fr" title="Français">FR</button><button type="button" data-vpcl-lang="pt" title="Português">PT</button><button type="button" data-vpcl-lang="de" title="Deutsch">DE</button></nav><div id="google_translate_element" aria-hidden="true"></div>
     <nav class="main" aria-label="Main">
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
@@ -1506,7 +1506,7 @@ Print this page as PDF for a one-page media kit.</p><p lang="it"><b>Avviso legal
       <div class="footbrand">
         <b>VPCL — Virtual Pro Clubs League</b>
         <p><a href="mailto:virtualproclubsleague.official@gmail.com">virtualproclubsleague.official@gmail.com</a></p>
-        <p>Where competitive Pro Clubs are taken seriously. Structured competition, clear rules, built to grow. Website in <b>beta 0.6</b>, in development.</p>
+        <p>Where competitive Pro Clubs are taken seriously. Structured competition, clear rules, built to grow. Website in <b>beta 0.8</b>, in development.</p>
       </div>
       <nav aria-label="VPCL pages">
         <h3>Pages</h3>
@@ -2470,7 +2470,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       li.innerHTML='<b>'+esc(user)+'</b> <span>· '+esc(club)+'</span> '+
         '<span class="rolebadge '+(role==='Manager'?'manager':'player')+'">'+esc(role)+'</span>';
       document.getElementById('adm-list').prepend(li);
-      function ok(){st.textContent='Role changed to '+role+' for '+user+' at '+club+' and the change copied. In beta 0.6 it is recorded in the copied text; with server accounts it will save to their profile instantly.';}
+      function ok(){st.textContent='Role changed to '+role+' for '+user+' at '+club+' and the change copied. In beta 0.8 it is recorded in the copied text; with server accounts it will save to their profile instantly.';}
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){out.select();document.execCommand('copy');ok();});}
       else{out.select();document.execCommand('copy');ok();}
     });

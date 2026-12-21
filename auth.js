@@ -79,7 +79,9 @@
       :'Accounts server not connected yet: your account is saved on this device only, so you can sign in here. It will move to the server once Didac connects it (see ACTIVAR-CUENTAS.md).';
   }
   function gateAdmin(role){
-    var panel=$('adm-panel'); if(panel){panel.hidden=!(role==='admin'||role==='Mod');panel.dataset.role=role||'';}
+    var isAdmin=role==='admin';
+    var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
+    document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
     var out=$('auth-logout'); if(out)out.hidden=!session();
   }
   function session(){try{return JSON.parse(localStorage.getItem('vpcl_session')||'null');}catch(e){return null;}}
@@ -112,7 +114,7 @@
     /* Admin panel only with a profile freshly read from the server in this
        page load. A cached/local session can never open it. */
     gateAdmin(server&&s.verified===true?s.role:'');
-    if(server&&s.verified===true&&(s.role==='admin'||s.role==='Mod'))renderServerQueue(s);
+    if(server&&s.verified===true&&s.role==='admin')renderServerQueue(s);
   }
   function hash(pw,salt){
     var data=new TextEncoder().encode(salt+':'+pw);

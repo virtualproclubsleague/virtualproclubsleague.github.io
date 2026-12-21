@@ -347,10 +347,14 @@ nav.main .nav-disabled::after{content:"";position:absolute;right:5px;top:5px;wid
 .regcard .regmeta{font-size:13.5px;border-top:1px solid var(--line);padding-top:12px}
 .regcard .regmeta b{color:var(--text)}
 .soon{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffb020;border:1px solid #4a3410;background:#1d1505;border-radius:999px;padding:4px 10px}
-.admincard{display:flex;gap:20px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:24px;background:linear-gradient(165deg,var(--panel2),var(--panel))}
-.admincard .avatar{width:76px;height:76px;border-radius:20px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;flex:0 0 auto}
-.admincard h3{margin:0 0 4px;font-size:24px;font-weight:900}
-.admincard p{margin:0 0 12px;color:var(--muted)}
+.admingrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.admincard{display:flex;flex-direction:column;gap:14px;align-items:flex-start;aspect-ratio:1/1;border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(165deg,var(--panel2),var(--panel));overflow:hidden}
+.admincard .avatar{width:60px;height:60px;border-radius:16px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;flex:0 0 auto}
+.admincard h3{margin:0 0 4px;font-size:21px;font-weight:900}
+.admincard p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
+.admincard .btn{margin:0 6px 8px 0;word-break:break-all}
+@media(max-width:900px){.admingrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.admingrid{grid-template-columns:1fr}.admincard{aspect-ratio:auto}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .tabbtn{border:1px solid var(--line);background:var(--panel2);color:#cfcfe0;border-radius:999px;padding:10px 18px;font:800 14px system-ui,sans-serif;cursor:pointer}
 .tabbtn.on{background:var(--pink);border-color:var(--pink);color:#fff}
@@ -1145,11 +1149,18 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <div class="hero"><p class="eyebrow">VPCL · Admin contact</p>
   <h1>The<br><em>admins.</em></h1>
   <p class="sub">The people who run VPCL and how to reach them.</p></div>
-  <section class="block"><div class="admincard">
+  <section class="block"><div class="admingrid">
+  <div class="admincard">
     <div class="avatar" aria-hidden="true">DM</div>
     <div><h3>Didac Mariscal</h3><p>CEO / League Director of VPCL</p>
     <p><span class="rolebadge">Website admin</span></p>
     <a class="btn" href="https://discord.com/users/620654385445339136" target="_blank" rel="noopener">Contact on Discord</a> <a class="btn ghost" href="mailto:virtualproclubsleague.official@gmail.com">virtualproclubsleague.official@gmail.com</a></div>
+  </div>
+  <div class="admincard">
+    <div class="avatar" aria-hidden="true">TT</div>
+    <div><h3>Ttuentii</h3><p>Admin · VPCL Spain</p>
+    <p><span class="rolebadge">Admin</span></p>
+    <a class="btn" href="https://discord.com/users/950723152114221096" target="_blank" rel="noopener">Contact on Discord</a></div>
   </div>
   <div class="admincard">
     <div class="avatar" aria-hidden="true">SH</div>
@@ -1163,11 +1174,6 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <p><span class="rolebadge">Admin</span></p>
     <a class="btn" href="https://discord.com/users/1166467046230458399" target="_blank" rel="noopener">Contact on Discord</a></div>
   </div>
-  <div class="admincard">
-    <div class="avatar" aria-hidden="true">TT</div>
-    <div><h3>Ttuentii</h3><p>Admin · VPCL Spain</p>
-    <p><span class="rolebadge">Admin</span></p>
-    <a class="btn" href="https://discord.com/users/950723152114221096" target="_blank" rel="noopener">Contact on Discord</a></div>
   </div>
   <div class="step adminpanel" id="adm-panel" hidden>
     <div class="step-head"><span class="step-num" aria-hidden="true">⚙</span><div>

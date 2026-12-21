@@ -82,11 +82,49 @@
     var isAdmin=role==='admin';
     var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
     document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
-    var out=$('auth-logout'); if(out)out.hidden=!session();
+    document.querySelectorAll('.auth-logout-btn').forEach(function(out){out.hidden=!session();});
   }
-  var memorySession=null;
-  function session(){if(memorySession)return memorySession;try{var s=JSON.parse(sessionStorage.getItem('vpcl_session')||'null');if(s&&s.access_token){memorySession={id:s.id||null,access_token:s.access_token};return memorySession;}}catch(e){}return null;}
-  function setSession(s){memorySession=s||null;try{localStorage.removeItem('vpcl_session');localStorage.removeItem('vpcl_accounts');sessionStorage.removeItem('vpcl_pending_profile');if(s&&s.access_token)sessionStorage.setItem('vpcl_session',JSON.stringify({id:s.id||null,access_token:s.access_token}));else sessionStorage.removeItem('vpcl_session');}catch(e){}}
+  /* Per-device session: each phone/computer keeps its OWN Supabase session
+     (access + rotating refresh token) in this browser's localStorage, so
+     thousands of players can be signed in at once on their own devices and
+     signing out here never signs out anyone else. No email/contacts stored. */
+  var memorySession=null,refreshTimer=null,refreshing=null;
+  function session(){if(memorySession)return memorySession;try{var s=JSON.parse(localStorage.getItem('vpcl_session')||sessionStorage.getItem('vpcl_session')||'null');if(s&&s.access_token){memorySession={id:s.id||null,access_token:s.access_token,refresh_token:s.refresh_token||null,expires_at:s.expires_at||0};return memorySession;}}catch(e){}return null;}
+  function setSession(s){
+    var prev=session();
+    if(s&&s.access_token&&prev&&prev.id&&s.id&&prev.id===s.id&&!s.refresh_token){s.refresh_token=prev.refresh_token;s.expires_at=s.expires_at||prev.expires_at;}
+    memorySession=s&&s.access_token?{id:s.id||null,access_token:s.access_token,refresh_token:s.refresh_token||null,expires_at:s.expires_at||0}:null;
+    try{localStorage.removeItem('vpcl_accounts');sessionStorage.removeItem('vpcl_session');sessionStorage.removeItem('vpcl_pending_profile');
+      if(memorySession)localStorage.setItem('vpcl_session',JSON.stringify(memorySession));else localStorage.removeItem('vpcl_session');}catch(e){}
+    scheduleRefresh();gateAdmin(memorySession&&s&&s.verified===true?s.role:'');
+  }
+  function scheduleRefresh(){
+    if(refreshTimer)clearTimeout(refreshTimer);refreshTimer=null;
+    var s=session();if(!server||!s||!s.refresh_token)return;
+    var ms=s.expires_at?Math.max(5000,s.expires_at*1000-Date.now()-120000):50*60*1000;
+    refreshTimer=setTimeout(function(){refreshSession().catch(function(){});},Math.min(ms,2147483647));
+  }
+  function refreshSession(){
+    var s=session();if(!server||!s||!s.refresh_token)return Promise.reject(new Error('No refresh token'));
+    if(refreshing)return refreshing;
+    refreshing=fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
+      headers:{'apikey':cfg.anonKey,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:s.refresh_token})})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){
+        if(!r.ok||!j.access_token)throw new Error(j.msg||j.message||('HTTP '+r.status));
+        setSession({id:(j.user&&j.user.id)||s.id,access_token:j.access_token,refresh_token:j.refresh_token||s.refresh_token,
+          expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});
+        return session();});})
+      .then(function(x){refreshing=null;return x;},function(e){refreshing=null;throw e;});
+    return refreshing;
+  }
+  /* Other tabs on this device follow sign-in/sign-out instantly. */
+  window.addEventListener('storage',function(e){
+    if(e.key!=='vpcl_session')return;
+    memorySession=null;
+    if(!e.newValue){showProfile(null);status('Signed out.');}
+    else location.reload();
+  });
   function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['matches','played','goals','assists','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
@@ -182,7 +220,13 @@
     opts=opts||{};opts.headers=Object.assign({'apikey':cfg.anonKey,'Content-Type':'application/json'},opts.headers||{});
     var token=opts.accessToken||(!opts.noAuth&&session()&&session().access_token);if(token&&!opts.headers.Authorization)opts.headers.Authorization='Bearer '+token;delete opts.accessToken;delete opts.noAuth;
     return fetch(cfg.url.replace(/\/$/,'')+path,opts).then(function(r){
-      return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.msg||j.message||('HTTP '+r.status));return j;});
+      return r.json().catch(function(){return {};}).then(function(j){
+        if(r.status===401&&!opts.__retried&&!opts.noAuth&&session()&&session().refresh_token){
+          return refreshSession().then(function(){
+            var o2=Object.assign({},opts,{__retried:true,headers:Object.assign({},opts.headers)});
+            delete o2.headers.Authorization;return sb(path,o2);});
+        }
+        if(!r.ok)throw new Error(j.msg||j.message||('HTTP '+r.status));return j;});
     });
   }
   function pendingProfile(email){
@@ -335,7 +379,8 @@
       return !term||JSON.stringify(pr).toLowerCase().indexOf(term)>-1;
     });
     if(!rows.length){q.innerHTML='<p class="note" style="margin:0">No profiles match.</p>';return;}
-    q.innerHTML=rows.map(function(pr){
+    var shown=rows.slice(0,200);
+    q.innerHTML=(rows.length>shown.length?'<p class="note">Showing first '+shown.length+' of '+rows.length+' profiles. Use search/filter to narrow down.</p>':'')+shown.map(function(pr){
       var self=pr.id===queueMe.id, targetAdmin=pr.role==='admin';
       var locked=!isAdmin&&targetAdmin;
       return '<article class="qitem" data-profile="'+esc(pr.id)+'"><div class="qitem-head"><span class="pid">'+esc(pr.vpcl_id||'—')+'</span><b>'+esc(pr.ea_id||pr.platform_id||pr.email)+'</b>'+
@@ -467,7 +512,11 @@
       ['adm-search','adm-filter'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',renderQueueRows);if(e)e.addEventListener('change',renderQueueRows);});
       var r=$('adm-refresh');if(r)r.addEventListener('click',function(){renderServerQueue(queueMe);});
     }
-    return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.asc').then(function(rows){queueCache=rows||[];if(queueMe.role!=='admin'){renderQueueRows();renderPlaceholders();return;}return sb('/rest/v1/rpc/admin_private_data',{method:'POST',body:'{}'}).then(function(priv){var byId={};(priv||[]).forEach(function(x){byId[x.id]=x;});queueCache.forEach(function(pr){Object.assign(pr,byId[pr.id]||{});});}).catch(function(){}).then(function(){renderQueueRows();renderPlaceholders();});}).catch(function(e){status('Could not load profiles: '+e.message);});
+    return (function fetchAll(off,acc){
+      return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.asc&limit=1000&offset='+off)
+        .then(function(rows){acc=acc.concat(rows||[]);
+          return (rows&&rows.length===1000&&acc.length<10000)?fetchAll(off+1000,acc):acc;});
+    })(0,[]).then(function(rows){queueCache=rows||[];if(queueMe.role!=='admin'){renderQueueRows();renderPlaceholders();return;}return sb('/rest/v1/rpc/admin_private_data',{method:'POST',body:'{}'}).then(function(priv){var byId={};(priv||[]).forEach(function(x){byId[x.id]=x;});queueCache.forEach(function(pr){Object.assign(pr,byId[pr.id]||{});});}).catch(function(){}).then(function(){renderQueueRows();renderPlaceholders();});}).catch(function(e){status('Could not load profiles: '+e.message);});
   }
   function login(){
     var email=($('auth-email').value||'').trim(),pw=$('auth-pass').value||'';
@@ -477,7 +526,7 @@
       var body=JSON.stringify(captchaBody({email:email,password:pw},'login'));
       resetCaptcha('login'); /* token is single-use once sent */
       sb('/auth/v1/token?grant_type=password',{method:'POST',body:body,noAuth:true})
-      .then(function(j){return serverProfile({id:j.user.id,email:email,access_token:j.access_token});})
+      .then(function(j){setSession({id:j.user.id,access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});return serverProfile({id:j.user.id,email:email,access_token:j.access_token});})
       .then(function(s){setSession(s);showProfile(s);status('Signed in.');})
       .catch(function(e){status('Sign-in failed: '+e.message);});
       return;
@@ -485,7 +534,13 @@
     status('Accounts server required. Private account data is never stored on this device.');
   }
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
-  var ob=$('auth-logout'); if(ob)ob.addEventListener('click',function(){var done=function(){setSession(null);showProfile(null);status('Signed out.');};if(server&&session())sb('/auth/v1/logout',{method:'POST',body:'{}'}).then(done).catch(done);else done();});
+  function logout(){
+    var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||location.hash==='#admin')location.hash='#home';};
+    /* scope=local: only this device's session ends; the same account on
+       other devices and every other player stay signed in. */
+    if(server&&session())sb('/auth/v1/logout?scope=local',{method:'POST',body:'{}'}).then(done).catch(done);else done();
+  }
+  document.querySelectorAll('.auth-logout-btn').forEach(function(ob){ob.addEventListener('click',logout);});
   var fb=$('auth-forgot'); if(fb)fb.addEventListener('click',function(){
     var email=($('auth-email').value||'').trim();
     if(!email){status('Enter your account email above first, then tap Forgot password.');return;}
@@ -503,7 +558,7 @@
     var h=window.location.hash||'';
     if(h.indexOf('access_token=')>-1&&h.indexOf('type=recovery')<0){
       var cm=/access_token=([^&]+)/.exec(h);
-      if(cm){var ct=decodeURIComponent(cm[1]);setSession({access_token:ct});
+      if(cm){var ct=decodeURIComponent(cm[1]);var rm=/refresh_token=([^&]+)/.exec(h);var em=/expires_at=([^&]+)/.exec(h);setSession({access_token:ct,refresh_token:rm?decodeURIComponent(rm[1]):null,expires_at:em?parseInt(em[1],10):0});
         if(window.history&&history.replaceState)history.replaceState(null,'','#profile');
         sb('/auth/v1/user').then(function(u){return serverProfile({id:u.id,email:u.email,access_token:ct});})
         .then(function(fresh){setSession(fresh);showProfile(fresh);status('Email confirmed. Welcome to VPCL.');})
@@ -563,7 +618,7 @@
             status('Account created. Confirm your email, then sign in above: your VPCL ID and EA link request will be saved then.');
             return null;
           }
-          setSession({id:user.id,email:email,access_token:token});
+          setSession({id:user.id,email:email,access_token:token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});
           try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
           return serverProfile({id:user.id,email:email,access_token:token});
         }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
@@ -579,7 +634,12 @@
       sb('/auth/v1/user').then(function(u){
         return serverProfile({id:u.id,email:u.email,access_token:s.access_token});
       }).then(function(fresh){setSession(fresh);showProfile(fresh);})
-      .catch(function(){setSession(null);showProfile(null);status('Session expired. Sign in again.');});
+      .catch(function(){
+        return refreshSession().then(function(ns){
+          return sb('/auth/v1/user').then(function(u){return serverProfile({id:u.id,email:u.email,access_token:ns.access_token});});
+        }).then(function(fresh){setSession(fresh);showProfile(fresh);})
+        .catch(function(){setSession(null);showProfile(null);status('Session expired. Sign in again.');});
+      });
     }else{
       showProfile(s);
     }

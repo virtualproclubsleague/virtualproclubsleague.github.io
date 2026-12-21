@@ -2162,20 +2162,26 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>17 Dec 2026</span></div>'+matchRow(f[1],'en')+'</div>';
     }).join('');
   }
-  /* Home: Latest Finals only — Season VI finals verified on EAFC Stats:
-     4 promotion play-off finals (17 Dec 2026) + Supercopa final (22 Oct 2026). */
+  /* Home: Latest Finals — ALWAYS only the 5 most recent finals.
+     Rotation rule (Didac, 21 Dec 2026): when a new final is played, add it
+     to this list; rendering sorts newest-first and keeps slice(0,5), so the
+     oldest final at the bottom drops off automatically. Never show more. */
   var homeFinalsEl=document.getElementById('home-latest-finals');
   if(homeFinalsEl){
     var homeFinals=[
-      ['Promotion play-off final · to Premier',['Black Owls FC',0,'Nastel FC',2,'jugado',''],'17 Dec 2026'],
-      ['Promotion play-off final · to Championship',['NYTO eSports',2,'Novaskil FC',0,'jugado',''],'17 Dec 2026'],
-      ['Promotion play-off final · to One',['Audaces FC',1,'Rovella eSports',2,'jugado',''],'17 Dec 2026'],
-      ['Promotion play-off final · to VPCL Two',['Los Argamusinos FC',0,'Zenithf FCB',1,'jugado',''],'17 Dec 2026'],
-      ['Supercopa VPCL · Final',['Doom Reapers',3,'FERA eSports',2,'jugado',''],'22 Oct 2026']
+      ['Promotion play-off final · to Premier',['Black Owls FC',0,'Nastel FC',2,'jugado',''],'17 Dec 2026','2026-12-17'],
+      ['Promotion play-off final · to Championship',['NYTO eSports',2,'Novaskil FC',0,'jugado',''],'17 Dec 2026','2026-12-17'],
+      ['Promotion play-off final · to One',['Audaces FC',1,'Rovella eSports',2,'jugado',''],'17 Dec 2026','2026-12-17'],
+      ['Promotion play-off final · to VPCL Two',['Los Argamusinos FC',0,'Zenithf FCB',1,'jugado',''],'17 Dec 2026','2026-12-17'],
+      ['Supercopa VPCL · Final',['Doom Reapers',3,'FERA eSports',2,'jugado',''],'22 Oct 2026','2026-10-22']
     ];
-    homeFinalsEl.innerHTML=homeFinals.map(function(f){
-      return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>'+esc(f[2])+'</span></div>'+matchRow(f[1],'en')+'</div>';
-    }).join('');
+    homeFinalsEl.innerHTML=homeFinals
+      .map(function(f,i){return {f:f,i:i};})
+      .sort(function(a,b){return b.f[3].localeCompare(a.f[3])||a.i-b.i;})
+      .slice(0,5)
+      .map(function(x){var f=x.f;
+        return '<div class="board"><div class="board-head"><span>'+esc(f[0])+'</span><span>'+esc(f[2])+'</span></div>'+matchRow(f[1],'en')+'</div>';
+      }).join('');
   }
   var allEl=document.getElementById('cal-all'), compSel=document.getElementById('cal-comp');
   if(allEl&&compSel){

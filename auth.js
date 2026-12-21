@@ -6,19 +6,71 @@
   var server=!!(cfg.url&&cfg.anonKey);
   /* Cloudflare Turnstile: set window.VPCL_TURNSTILE_SITEKEY in index.html and
      enable captcha (secret key) in Supabase Auth to activate. Empty = off. */
-  var turnstileToken='';
+  /* Separate single-use tokens: one widget beside Sign in / Forgot password,
+     one at the end of Register. Supabase rejects auth calls without
+     gotrue_meta_security.captcha_token while captcha protection is on, so a
+     missing/expired token must stop the call here with a clear message
+     instead of sending a request that is guaranteed to fail. */
+  var captcha={login:{token:'',widget:null},register:{token:'',widget:null}};
+  var captchaReady=false;
+  function renderCaptcha(){
+    var key=window.VPCL_TURNSTILE_SITEKEY||'';
+    if(!key||!window.turnstile||captchaReady)return;
+    captchaReady=true;
+    [['login','turnstile-login-box'],['register','turnstile-box']].forEach(function(pair){
+      var slot=captcha[pair[0]],box=document.getElementById(pair[1]);
+      if(!box||slot.widget!==null)return;
+      slot.widget=window.turnstile.render(box,{sitekey:key,action:pair[0],
+        callback:function(t){slot.token=t;},
+        'expired-callback':function(){slot.token='';},
+        'timeout-callback':function(){slot.token='';},
+        'error-callback':function(){slot.token='';}});
+    });
+  }
   (function(){
-    var key=window.VPCL_TURNSTILE_SITEKEY||'',box=document.getElementById('turnstile-box');
-    if(!key||!box)return;
+    if(!window.VPCL_TURNSTILE_SITEKEY)return;
     var sc=document.createElement('script');
-    sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.defer=true;
-    sc.onload=function(){if(window.turnstile)window.turnstile.render(box,{sitekey:key,
-      callback:function(t){turnstileToken=t;},'expired-callback':function(){turnstileToken='';},'error-callback':function(){turnstileToken='';}});};
+    sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.async=true;sc.defer=true;sc.onload=renderCaptcha;
     document.head.appendChild(sc);
+    /* The register view starts hidden in this SPA; render again when it is
+       opened in case the script finished before the boxes were visible. */
+    window.addEventListener('hashchange',function(){setTimeout(renderCaptcha,50);});
   })();
   var $=function(id){return document.getElementById(id);};
-  function captchaBody(o){if(turnstileToken)o.gotrue_meta_security={captcha_token:turnstileToken};return o;}
-  function resetCaptcha(){turnstileToken='';try{if(window.turnstile)window.turnstile.reset();}catch(e){}}
+  function captchaToken(which){
+    var slot=captcha[which];
+    /* Fall back to the widget's own response field if the callback was
+       missed (e.g. the challenge completed while the view was hidden). */
+    if(!slot.token&&window.turnstile&&slot.widget!==null){
+      try{slot.token=window.turnstile.getResponse(slot.widget)||'';}catch(e){}
+    }
+    return slot.token;
+  }
+  function captchaBody(o,which){
+    var t=captchaToken(which);
+    if(t)o.gotrue_meta_security={captcha_token:t};
+    return o;
+  }
+  function resetCaptcha(which){
+    var slot=captcha[which];slot.token='';
+    try{if(window.turnstile&&slot.widget!==null)window.turnstile.reset(slot.widget);}catch(e){}
+  }
+  /* Returns true when a fresh token is ready to send. Otherwise nudges the
+     widget and tells the user to finish the check first. */
+  function requireCaptcha(which){
+    if(!window.VPCL_TURNSTILE_SITEKEY)return true;
+    if(captchaToken(which))return true;
+    renderCaptcha();
+    var slot=captcha[which];
+    try{if(window.turnstile&&slot.widget!==null)window.turnstile.execute(slot.widget);}catch(e){}
+    var box=$(which==='login'?'turnstile-login-box':'turnstile-box');
+    if(box)box.scrollIntoView({behavior:'smooth',block:'center'});
+    var msg='Complete the security check (captcha) '+(which==='login'?'above Sign in':'above Register')+', then try again.';
+    status(msg);
+    var rs=$('reg-status'); if(rs&&which==='register')rs.textContent=msg;
+    return false;
+  }
   function status(t){var e=$('auth-status');if(e)e.textContent=t;}
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function mode(){
@@ -370,7 +422,10 @@
     var email=($('auth-email').value||'').trim(),pw=$('auth-pass').value||'';
     if(!email||!pw){status('Enter your email and password.');return;}
     if(server){
-      sb('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify(captchaBody({email:email,password:pw}))})
+      if(!requireCaptcha('login'))return;
+      var body=JSON.stringify(captchaBody({email:email,password:pw},'login'));
+      resetCaptcha('login'); /* token is single-use once sent */
+      sb('/auth/v1/token?grant_type=password',{method:'POST',body:body})
       .then(function(j){return serverProfile({id:j.user.id,email:email,access_token:j.access_token});})
       .then(function(s){setSession(s);showProfile(s);status('Signed in.');})
       .catch(function(e){status('Sign-in failed: '+e.message);});
@@ -390,7 +445,10 @@
     var email=($('auth-email').value||'').trim();
     if(!email){status('Enter your account email above first, then tap Forgot password.');return;}
     if(!server){status('Password reset by email needs the accounts server. Contact the admin.');return;}
-    sb('/auth/v1/recover',{method:'POST',body:JSON.stringify(captchaBody({email:email}))})
+    if(!requireCaptcha('login'))return;
+    var rbody=JSON.stringify(captchaBody({email:email},'login'));
+    resetCaptcha('login');
+    sb('/auth/v1/recover',{method:'POST',body:rbody})
       .then(function(){status('If that email has a VPCL account, a password reset link is on its way. Open it and set a new password here.');})
       .catch(function(e){status('Reset failed: '+e.message);});
   });
@@ -448,8 +506,11 @@
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};
       if(server){
-        sb('/auth/v1/signup',{method:'POST',body:JSON.stringify(Object.assign({email:email,password:pw},
-          captchaBody({})))})
+        if(!requireCaptcha('register'))return;
+        var sbody=JSON.stringify(Object.assign({email:email,password:pw},
+          captchaBody({},'register')));
+        resetCaptcha('register');
+        sb('/auth/v1/signup',{method:'POST',body:sbody})
         .then(function(j){
           var user=j.user||j,token=j.access_token;
           if(!token){

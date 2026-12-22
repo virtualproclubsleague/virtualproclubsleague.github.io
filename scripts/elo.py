@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """VPCL club ELO by season from results embedded in index.html.
 Every club starts each season at 0; ELO resets to 0 next season.
-Each match adds points weighted by difficulty (expected score from
-the rating gap): win 20+20*(1-expected), draw 8+12*(1-expected),
-loss 2+8*(1-expected). Output: elo.json with per-season rankings,
+Each match moves ELO by 40*(score-expected), weighted by difficulty:
+beating a strong rival gains most, losing to a weak rival loses most,
+and ELO can go negative. Output: elo.json with per-season rankings,
 the latest season (VI) as the main ranking and its weekly rises."""
 import json, re, pathlib, unicodedata, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,9 +23,7 @@ def season_of(comp):
         return "Temporada II"
     return comp["season"]
 def gain(score, expected):
-    if score == 1.0: return 20 + 20 * (1 - expected)
-    if score == 0.5: return 8 + 12 * (1 - expected)
-    return 2 + 8 * (1 - expected)
+    return 40 * (score - expected)
 def main():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     matches = []  # (date, season, home, hg, away, ag)
@@ -72,7 +70,7 @@ def main():
     weekly_rows = [{"club": wnames[k], "gain": round(v), "elo": elo_latest.get(k, 0)}
                    for k, v in sorted(weekly.items(), key=lambda x: -x[1])[:10]]
     out = {"weekly": {"season": latest, "from": str(week_start), "to": str(last), "clubs": weekly_rows},
-           "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), grows every match, points weighted by rival difficulty (win 20-40, draw 8-20, loss 2-10)",
+           "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), moves every match by 40*(score-expected), weighted by rival difficulty, can go negative",
            "matches": len(matches), "season": latest, "clubs": seasons[latest], "seasons": seasons}
     (ROOT / "elo.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(matches), "matches; VI top:", seasons[latest][:3], "; weekly:", weekly_rows[:3])

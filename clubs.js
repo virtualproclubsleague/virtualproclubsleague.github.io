@@ -270,8 +270,9 @@
    var from=monthYear(v.start),to=v.current?'actualidad':monthYear(v.end);
    v.period=from&&to&&from!==to?from+' – '+to:(from||to||v.seasons.join(' · '));
   });
+  /* Current crest first, then older crests going down. */
   return order.sort(function(a,b){
-   return (a.start||'9999').localeCompare(b.start||'9999')||(a.end||'').localeCompare(b.end||'');
+   return (b.current?1:0)-(a.current?1:0)||(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.start||'').localeCompare(a.start||'');
   });
  }
  function progressFor(club){

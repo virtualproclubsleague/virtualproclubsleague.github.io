@@ -1227,7 +1227,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
       function slug(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
       function table(head,rows){return '<div class="tablewrap"><table class="standings"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';}
-      (function(){return new Promise(function(resolve,reject){var x=new XMLHttpRequest();x.open('GET','elo.json?v=20261222-elo0');x.onload=function(){try{resolve(JSON.parse(x.responseText));}catch(e){reject(e);}};x.onerror=reject;x.send();});})().then(function(data){
+      (function(){return new Promise(function(resolve,reject){var x=new XMLHttpRequest();x.open('GET','elo.json?v=20261222-elo-recalc');x.onload=function(){try{resolve(JSON.parse(x.responseText));}catch(e){reject(e);}};x.onerror=reject;x.send();});})().then(function(data){
         function clubRow(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td><b>'+c.elo+'</b></td><td>'+c.played+'</td></tr>';}
         document.getElementById('elo-top-clubs').innerHTML='<p class="note">'+esc(data.season||'Temporada VI')+' · todos parten de 0 esta temporada.</p>'+
           table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Partidos</th>',data.clubs.slice(0,10).map(clubRow).join(''))+

@@ -7,7 +7,8 @@ and ELO can go negative. Output: elo.json with per-season rankings,
 the latest season (VI) as the main ranking and its weekly rises."""
 import json, re, pathlib, unicodedata, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ALIASES = {"black hawks": "black hawks fc", "troi1a": "troit1a lgf"}
+ALIASES = {"black hawks fc": "black hawks", "chile": "chile eu", "troi1a": "troit1a lgf"}
+DISPLAY = {"black hawks": "Black Hawks", "chile eu": "Chile EU"}
 SEASON_ORDER = ["Temporada I","Temporada II","Temporada III","Temporada IV","Temporada V","Temporada VI"]
 def norm(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().strip().lower()
@@ -47,7 +48,7 @@ def main():
         for date, s, h, hg, a, ag in matches:
             if s != season: continue
             kh, ka = norm(h), norm(a)
-            names.setdefault(kh, h); names.setdefault(ka, a)
+            names.setdefault(kh, DISPLAY.get(kh, h)); names.setdefault(ka, DISPLAY.get(ka, a))
             rh, ra = elo.get(kh, 0.0), elo.get(ka, 0.0)
             eh = 1 / (1 + 10 ** ((ra - rh) / 400))
             sh = 1.0 if hg > ag else 0.5 if hg == ag else 0.0

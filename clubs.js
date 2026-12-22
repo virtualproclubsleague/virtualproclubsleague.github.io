@@ -62,13 +62,27 @@
  }
  function titlesFor(club){
   var titles=[];
+  /* TransferPlay called it "Supercopa"; on EAFC Stats it is the same
+     competition, "Supercopa VPCL", so both names count as one title. */
+  function compName(comp){return comp==='Supercopa'?'Supercopa VPCL':comp;}
   (window.ARCHIVE||[]).forEach(function(a){
    if(/^Play-off/.test(a.comp))return; /* promotion is progress, not a trophy */
-   if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:a.comp,season:a.season,order:seasonOrder(a.season)});
+   if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:a.season,order:seasonOrder(a.season)});
   });
   if(club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
-  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Temporada VI',order:6});
+  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Edición IV · Temporada VI',order:6});
   return titles.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
+ }
+ function groupedTitles(titles){
+  /* Repeated titles in the same competition share one card, with every
+     season they were won joined underneath. */
+  var groups={},order=[];
+  titles.forEach(function(t){
+   var g=groups[t.comp];
+   if(!g){g=groups[t.comp]={comp:t.comp,seasons:[],order:t.order};order.push(g);}
+   if(g.seasons.indexOf(t.season)<0)g.seasons.push(t.season);
+  });
+  return order;
  }
  function crestHistoryFor(club){
   /* One card per crest variant: the same crest used in several competitions
@@ -200,7 +214,7 @@
   playersHTML+='</section>';
 
   var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">Palmarés VPCL</p><h2 class="title">'+titles.length+(titles.length===1?' título':' títulos')+'</h2>'+
-   (titles.length?'<div class="club-honours">'+titles.map(function(t){return '<article class="club-card"><b>'+esc(t.comp)+'</b><span>Campeón · '+esc(t.season)+'</span></article>';}).join('')+'</div>'
+   (titles.length?'<div class="club-honours">'+groupedTitles(titles).map(function(t){return '<article class="club-card"><b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Campeón · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+'</div>'
     :'<p class="note">Este club todavía no tiene títulos VPCL registrados.</p>')+
    '<p class="note">Los logos de los trofeos se añadirán cuando Didac los pase.</p></section>';
 

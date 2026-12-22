@@ -14,6 +14,10 @@
     objects: { "Club": { "Temporada III": ["EA ID", ...] } }.
     VPCL allows at most 25 players per club and season. */
  window.VPCL_CLUB_SEASON_SQUADS=window.VPCL_CLUB_SEASON_SQUADS||{};
+ /* Official VPCL squad (max 25) per EAFC Stats, by club and season:
+    { "Club": { "Temporada VI": ["EA ID", ...] } }. When present it
+    overrides the EA Clubs member list, which can exceed 25. */
+ window.VPCL_SQUADS_EAFCSTATS=window.VPCL_SQUADS_EAFCSTATS||{};
  /* VPCL Italia Stagione 1 founder clubs: add each confirmed club name here;
     they get the same EQUIPO FUNDADOR label as España Temporada I clubs. */
  window.VPCL_FOUNDER_CLUBS_ITALIA=window.VPCL_FOUNDER_CLUBS_ITALIA||[];
@@ -85,7 +89,7 @@
   progress.forEach(function(p){if(!seen[p.season]){seen[p.season]=1;seasons.push(p.season);}});
   if(club.current&&!seen['Temporada VI'])seasons.unshift('Temporada VI');
   seasons.sort(function(a,b){return seasonOrder(b)-seasonOrder(a);});
-  var configured=(window.VPCL_CLUB_SEASON_SQUADS[club.name]||{});
+  var configured=Object.assign({},window.VPCL_CLUB_SEASON_SQUADS[club.name]||{},window.VPCL_SQUADS_EAFCSTATS[club.name]||{});
   return seasons.map(function(season){
    var entries=configured[season],players=[];
    if(Array.isArray(entries)){
@@ -349,7 +353,7 @@
    playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'"><h3 class="subhead">'+esc(group.season)+' <span class="club-squad-count">'+group.players.length+' / 25 jugadores</span></h3>';
    if(group.players.length){
     if(group.season==='Temporada VI'&&!group.configured)
-     playersHTML+='<p class="note">Datos EA Clubs verificados el 21 de diciembre de 2026. «Partidos» son partidos del jugador en EA Clubs; la posición habitual combina su posición VPCL y su posición favorita en EA.</p>';
+     playersHTML+='<p class="note">Plantilla VPCL de 25 jugadores según EAFC Stats. Mientras se carga la plantilla oficial de EAFC Stats, se muestran 25 miembros EA Clubs verificados el 21 de diciembre de 2026, ordenados por partidos EA; «Partidos» son partidos del jugador en EA Clubs.</p>';
     if(group.total>VPCL_SQUAD_LIMIT)
      playersHTML+='<p class="note">Constan '+group.total+' miembros EA verificados para este club; por el límite VPCL se muestran 25, ordenados por partidos EA, hasta confirmar la inscripción exacta de la temporada.</p>';
     playersHTML+='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos</th><th>Goles</th><th>Asist.</th><th>Rating</th><th>OVR</th><th>% victorias</th><th>MVP</th><th>Porterías 0</th><th>Pases</th><th>Entradas</th><th>Rojas</th></tr></thead><tbody>'+

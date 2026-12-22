@@ -546,8 +546,17 @@
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
   function googleAuth(){
     if(!server){status('Accounts server required.');return;}
-    var redirect=window.location.origin+window.location.pathname+'#register';
-    window.location.href=cfg.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect);
+    /* redirect_to must match the Supabase allowlist exactly: no #hash here,
+       the OAuth tokens come back in the hash and are handled above. */
+    var redirect=window.location.origin+window.location.pathname;
+    var go=function(){window.location.href=cfg.url.replace(/\/$/,'')+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect);};
+    fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/settings',{headers:{'apikey':cfg.anonKey}})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.external&&j.external.google){go();}
+        else{status('Google sign-in is not enabled yet on the accounts server. Use email and password below, or create your account with email.');}
+      })
+      .catch(function(){go();});
   }
   ['auth-google','reg-google'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',googleAuth);});
   var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(){var f=$('reg-form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});var e=$('reg-email');if(e)setTimeout(function(){e.focus();},450);});

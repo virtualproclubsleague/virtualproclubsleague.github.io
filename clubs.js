@@ -3,7 +3,7 @@
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
  function slug(x){return norm(x).replace(/ /g,'-');}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu'};
+ var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks'};
  function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
     on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.

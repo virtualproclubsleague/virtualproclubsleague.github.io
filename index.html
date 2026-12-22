@@ -340,6 +340,7 @@ td.teamname .tname{gap:7px}
 /* icon nav + new sections */
 nav.main a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:11px}
 nav.main a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.main a.elo-nav{width:auto;padding:0 12px;gap:6px;font-weight:900;letter-spacing:.04em}
 nav.main .nav-disabled{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;color:#4c4c63;cursor:not-allowed;position:relative}
 nav.main .nav-disabled svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 nav.main .nav-disabled::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#3a3a52}
@@ -536,7 +537,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="sr-only">News</span></a>
       <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="sr-only">Calendar</span></a>
-</span>
+      <a href="#elo" class="elo-nav" data-nav="rankings" title="ELO" aria-label="ELO rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ELO</span></a>
       <a href="#admin" data-nav="admin" title="Admins" aria-label="Admins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg><span class="sr-only">Admins</span></a>
       <a href="#register" data-nav="register" data-auth-nav="register" title="Register" aria-label="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M4 20c.7-3.2 3-5 6-5s5.3 1.8 6 5M18 5v6M15 8h6"/></svg><span class="sr-only">Register</span></a>
       <a href="#profile" data-nav="profile" data-auth-nav="profile" title="My player profile" aria-label="My player profile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.4-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span class="sr-only">My player profile</span></a>
@@ -1659,6 +1660,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></main>
           <li><a href="#italy">VPCL Italia</a></li>
           <li><a href="#news">News</a></li>
           <li><a href="#calendar">Calendar</a></li>
+          <li><a href="#elo">ELO</a></li>
         </ul>
       </nav>
       <nav aria-label="Join VPCL">
@@ -2869,7 +2871,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
 })();
 
 var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
-var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
+var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
   var parts=h.split('/');

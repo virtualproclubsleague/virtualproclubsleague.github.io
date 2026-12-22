@@ -118,6 +118,11 @@
       .then(function(x){refreshing=null;return x;},function(e){refreshing=null;throw e;});
     return refreshing;
   }
+  /* Opening the profile tab without a session goes straight to sign-in:
+     no intro text, no intermediate box or buttons. */
+  window.addEventListener('hashchange',function(){
+    if((location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')&&!session())location.hash='#register';
+  });
   /* Other tabs on this device follow sign-in/sign-out instantly. */
   window.addEventListener('storage',function(e){
     if(e.key!=='vpcl_session')return;
@@ -128,7 +133,7 @@
   function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['gamesPlayed','goals','assists','ratingAve','proOverall','winRate','manOfTheMatch','cleanSheetsDef','cleanSheetsGK','passesMade','passSuccessRate','tacklesMade','tackleSuccessRate','redCards','matches','played','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
-    if(!s){page.innerHTML='<p class="note" style="margin:0">Sign in to see your player profile. <a href="#register" style="color:var(--pink2);font-weight:700">Register / Sign in</a></p>';return;}
+    if(!s){page.innerHTML='';if(location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')location.hash='#register';return;}
     var contacts=[s.discord?'Discord: <b>'+esc(s.discord)+'</b>':'',s.twitter?'Twitter/X: <b>'+esc(s.twitter)+'</b>':'',
       s.instagram?'Instagram: <b>'+esc(s.instagram)+'</b>':'',s.phone?'Phone: <b>'+esc(s.phone)+'</b>':''].filter(Boolean);
     page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.platformId||s.email)+'</b>'+

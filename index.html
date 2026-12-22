@@ -1270,10 +1270,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <div id="turnstile-login-box" style="margin-top:14px"></div>
         <div class="cta" style="margin-top:14px">
           <button class="btn small" type="button" id="auth-login">Sign in</button>
+          <button class="btn ghost small" type="button" id="auth-google">Continue with Google</button>
           <button class="btn ghost small auth-logout-btn" type="button" id="auth-logout" hidden>Log out</button>
           <button class="btn ghost small" type="button" id="auth-forgot">Forgot password?</button>
         </div>
         <p class="note" id="auth-status" role="status" style="margin-top:12px"></p>
+        <div class="cta" style="margin-top:14px"><button class="btn ghost small" type="button" id="auth-create">Create account</button></div>
         <div class="profilecard" id="auth-profile" hidden></div>
         <div id="auth-reset" hidden style="margin-top:14px"><label for="auth-newpass">New password (from your reset email link)</label>
           <input id="auth-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
@@ -1282,7 +1284,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <form id="reg-form" novalidate>
       <div class="step">
         <div class="step-head"><span class="step-num">1</span><div>
-          <h3>Email and password</h3><p>Your registration email and password for your VPCL account (stored by Supabase Auth, never shown to the admin).</p></div></div>
+          <h3>Create account</h3><p>Your registration email and password for your VPCL account (stored by Supabase Auth, never shown to the admin), or continue with Google and then complete your player/club details.</p></div></div>
+        <div class="cta" style="margin-bottom:14px"><button class="btn ghost small" type="button" id="reg-google">Create account with Google</button></div>
         <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
           <div style="grid-column:1/-1"><label for="reg-email">Email</label>
             <input id="reg-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
@@ -1446,7 +1449,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h2>Why we use it</h2>
     <p>To create and secure your VPCL account, review and approve the link between your EA ID and your club, assign Player/Manager roles, organise competitions, publish tables and results, prevent abuse, and answer your messages. The legal bases are your consent when you register, the steps needed to run the competition you asked to join, and VPCL's legitimate interest in keeping the league fair and secure.</p>
     <h2>Where it is stored</h2>
-    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
+    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Google sign-in is available for signing in and creating an account. <b>Cloudflare Turnstile</b> protects email sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
     <p><b>Private data, admin only:</b> your email and optional contacts (Discord, Twitter/X, Instagram, phone) are kept in a separate private area of the database protected by row-level security. Only you and Didac Mariscal — the <b>only website admin</b> — can access them. Mods cannot see your email or contacts, cannot change roles, VPCL IDs or bot assignments, and cannot edit the admin. Private data is never published, never included in the copyable registration summary and never stored in your browser's local storage.</p>
     <p><b>On your device:</b> your sign-in session for <b>this device only</b> (only your user id and Supabase access/refresh tokens, no email or contacts) is kept in <b>local storage</b> so you stay signed in on this phone/computer until you tap <b>Log out</b>; logging out ends only this device's session, never other devices or other players. Briefly during email confirmation, pending registration details are kept in sessionStorage. Local storage also keeps your cookie choice, a non-private on-device profile card (no email or contacts) and bot-claim marks. See the <a href="#cookies">Cookie Policy</a>.</p>
     <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link and email registration <b>pending approval</b>. Only Didac Mariscal, the only admin, verified on the server, can approve email registrations and links, verify platform IDs, grant Manager/Mod roles, edit or delete profiles and placeholders, and access private data. The admin panel tab is only shown to the admin role. Mods have limited permissions and never see private data.</p>
@@ -1561,7 +1564,6 @@ Print this page as PDF for a one-page media kit.</p></section></div></main>
     <div class="cta" style="margin-top:16px">
       <a class="btn small" href="#register">Register / Sign in</a>
       <a class="btn ghost small" href="#competitions">Competitions</a>
-      <a class="btn ghost small" href="#transparency">Transparency</a>
     </div>
   </section>
 </div></main>
@@ -2786,7 +2788,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261221-bots" defer></script>
-<script src="auth.js?v=20261221-assign-bot" defer></script>
+<script src="auth.js?v=20261222-google-login" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 <script>/* VPCL translator: all European languages, flag first; mobile auto-detects device time zone/region, desktop keeps saved/current choice. */
 (function(){

@@ -544,6 +544,13 @@
     status('Accounts server required. Private account data is never stored on this device.');
   }
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
+  function googleAuth(){
+    if(!server){status('Accounts server required.');return;}
+    var redirect=window.location.origin+window.location.pathname+'#register';
+    window.location.href=cfg.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect);
+  }
+  ['auth-google','reg-google'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',googleAuth);});
+  var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(){var f=$('reg-form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});var e=$('reg-email');if(e)setTimeout(function(){e.focus();},450);});
   function logout(){
     var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||location.hash==='#admin')location.hash='#home';};
     /* scope=local: only this device's session ends; the same account on

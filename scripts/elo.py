@@ -1,51 +1,80 @@
 #!/usr/bin/env python3
-"""VPCL club ELO from Seasons I-VI results embedded in index.html.
-Method: every club starts at 0 and only grows. Each match adds points
-weighted by difficulty (expected score from the rating gap): win
-20+20*(1-expected), draw 8+12*(1-expected), loss 2+8*(1-expected),
-so playing more matches and stronger rivals earns more. Chronological
-(archive by date, then Season VI
-rounds). Name matching is case-insensitive; renamed clubs keep separate
-histories unless listed in ALIASES. Output: elo.json next to index.html."""
-import json, re, pathlib, unicodedata
+"""VPCL club ELO by season from results embedded in index.html.
+Every club starts each season at 0; ELO resets to 0 next season.
+Each match adds points weighted by difficulty (expected score from
+the rating gap): win 20+20*(1-expected), draw 8+12*(1-expected),
+loss 2+8*(1-expected). Output: elo.json with per-season rankings,
+the latest season (VI) as the main ranking and its weekly rises."""
+import json, re, pathlib, unicodedata, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ALIASES = {"black hawks": "black hawks fc", "troi1a": "troit1a lgf"}
+SEASON_ORDER = ["Temporada I","Temporada II","Temporada III","Temporada IV","Temporada V","Temporada VI"]
 def norm(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().strip().lower()
     return ALIASES.get(n, n)
 def load(name, html):
     return json.loads(re.search(r"var " + name + r" = (\[.*?\]);\n", html, re.S).group(1))
+def season_of(comp):
+    if comp["comp"] == "Supercopa":
+        return {"Edición I":"Temporada III","Edición II":"Temporada IV","Edición III":"Temporada V"}.get(comp["season"], comp["season"])
+    if comp["comp"] == "Copa VPCL" and comp["season"].startswith("Edición"):
+        return comp["season"].replace("Edición", "Temporada")
+    if comp["comp"] == "VPCL Tournament":
+        return "Temporada II"
+    return comp["season"]
+def gain(score, expected):
+    if score == 1.0: return 20 + 20 * (1 - expected)
+    if score == 0.5: return 8 + 12 * (1 - expected)
+    return 2 + 8 * (1 - expected)
 def main():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    matches = []  # (sortkey, home, hg, away, ag)
+    matches = []  # (date, season, home, hg, away, ag)
     for comp in load("ARCHIVE", html):
+        season = season_of(comp)
         for r in comp["rounds"]:
             for m in r["matches"]:
-                matches.append((m[0] or "9999", comp["teams"][m[1]], m[2], comp["teams"][m[3]], m[4]))
-    matches.sort(key=lambda x: x[0])
-    for i, div in enumerate(load("DIVISIONS", html)):
+                matches.append((m[0] or "9999", season, comp["teams"][m[1]], m[2], comp["teams"][m[3]], m[4]))
+    months = {"ene":1,"feb":2,"mar":3,"abr":4,"may":5,"jun":6,"jul":7,"ago":8,"sep":9,"oct":10,"nov":11,"dic":12}
+    for div in load("DIVISIONS", html):
         for r in div["rounds"]:
+            dm = re.search(r"(\d+) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)", r.get("date") or "")
+            date = f"2026-{months[dm.group(2)]:02d}-{int(dm.group(1)):02d}" if dm else "2026-10-18"
             for m in r["matches"]:
                 if m[4] == "jugado":
-                    matches.append((f"VI-{i}-{r['n']:02d}", m[0], m[1], m[2], m[3]))
-    elo, played, names = {}, {}, {}
-    for _, h, hg, a, ag in matches:
-        kh, ka = norm(h), norm(a)
-        names.setdefault(kh, h); names.setdefault(ka, a)
-        rh, ra = elo.get(kh, 0.0), elo.get(ka, 0.0)
-        eh = 1 / (1 + 10 ** ((ra - rh) / 400))
-        sh = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
-        def gain(score, expected):
-            if score == 1.0: return 20 + 20 * (1 - expected)
-            if score == 0.5: return 8 + 12 * (1 - expected)
-            return 2 + 8 * (1 - expected)
-        elo[kh] = rh + gain(sh, eh); elo[ka] = ra + gain(1 - sh, 1 - eh)
-        played[kh] = played.get(kh, 0) + 1; played[ka] = played.get(ka, 0) + 1
-    rows = [{"club": names[k], "elo": round(v), "played": played[k]}
-            for k, v in sorted(elo.items(), key=lambda x: -x[1])]
-    out = {"method": "VPCL team ELO: start 0, grows every match, points weighted by rival difficulty (win 20-40, draw 8-20, loss 2-10), Seasons I-VI results in index.html",
-           "matches": len(matches), "clubs": rows}
+                    matches.append((date, "Temporada VI", m[0], m[1], m[2], m[3]))
+    matches.sort(key=lambda x: (SEASON_ORDER.index(x[1]) if x[1] in SEASON_ORDER else 99, x[0]))
+    seasons, gains = {}, []
+    for season in SEASON_ORDER:
+        elo, played, names = {}, {}, {}
+        for date, s, h, hg, a, ag in matches:
+            if s != season: continue
+            kh, ka = norm(h), norm(a)
+            names.setdefault(kh, h); names.setdefault(ka, a)
+            rh, ra = elo.get(kh, 0.0), elo.get(ka, 0.0)
+            eh = 1 / (1 + 10 ** ((ra - rh) / 400))
+            sh = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
+            gh, ga = gain(sh, eh), gain(1 - sh, 1 - eh)
+            elo[kh] = rh + gh; elo[ka] = ra + ga
+            gains.append((date, season, kh, gh, names[kh])); gains.append((date, season, ka, ga, names[ka]))
+            played[kh] = played.get(kh, 0) + 1; played[ka] = played.get(ka, 0) + 1
+        seasons[season] = [{"club": names[k], "elo": round(v), "played": played[k]}
+                           for k, v in sorted(elo.items(), key=lambda x: -x[1])]
+    latest = "Temporada VI"
+    dated = [g for g in gains if g[1] == latest and re.match(r"\d{4}-\d{2}-\d{2}", g[0])]
+    last = max(datetime.date.fromisoformat(g[0]) for g in dated)
+    week_start = last - datetime.timedelta(days=6)
+    weekly, wnames = {}, {}
+    for date, s, k, g, name in dated:
+        wnames[k] = name
+        if datetime.date.fromisoformat(date) >= week_start:
+            weekly[k] = weekly.get(k, 0) + g
+    elo_latest = {norm(c["club"]): c["elo"] for c in seasons[latest]}
+    weekly_rows = [{"club": wnames[k], "gain": round(v), "elo": elo_latest.get(k, 0)}
+                   for k, v in sorted(weekly.items(), key=lambda x: -x[1])[:10]]
+    out = {"weekly": {"season": latest, "from": str(week_start), "to": str(last), "clubs": weekly_rows},
+           "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), grows every match, points weighted by rival difficulty (win 20-40, draw 8-20, loss 2-10)",
+           "matches": len(matches), "season": latest, "clubs": seasons[latest], "seasons": seasons}
     (ROOT / "elo.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(len(matches), "matches,", len(rows), "clubs; top:", rows[:3])
+    print(len(matches), "matches; VI top:", seasons[latest][:3], "; weekly:", weekly_rows[:3])
 if __name__ == "__main__":
     main()

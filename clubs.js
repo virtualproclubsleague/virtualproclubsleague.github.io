@@ -321,10 +321,12 @@
  function loadElo(club){
   var value=document.getElementById('club-elo-value'),meta=document.getElementById('club-elo-meta');
   if(!value||!window.fetch)return;
-  fetch('elo.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
-   var found=(data.clubs||[]).filter(function(c){return sameClub(c.club,club.name);})[0];
-   if(found){value.textContent=found.elo;if(meta)meta.textContent=found.played+' partidos VPCL computados · Temporadas I–VI';}
-   else{value.textContent='—';if(meta)meta.textContent='Sin ELO registrado todavía';}
+  var season=club.current?'Temporada VI':(club.latestSeason||'Temporada VI');
+  fetch('elo.json?v=20261222-elo-temporada').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+   var list=(data.seasons&&data.seasons[season])||data.clubs||[];
+   var found=list.filter(function(c){return sameClub(c.club,club.name);})[0];
+   if(found){value.textContent=found.elo;if(meta)meta.textContent='ELO registrado en el perfil · '+season+' · '+found.played+' partidos · parte de 0 cada temporada';}
+   else{value.textContent='0';if(meta)meta.textContent='ELO registrado en el perfil · '+season+' · parte de 0 esta temporada';}
   }).catch(function(){value.textContent='—';if(meta)meta.textContent='ELO no disponible en este momento';});
  }
  window.vpclClubHref=function(name){return '#club/'+slug(name);};
@@ -390,7 +392,7 @@
    '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Temporada VI':' · histórico TransferPlay')+'</p>'+
    '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+'</h1>'+
    '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
-   '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO de equipos VPCL empieza en 0 para cada club y crece con cada partido: suma más al ganar y contra rivales más difíciles (victoria 20–40, empate 8–20, derrota 2–10).</p>'+
+   '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO de equipos VPCL empieza en 0 para cada club en cada temporada, se reinicia a 0 la siguiente y crece con cada partido: suma más al ganar y contra rivales más difíciles (victoria 20–40, empate 8–20, derrota 2–10).</p>'+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+'.º clasificado · ')+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
    '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(b.eaStats.ratingAve||'—')+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
    '<div class="club-stat-grid">'+

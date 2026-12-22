@@ -2802,7 +2802,12 @@ function cookie(l){var v=l==='en'?'/en/en':'/en/'+l;document.cookie='googtrans='
 function apply(l,tries){var combo=document.querySelector('.goog-te-combo');if(combo){combo.value=l==='en'?'':l;combo.dispatchEvent(new Event('change'));return;}if(tries>0)setTimeout(function(){apply(l,tries-1);},300);}
 window.vpclTranslateInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:CODES.join(','),autoDisplay:false},'google_translate_element');if(pending&&pending!=='en')apply(pending,20);};
 function load(l){pending=l;if(loaded){apply(l,20);return;}loaded=true;var sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';sc.async=true;document.head.appendChild(sc);}
-function setLang(l,save){if(CODES.indexOf(l)<0)l='en';current=l;if(save){try{localStorage.setItem('vpcl_lang',l);}catch(e){}}cookie(l);mark(l);if(l==='en'){if(loaded)apply('en',5);return;}load(l);}
+function setLang(l,save){if(CODES.indexOf(l)<0)l='en';var prev=current;current=l;if(save){try{localStorage.setItem('vpcl_lang',l);}catch(e){}}cookie(l);mark(l);
+  /* Google Translate cannot reliably restore the original (e.g. Catalan -> English
+     leaves Catalan): reload with the new cookie so English is truly original and
+     switching languages never mixes translations. */
+  if(save&&loaded&&prev!==l){window.location.reload();return;}
+  if(l==='en'){if(loaded)apply('en',5);return;}load(l);}
 sel.addEventListener('change',function(){setLang(sel.value,true);});
 function reapply(){if(current==='en'||!loaded)return;clearTimeout(reTimer);reTimer=setTimeout(function(){apply(current,10);},450);}
 window.addEventListener('hashchange',reapply);

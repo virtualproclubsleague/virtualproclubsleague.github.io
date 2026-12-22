@@ -84,6 +84,61 @@
   });
   return order;
  }
+
+ function promotionsFor(club){
+  /* Won promotion play-offs are highlighted in the honours, separately
+     from titles: they are an ascent, not a championship trophy. */
+  var wins=[];
+  (window.ARCHIVE||[]).forEach(function(a){
+   if(/^Play-off/.test(a.comp)&&a.champion&&sameClub(a.champion,club.name))
+    wins.push({comp:a.comp,season:a.season,order:seasonOrder(a.season)});
+  });
+  var vi={'Nastel':'Play-off a Primera','NYTO':'Play-off a Championship','Rovella':'Play-off a One','Zenithf FCB':'Play-off a VPCL Two'};
+  Object.keys(vi).forEach(function(name){
+   if(sameClub(club.name,name))wins.push({comp:vi[name],season:'Temporada VI',order:6});
+  });
+  return wins.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
+ }
+ function trophySVG(comp,playoff,uid){
+  /* Transparent-background trophy artwork drawn for VPCL: league silver,
+     Supercopa gold, Copa VPCL black with a big V, play-off with ascent arrow. */
+  var id='tr'+uid;
+  function defs(stops){return '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0">'+stops+'</linearGradient></defs>';}
+  function base(fill){return '<path d="M92 148h16l4 26H88z" fill="'+fill+'"/><path d="M70 174h60l8 18H62z" fill="'+fill+'"/><rect x="56" y="192" width="88" height="12" rx="3" fill="'+fill+'"/>';}
+  function handles(stroke){return '<path d="M48 52C18 52 16 96 52 104" fill="none" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/><path d="M152 52c30 0 32 44-4 52" fill="none" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';}
+  var label=esc(comp);
+  if(/Copa VPCL/.test(comp)&&!/Supercopa/.test(comp)){
+   return '<svg class="club-trophy club-trophy-copa" viewBox="0 0 200 220" role="img" aria-label="Trofeo negro con V · '+label+'">'+
+    defs('<stop offset="0" stop-color="#050505"/><stop offset=".35" stop-color="#3a3a42"/><stop offset=".55" stop-color="#101014"/><stop offset="1" stop-color="#000"/>')+
+    handles('#15151a')+
+    '<path d="M42 30h116l-8 72c-3 28-24 46-50 46s-47-18-50-46z" fill="url(#'+id+')" stroke="#55555f" stroke-width="2"/>'+
+    '<ellipse cx="100" cy="30" rx="58" ry="9" fill="#26262e" stroke="#6a6a76" stroke-width="2"/>'+
+    '<path d="M58 44l6 52" stroke="rgba(255,255,255,.28)" stroke-width="7" stroke-linecap="round"/>'+
+    '<text x="100" y="122" text-anchor="middle" font-family="Arial,system-ui,sans-serif" font-size="76" font-weight="900" fill="#ff005f" stroke="#fff" stroke-width="2">V</text>'+
+    base('url(#'+id+')')+'</svg>';
+  }
+  if(/Supercopa/.test(comp)){
+   return '<svg class="club-trophy" viewBox="0 0 200 220" role="img" aria-label="Trofeo dorado · '+label+'">'+
+    defs('<stop offset="0" stop-color="#8a5a00"/><stop offset=".35" stop-color="#ffd94d"/><stop offset=".58" stop-color="#fff0a6"/><stop offset="1" stop-color="#b8860b"/>')+
+    handles('#c99700')+
+    '<circle cx="100" cy="16" r="10" fill="url(#'+id+')"/><path d="M62 34q38-18 76 0l6 12H56z" fill="url(#'+id+')"/>'+
+    '<path d="M42 46h116l-8 58c-3 26-24 44-50 44s-47-18-50-44z" fill="url(#'+id+')" stroke="#8a5a00" stroke-width="2"/>'+
+    '<path d="M58 58l6 42" stroke="rgba(255,255,255,.45)" stroke-width="7" stroke-linecap="round"/>'+
+    base('url(#'+id+')')+'</svg>';
+  }
+  var silver=defs('<stop offset="0" stop-color="#6f7785"/><stop offset=".35" stop-color="#e8edf4"/><stop offset=".58" stop-color="#ffffff"/><stop offset="1" stop-color="#8b95a5"/>');
+  var cup='<svg class="club-trophy" viewBox="0 0 200 220" role="img" aria-label="Trofeo · '+label+'">'+silver+handles('#9aa5b5')+
+   '<path d="M52 24h96l-7 84c-2 24-20 40-41 40s-39-16-41-40z" fill="url(#'+id+')" stroke="#77808f" stroke-width="2"/>'+
+   '<ellipse cx="100" cy="24" rx="48" ry="8" fill="#cfd6e1" stroke="#77808f" stroke-width="2"/>'+
+   '<path d="M66 38l5 58" stroke="rgba(255,255,255,.65)" stroke-width="7" stroke-linecap="round"/>'+
+   '<rect x="78" y="104" width="44" height="26" rx="4" fill="#d9a514" stroke="#8a5a00" stroke-width="2"/>'+
+   base('url(#'+id+')');
+  if(playoff){
+   cup+='<circle cx="158" cy="42" r="30" fill="#35d46a" stroke="#07130b" stroke-width="4"/>'+
+    '<path d="M158 60V28M143 42l15-15 15 15" fill="none" stroke="#07130b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  return cup+'</svg>';
+ }
  function crestHistoryFor(club){
   /* One card per crest variant: the same crest used in several competitions
      or seasons is grouped, labelled month/year from when it first appears
@@ -175,6 +230,10 @@
    '.club-honours,.club-crests,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
    '.club-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.club-card b{font-size:20px}.club-card span{display:block;color:var(--muted);margin-top:6px}'+
    '.club-crest-card{text-align:center}.club-crest-card img{width:112px;height:112px;object-fit:contain;margin:8px auto 14px;display:block}'+
+   '.club-honour-card{text-align:center}.club-trophy{height:150px;width:auto;max-width:100%;display:block;margin:2px auto 12px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}'+
+   '.club-honour-playoff{border:2px solid #35d46a;background:linear-gradient(160deg,rgba(53,212,106,.20),var(--panel) 55%);box-shadow:0 0 0 1px rgba(53,212,106,.35),0 12px 32px rgba(53,212,106,.14)}'+
+   '.club-trophy-copa{filter:drop-shadow(0 0 14px rgba(255,0,95,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}'+
+   '.club-playoff-badge{display:inline-block;background:#35d46a;color:#07130b;font:900 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:8px}'+
    '.club-current-row{background:rgba(255,0,95,.16);font-weight:800}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
@@ -213,10 +272,14 @@
   }
   playersHTML+='</section>';
 
+  var promotions=promotionsFor(club);
   var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">Palmarés VPCL</p><h2 class="title">'+titles.length+(titles.length===1?' título':' títulos')+'</h2>'+
-   (titles.length?'<div class="club-honours">'+groupedTitles(titles).map(function(t){return '<article class="club-card"><b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Campeón · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+'</div>'
-    :'<p class="note">Este club todavía no tiene títulos VPCL registrados.</p>')+
-   '<p class="note">Los logos de los trofeos se añadirán cuando Didac los pase.</p></section>';
+   ((titles.length||promotions.length)?'<div class="club-honours">'+
+     groupedTitles(titles).map(function(t,i){return '<article class="club-card club-honour-card">'+trophySVG(t.comp,false,'t'+i)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Campeón · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
+     groupedTitles(promotions).map(function(t,i){return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">⬆ Ascenso ganado</span>'+trophySVG(t.comp,true,'p'+i)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Play-off de ascenso ganado · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
+    '</div>'
+    :'<p class="note">Este club todavía no tiene títulos ni play-offs de ascenso VPCL registrados.</p>')+
+   (promotions.length?'<p class="note">El play-off de ascenso ganado se remarca en verde; no suma como título.</p>':'')+'</section>';
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b><span>'+esc(c.seasons.join(' · '))+'</span></article>';}).join('')+'</div>'

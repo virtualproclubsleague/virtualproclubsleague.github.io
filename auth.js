@@ -544,22 +544,7 @@
     status('Accounts server required. Private account data is never stored on this device.');
   }
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
-  function googleAuth(){
-    if(!server){status('Accounts server required.');return;}
-    /* redirect_to must match the Supabase allowlist exactly: no #hash here,
-       the OAuth tokens come back in the hash and are handled above. */
-    var redirect=window.location.origin+window.location.pathname;
-    var go=function(){window.location.href=cfg.url.replace(/\/$/,'')+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect);};
-    fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/settings',{headers:{'apikey':cfg.anonKey}})
-      .then(function(r){return r.json();})
-      .then(function(j){
-        if(j&&j.external&&j.external.google){go();}
-        else{status('Google sign-in is not enabled yet on the accounts server. Use email and password below, or create your account with email.');}
-      })
-      .catch(function(){go();});
-  }
-  ['auth-google','reg-google'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',googleAuth);});
-  var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(){var f=$('reg-form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});var e=$('reg-email');if(e)setTimeout(function(){e.focus();},450);});
+  var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(ev){ev.preventDefault();var f=$('reg-form');if(f){f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}setTimeout(function(){renderCaptcha();resetCaptcha('register');var e=$('reg-email');if(e)e.focus();},450);});
   function logout(){
     var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||location.hash==='#admin')location.hash='#home';};
     /* scope=local: only this device's session ends; the same account on

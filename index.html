@@ -952,6 +952,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <div class="wrap" id="division-root"></div>
 </main>
 
+<main class="view" id="view-club" lang="es"><div class="wrap" id="club-root"></div></main>
+
 <!-- ================= ITALIA ================= -->
 <main class="view" id="view-italy" lang="it">
   <div class="wrap">
@@ -2226,9 +2228,9 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       return (active==='all'||e.season===active)&&(!query||norm(e.name).indexOf(query)>=0);
     });
     host.innerHTML=list.map(function(e){
-      return '<span class="histchip'+(e.src?'':' no-crest')+'">'+
+      var slug=e.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return '<a class="histchip'+(e.src?'':' no-crest')+'" href="'+(e.season==='VI'?'#club/'+slug:'#spain/historico')+'">'+
         (e.src?'<img src="'+e.src+'" alt="'+esc(e.name)+'" title="'+esc(e.name)+'" loading="eager" decoding="async">':crestImg(e.name))+
-        '<span>'+esc(e.name)+'</span><small>'+(e.season==='Tournament'?'Tournament':'Temp. '+e.season)+' · '+esc(e.tag)+'</small></span>';
+        '<span>'+esc(e.name)+'</span><small>'+(e.season==='Tournament'?'Tournament':'Temp. '+e.season)+' · '+esc(e.tag)+'</small></a>';
     }).join('')||'<p class="note">Ningún club coincide con esa búsqueda en esta temporada.</p>';
     if(count)count.textContent=list.length+(list.length===1?' club':' clubes');
   }
@@ -2324,7 +2326,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   var clubs=[];
   DIVISIONS.forEach(function(d){d.table.forEach(function(t){clubs.push(t[0]);});});
   var cl=document.getElementById('rank-clublist');
-  if(cl)cl.innerHTML=clubs.map(function(n){return '<span class="clubchip">'+crestImg(n)+esc(n)+'</span>';}).join('');
+  if(cl)cl.innerHTML=clubs.map(function(n){var slug=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return '<a class="clubchip" href="#club/'+slug+'">'+crestImg(n)+esc(n)+'</a>';}).join('');
   document.querySelectorAll('[data-ranktab]').forEach(function(b){
     b.addEventListener('click',function(){
       document.querySelectorAll('[data-ranktab]').forEach(function(x){x.classList.toggle('on',x===b);});
@@ -2801,7 +2803,8 @@ function route(){
   var h=(location.hash||'#home').slice(1);
   var parts=h.split('/');
   var view='home',nav='home',scrollToId=null;
-  if(parts[0]==='division'){
+  if(parts[0]==='club'){if(window.renderClubProfile&&window.renderClubProfile(parts.slice(1).join('/'))){view='club';nav='competitions';}}
+  else if(parts[0]==='division'){
     var d=DIVISIONS.filter(function(x){return x.id===parts[1];})[0];
     if(d){renderCompetition('division',d,parts[2]);view='division';nav='competitions';}
   }else if(parts[0]==='torneo'){
@@ -2850,6 +2853,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261221-bots" defer></script>
+<script src="clubs.js?v=20261222-club-profiles" defer></script>
 <script src="auth.js?v=20261222-profile-logos" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
@@ -2876,7 +2880,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       divisions.push({group:'Divisions',title:d.name+' · '+d.tier,sub:'VPCL España · Temporada VI · '+d.clubs+' clubs · leader '+d.leader,href:'#division/'+d.id+'/vi',logo:d.leader,keys:d.name+' '+d.tier+' division divisiones liga espana temporada vi'});
       (d.table||[]).forEach(function(r,pos){
         seenTeam[norm(r[0])]=1;
-        teams.push({group:'Teams',title:r[0],sub:d.name+' · '+d.tier+' · '+(pos+1)+'.º · '+r[7]+' pts · Temporada VI',href:'#division/'+d.id+'/vi',logo:r[0],keys:r[0]+' '+d.name+' '+d.tier+' equipo club espana'});
+        teams.push({group:'Teams',title:r[0],sub:d.name+' · '+d.tier+' · '+(pos+1)+'.º · '+r[7]+' pts · Temporada VI',href:'#club/'+r[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:r[0],keys:r[0]+' '+d.name+' '+d.tier+' equipo club espana'});
       });
     });
     divisions.push({group:'Divisions',title:'Premier · VPCL Italia',sub:'Stagione 1 · 25 gennaio 2027 · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'premier italia divisione division stagione 1 eproclubs'});

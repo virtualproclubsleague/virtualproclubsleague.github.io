@@ -1,891 +1,891 @@
 {
- "method": "VPCL ELO: start 1500, K=32, Seasons I-VI results in index.html",
+ "method": "VPCL team ELO: start 0, grows every match, points weighted by rival difficulty (win 20-40, draw 8-20, loss 2-10), Seasons I-VI results in index.html",
  "matches": 2719,
  "clubs": [
   {
-   "club": "Black Hawks",
-   "elo": 1803,
-   "played": 88
-  },
-  {
    "club": "Doom Reapers",
-   "elo": 1790,
+   "elo": 2590,
    "played": 135
   },
   {
-   "club": "Ryux Clan",
-   "elo": 1723,
-   "played": 27
-  },
-  {
-   "club": "Rikisimo Splash",
-   "elo": 1721,
-   "played": 26
-  },
-  {
-   "club": "Jwalkers eSport",
-   "elo": 1713,
-   "played": 55
-  },
-  {
-   "club": "Virus Gaming",
-   "elo": 1706,
-   "played": 39
-  },
-  {
    "club": "Bl4ck Arrow",
-   "elo": 1689,
+   "elo": 2068,
    "played": 126
   },
   {
-   "club": "RCD ROBACOBRE",
-   "elo": 1678,
-   "played": 26
+   "club": "Córdoba Legends",
+   "elo": 2061,
+   "played": 132
   },
   {
-   "club": "Exile Reapers",
-   "elo": 1666,
-   "played": 26
+   "club": "Outcast eSports ",
+   "elo": 1894,
+   "played": 121
   },
   {
-   "club": "JS ELCANO",
-   "elo": 1663,
-   "played": 26
-  },
-  {
-   "club": "TroiT1 FC",
-   "elo": 1662,
-   "played": 33
-  },
-  {
-   "club": "Tamaraceite eS",
-   "elo": 1658,
-   "played": 58
-  },
-  {
-   "club": "Aureon eSports",
-   "elo": 1646,
-   "played": 26
-  },
-  {
-   "club": "Thunder Academy",
-   "elo": 1646,
-   "played": 24
-  },
-  {
-   "club": "KADY CITY",
-   "elo": 1645,
-   "played": 58
-  },
-  {
-   "club": "Atlas FC",
-   "elo": 1645,
-   "played": 26
-  },
-  {
-   "club": "Palanquistas eSports",
-   "elo": 1642,
-   "played": 26
-  },
-  {
-   "club": "Axia Esports",
-   "elo": 1641,
-   "played": 68
-  },
-  {
-   "club": "Diablos FC",
-   "elo": 1639,
-   "played": 31
-  },
-  {
-   "club": "AEC Manlleu ",
-   "elo": 1628,
-   "played": 39
-  },
-  {
-   "club": "NYTO eSports",
-   "elo": 1625,
-   "played": 26
+   "club": "MALAKITO FC",
+   "elo": 1876,
+   "played": 117
   },
   {
    "club": "Kaishin eSports",
-   "elo": 1623,
+   "elo": 1735,
    "played": 97
   },
   {
    "club": "AVE  FENIX  FC",
-   "elo": 1623,
+   "elo": 1716,
    "played": 90
   },
   {
-   "club": "Nastel FC",
-   "elo": 1622,
-   "played": 26
+   "club": "Black Hawks",
+   "elo": 1648,
+   "played": 88
   },
   {
-   "club": "Outcast eSports ",
-   "elo": 1622,
-   "played": 121
+   "club": "VPCL Default",
+   "elo": 1431,
+   "played": 136
   },
   {
-   "club": "Tasita CF",
-   "elo": 1621,
-   "played": 27
-  },
-  {
-   "club": "Los Inkapaces",
-   "elo": 1621,
-   "played": 18
-  },
-  {
-   "club": "Nazgul Nation",
-   "elo": 1615,
-   "played": 18
-  },
-  {
-   "club": "G0LDEN WARRIORS",
-   "elo": 1614,
-   "played": 28
-  },
-  {
-   "club": "Moon Wolf",
-   "elo": 1610,
-   "played": 34
-  },
-  {
-   "club": "GoldenLions FC",
-   "elo": 1609,
-   "played": 34
-  },
-  {
-   "club": "Quovadis",
-   "elo": 1606,
-   "played": 50
-  },
-  {
-   "club": "Albacete Pomada",
-   "elo": 1603,
-   "played": 26
-  },
-  {
-   "club": "Cuacua Esports",
-   "elo": 1599,
-   "played": 24
-  },
-  {
-   "club": "DynastyFC",
-   "elo": 1594,
-   "played": 24
-  },
-  {
-   "club": "Novaskil FC",
-   "elo": 1591,
-   "played": 26
-  },
-  {
-   "club": "LaTribuFC",
-   "elo": 1586,
+   "club": "Tamaraceite eS",
+   "elo": 1378,
    "played": 58
   },
   {
-   "club": "Sinsajo Imperial",
-   "elo": 1584,
-   "played": 26
+   "club": "Blacks Owls FC",
+   "elo": 1360,
+   "played": 88
   },
   {
-   "club": "Nexus Fc",
-   "elo": 1582,
-   "played": 18
+   "club": "Axia Esports",
+   "elo": 1348,
+   "played": 68
   },
   {
-   "club": "Juncazo",
-   "elo": 1580,
-   "played": 31
+   "club": "Default",
+   "elo": 1304,
+   "played": 126
   },
   {
-   "club": "Los Argamusinos FC",
-   "elo": 1577,
-   "played": 18
+   "club": "SINGUERLIN CF",
+   "elo": 1300,
+   "played": 85
   },
   {
-   "club": "New Project",
-   "elo": 1576,
-   "played": 24
+   "club": "Jwalkers eSport",
+   "elo": 1263,
+   "played": 55
   },
   {
-   "club": "LOS SAYANS",
-   "elo": 1573,
-   "played": 27
+   "club": "TROIT1A LGF",
+   "elo": 1084,
+   "played": 58
   },
   {
-   "club": "CDC esports",
-   "elo": 1571,
-   "played": 18
-  },
-  {
-   "club": "Córdoba Legends",
-   "elo": 1570,
-   "played": 132
-  },
-  {
-   "club": "Rovella eSports",
-   "elo": 1565,
-   "played": 26
-  },
-  {
-   "club": "ADICTOS CF",
-   "elo": 1563,
-   "played": 26
-  },
-  {
-   "club": "Chile",
-   "elo": 1562,
-   "played": 23
-  },
-  {
-   "club": "Hispan eSports",
-   "elo": 1559,
-   "played": 5
-  },
-  {
-   "club": "Defqon Esports",
-   "elo": 1557,
-   "played": 29
-  },
-  {
-   "club": "Verdiblanco FC",
-   "elo": 1552,
-   "played": 51
-  },
-  {
-   "club": "Morrazo eSports",
-   "elo": 1550,
-   "played": 24
-  },
-  {
-   "club": "CF Granada 74",
-   "elo": 1549,
-   "played": 25
-  },
-  {
-   "club": "LA PERLA TURCA",
-   "elo": 1546,
-   "played": 24
-  },
-  {
-   "club": "Guanchester City",
-   "elo": 1546,
-   "played": 26
-  },
-  {
-   "club": "Strongest  Team",
-   "elo": 1545,
-   "played": 18
-  },
-  {
-   "club": "Sin Manos CF",
-   "elo": 1538,
-   "played": 18
-  },
-  {
-   "club": "Zenithf FCB",
-   "elo": 1538,
-   "played": 18
-  },
-  {
-   "club": "Venus eSports",
-   "elo": 1536,
-   "played": 27
-  },
-  {
-   "club": "Raccoon Gaming",
-   "elo": 1534,
-   "played": 26
-  },
-  {
-   "club": "DPR eSports",
-   "elo": 1533,
-   "played": 26
-  },
-  {
-   "club": "RC Recreativo H",
-   "elo": 1533,
-   "played": 31
-  },
-  {
-   "club": "FC Tiempo Extra",
-   "elo": 1533,
-   "played": 18
-  },
-  {
-   "club": "DRAKOTITANS  CF",
-   "elo": 1531,
-   "played": 28
+   "club": "LaTribuFC",
+   "elo": 1065,
+   "played": 58
   },
   {
    "club": "Blessed Club",
-   "elo": 1531,
+   "elo": 1053,
    "played": 60
   },
   {
-   "club": "NovaX eSports",
-   "elo": 1529,
+   "club": "MSFS eSports",
+   "elo": 1022,
+   "played": 69
+  },
+  {
+   "club": "Verdiblanco FC",
+   "elo": 1014,
+   "played": 51
+  },
+  {
+   "club": "KADY CITY",
+   "elo": 1006,
+   "played": 58
+  },
+  {
+   "club": "Inter España",
+   "elo": 971,
+   "played": 76
+  },
+  {
+   "club": "Virus Gaming",
+   "elo": 892,
+   "played": 39
+  },
+  {
+   "club": "Quovadis",
+   "elo": 854,
+   "played": 50
+  },
+  {
+   "club": "LEIPZIG eSports",
+   "elo": 825,
+   "played": 54
+  },
+  {
+   "club": "Chile EU",
+   "elo": 812,
+   "played": 58
+  },
+  {
+   "club": "VPCL Defualt",
+   "elo": 810,
+   "played": 75
+  },
+  {
+   "club": "AEC Manlleu ",
+   "elo": 791,
+   "played": 39
+  },
+  {
+   "club": "Juncazo",
+   "elo": 781,
+   "played": 31
+  },
+  {
+   "club": "GoldenLions FC",
+   "elo": 761,
+   "played": 34
+  },
+  {
+   "club": "Diablos FC",
+   "elo": 757,
+   "played": 31
+  },
+  {
+   "club": "TroiT1 FC",
+   "elo": 724,
+   "played": 33
+  },
+  {
+   "club": "Ryux Clan",
+   "elo": 696,
+   "played": 27
+  },
+  {
+   "club": "Moon Wolf",
+   "elo": 689,
+   "played": 34
+  },
+  {
+   "club": "Rikisimo Splash",
+   "elo": 663,
+   "played": 26
+  },
+  {
+   "club": "Tasita CF",
+   "elo": 655,
+   "played": 27
+  },
+  {
+   "club": "Defqon Esports",
+   "elo": 630,
+   "played": 29
+  },
+  {
+   "club": "RCD ROBACOBRE",
+   "elo": 629,
+   "played": 26
+  },
+  {
+   "club": "G0LDEN WARRIORS",
+   "elo": 628,
+   "played": 28
+  },
+  {
+   "club": "Exile Reapers",
+   "elo": 625,
+   "played": 26
+  },
+  {
+   "club": "VOZKA JUNIOR CF",
+   "elo": 614,
+   "played": 29
+  },
+  {
+   "club": "JS ELCANO",
+   "elo": 613,
    "played": 26
   },
   {
    "club": "Green Legacy",
-   "elo": 1529,
+   "elo": 605,
    "played": 29
-  },
-  {
-   "club": "Botardos Legends ",
-   "elo": 1528,
-   "played": 26
-  },
-  {
-   "club": "MALAKITO FC",
-   "elo": 1526,
-   "played": 117
   },
   {
    "club": "Bahia Down",
-   "elo": 1524,
+   "elo": 604,
    "played": 29
-  },
-  {
-   "club": "Veridian eCLub",
-   "elo": 1523,
-   "played": 9
-  },
-  {
-   "club": "VOZKA JUNIOR CF",
-   "elo": 1521,
-   "played": 29
-  },
-  {
-   "club": "BONANZAA FC",
-   "elo": 1520,
-   "played": 25
-  },
-  {
-   "club": "Jiley FC",
-   "elo": 1518,
-   "played": 26
-  },
-  {
-   "club": "Nexo Arena Club",
-   "elo": 1516,
-   "played": 26
-  },
-  {
-   "club": "TROIT1A LGF",
-   "elo": 1515,
-   "played": 58
-  },
-  {
-   "club": "Borussia Donuts",
-   "elo": 1514,
-   "played": 5
-  },
-  {
-   "club": "Audaces FC",
-   "elo": 1513,
-   "played": 26
-  },
-  {
-   "club": "TheHooligans FC",
-   "elo": 1511,
-   "played": 3
-  },
-  {
-   "club": "Biota FC",
-   "elo": 1508,
-   "played": 26
-  },
-  {
-   "club": "Thunder Legends eSports",
-   "elo": 1507,
-   "played": 27
-  },
-  {
-   "club": "MSFS eSports",
-   "elo": 1505,
-   "played": 69
-  },
-  {
-   "club": "Black Owls FC",
-   "elo": 1504,
-   "played": 26
-  },
-  {
-   "club": "Heaver Fusion",
-   "elo": 1504,
-   "played": 2
-  },
-  {
-   "club": "Leales 90s",
-   "elo": 1504,
-   "played": 5
-  },
-  {
-   "club": "Clan Mendoza",
-   "elo": 1503,
-   "played": 18
-  },
-  {
-   "club": "Golden Lions",
-   "elo": 1503,
-   "played": 26
-  },
-  {
-   "club": "K4mikaze esports",
-   "elo": 1502,
-   "played": 26
-  },
-  {
-   "club": "KAFETEROS FC",
-   "elo": 1501,
-   "played": 2
-  },
-  {
-   "club": "ADR ESPORTS",
-   "elo": 1499,
-   "played": 26
-  },
-  {
-   "club": "Aurum Gold",
-   "elo": 1499,
-   "played": 26
-  },
-  {
-   "club": "Gozón Warriors",
-   "elo": 1499,
-   "played": 23
-  },
-  {
-   "club": "Mariau Fc",
-   "elo": 1494,
-   "played": 2
-  },
-  {
-   "club": "inter de pito",
-   "elo": 1492,
-   "played": 2
-  },
-  {
-   "club": "BLUE DEMONS FC",
-   "elo": 1491,
-   "played": 25
-  },
-  {
-   "club": "La ZETA FC",
-   "elo": 1491,
-   "played": 2
-  },
-  {
-   "club": "LaaGenteFuerte",
-   "elo": 1491,
-   "played": 25
-  },
-  {
-   "club": "AC Red Label",
-   "elo": 1490,
-   "played": 2
-  },
-  {
-   "club": "ELITE PRO FC",
-   "elo": 1489,
-   "played": 1
-  },
-  {
-   "club": "Aurum eSports",
-   "elo": 1489,
-   "played": 1
-  },
-  {
-   "club": "Rayo de lucero2",
-   "elo": 1489,
-   "played": 2
-  },
-  {
-   "club": "Plaza Del Pino ",
-   "elo": 1488,
-   "played": 1
-  },
-  {
-   "club": "RAW POWER",
-   "elo": 1485,
-   "played": 1
-  },
-  {
-   "club": "Éxito Team",
-   "elo": 1485,
-   "played": 1
-  },
-  {
-   "club": "FERA eSports",
-   "elo": 1485,
-   "played": 26
-  },
-  {
-   "club": "dictaadores cf",
-   "elo": 1484,
-   "played": 1
-  },
-  {
-   "club": "Furia nocturna",
-   "elo": 1484,
-   "played": 1
-  },
-  {
-   "club": "Royal kingss",
-   "elo": 1484,
-   "played": 1
-  },
-  {
-   "club": "SQUAD LETAL",
-   "elo": 1483,
-   "played": 1
-  },
-  {
-   "club": "Motilones FCD",
-   "elo": 1483,
-   "played": 1
-  },
-  {
-   "club": "Nórdika eSports",
-   "elo": 1483,
-   "played": 26
-  },
-  {
-   "club": "Iberican Armour",
-   "elo": 1482,
-   "played": 26
   },
   {
    "club": "Aguilarenze  CF",
-   "elo": 1482,
+   "elo": 600,
    "played": 34
   },
   {
-   "club": "COCA JUNIORFC",
-   "elo": 1481,
-   "played": 24
+   "club": "Atlas FC",
+   "elo": 591,
+   "played": 26
   },
   {
-   "club": "ElBayo",
-   "elo": 1480,
+   "club": "RC Recreativo H",
+   "elo": 586,
+   "played": 31
+  },
+  {
+   "club": "Aureon eSports",
+   "elo": 585,
+   "played": 26
+  },
+  {
+   "club": "LOS SAYANS",
+   "elo": 584,
+   "played": 27
+  },
+  {
+   "club": "NYTO eSports",
+   "elo": 583,
+   "played": 26
+  },
+  {
+   "club": "Palanquistas eSports",
+   "elo": 574,
    "played": 26
   },
   {
    "club": "AC Blue Label",
-   "elo": 1475,
+   "elo": 569,
    "played": 29
   },
   {
-   "club": "ShadON FC",
-   "elo": 1475,
-   "played": 5
-  },
-  {
-   "club": "Vozka Juniors CF",
-   "elo": 1472,
-   "played": 26
-  },
-  {
-   "club": "Sobrenaturales FC",
-   "elo": 1470,
-   "played": 26
-  },
-  {
-   "club": "Wotan eSports",
-   "elo": 1468,
+   "club": "DynastyFC",
+   "elo": 564,
    "played": 24
   },
   {
-   "club": "MODO DIABLO FC",
-   "elo": 1467,
+   "club": "Nastel FC",
+   "elo": 559,
    "played": 26
   },
   {
-   "club": "Maldición Dacci",
-   "elo": 1466,
-   "played": 9
-  },
-  {
-   "club": "Los Malotes FC",
-   "elo": 1463,
-   "played": 26
-  },
-  {
-   "club": "Union Tetir FC",
-   "elo": 1461,
-   "played": 23
-  },
-  {
-   "club": "Prime Kronos",
-   "elo": 1457,
-   "played": 5
-  },
-  {
-   "club": "Real Murcia CFT",
-   "elo": 1457,
-   "played": 26
-  },
-  {
-   "club": "Junquillos FC",
-   "elo": 1455,
-   "played": 25
-  },
-  {
-   "club": "CHORRILLOS CITY",
-   "elo": 1453,
-   "played": 22
-  },
-  {
-   "club": "-",
-   "elo": 1446,
-   "played": 26
-  },
-  {
-   "club": "3KO eSports ",
-   "elo": 1437,
-   "played": 5
-  },
-  {
-   "club": "DRAKOTITANS CF",
-   "elo": 1436,
-   "played": 26
-  },
-  {
-   "club": "Blacks Owls FC",
-   "elo": 1435,
-   "played": 88
-  },
-  {
-   "club": "Hispanos FC",
-   "elo": 1435,
-   "played": 19
-  },
-  {
-   "club": "Los Galgos",
-   "elo": 1434,
-   "played": 25
-  },
-  {
-   "club": "Les Bleus FC",
-   "elo": 1433,
-   "played": 31
-  },
-  {
-   "club": "Hispan Academy",
-   "elo": 1429,
-   "played": 26
-  },
-  {
-   "club": "Futbol Papa FC",
-   "elo": 1421,
-   "played": 26
-  },
-  {
-   "club": "Racing Spain",
-   "elo": 1418,
-   "played": 26
-  },
-  {
-   "club": "SINGUERLIN CF",
-   "elo": 1412,
-   "played": 85
-  },
-  {
-   "club": "LEIPZIG eSports",
-   "elo": 1409,
-   "played": 54
-  },
-  {
-   "club": "Syndicate FC",
-   "elo": 1409,
-   "played": 11
-  },
-  {
-   "club": "Macaw eSports",
-   "elo": 1408,
-   "played": 18
-  },
-  {
-   "club": "Nothingam Prisas",
-   "elo": 1407,
-   "played": 26
-  },
-  {
-   "club": "Chile EU",
-   "elo": 1406,
-   "played": 58
-  },
-  {
-   "club": "CD Real Toledo",
-   "elo": 1403,
-   "played": 7
-  },
-  {
-   "club": "RacingMadrid",
-   "elo": 1403,
+   "club": "DRAKOTITANS  CF",
+   "elo": 555,
    "played": 28
   },
   {
-   "club": "Palton City",
-   "elo": 1401,
-   "played": 7
-  },
-  {
-   "club": "Toro Loco FC",
-   "elo": 1390,
-   "played": 18
-  },
-  {
-   "club": "Pibes Locos",
-   "elo": 1388,
+   "club": "Novaskil FC",
+   "elo": 553,
    "played": 26
   },
   {
-   "club": "Kakis FC",
-   "elo": 1384,
-   "played": 23
+   "club": "Thunder Academy",
+   "elo": 544,
+   "played": 24
   },
   {
-   "club": "Xerez CD eSports",
-   "elo": 1379,
+   "club": "Albacete Pomada",
+   "elo": 539,
    "played": 26
   },
   {
-   "club": "Gladiators Evo",
-   "elo": 1375,
+   "club": "Raccoon Gaming",
+   "elo": 538,
    "played": 26
   },
   {
-   "club": "The Furias eSports",
-   "elo": 1371,
-   "played": 23
-  },
-  {
-   "club": "ZANGANOS SPORS",
-   "elo": 1371,
-   "played": 18
-  },
-  {
-   "club": "EASY MONEY CF",
-   "elo": 1368,
-   "played": 18
-  },
-  {
-   "club": "THE EXPEND4BLES",
-   "elo": 1368,
-   "played": 18
-  },
-  {
-   "club": "INAZUM4 ELEVEN",
-   "elo": 1367,
-   "played": 18
-  },
-  {
-   "club": "Locopringa",
-   "elo": 1360,
-   "played": 31
-  },
-  {
-   "club": "Athletic Vortex",
-   "elo": 1359,
+   "club": "Sinsajo Imperial",
+   "elo": 536,
    "played": 26
   },
   {
-   "club": "Ultímate Devils",
-   "elo": 1359,
-   "played": 29
-  },
-  {
-   "club": "Mundillo Futbol FC",
-   "elo": 1352,
-   "played": 23
-  },
-  {
-   "club": "UEFeSports",
-   "elo": 1346,
-   "played": 30
-  },
-  {
-   "club": "DaPeakyBlinders",
-   "elo": 1346,
-   "played": 23
-  },
-  {
-   "club": "Inter España",
-   "elo": 1344,
-   "played": 76
-  },
-  {
-   "club": "TH Original FC",
-   "elo": 1344,
+   "club": "Guanchester City",
+   "elo": 532,
    "played": 26
   },
   {
-   "club": "Fuerza Nova CF",
-   "elo": 1329,
-   "played": 23
-  },
-  {
-   "club": "Payo Vallecano",
-   "elo": 1310,
-   "played": 23
-  },
-  {
-   "club": "PUMAS FC TEAM ",
-   "elo": 1306,
-   "played": 23
-  },
-  {
-   "club": "Els Bous",
-   "elo": 1303,
-   "played": 26
-  },
-  {
-   "club": "Canateam",
-   "elo": 1295,
-   "played": 31
-  },
-  {
-   "club": "VPCL Default",
-   "elo": 1290,
-   "played": 136
-  },
-  {
-   "club": "Default",
-   "elo": 1277,
-   "played": 126
+   "club": "Thunder Legends eSports",
+   "elo": 529,
+   "played": 27
   },
   {
    "club": "PUEBLOBLANCOTM",
-   "elo": 1276,
+   "elo": 526,
    "played": 47
   },
   {
-   "club": "Genios Unidos ",
-   "elo": 1267,
-   "played": 29
+   "club": "Los Malotes FC",
+   "elo": 525,
+   "played": 26
   },
   {
-   "club": "Los Payitos FC",
-   "elo": 1265,
+   "club": "ADICTOS CF",
+   "elo": 517,
    "played": 26
   },
   {
    "club": "AGUILAS DORADAS",
-   "elo": 1253,
+   "elo": 511,
    "played": 50
   },
   {
-   "club": "VPCL Defualt",
-   "elo": 1213,
-   "played": 75
+   "club": "BONANZAA FC",
+   "elo": 510,
+   "played": 25
+  },
+  {
+   "club": "Venus eSports",
+   "elo": 506,
+   "played": 27
+  },
+  {
+   "club": "Rovella eSports",
+   "elo": 504,
+   "played": 26
+  },
+  {
+   "club": "Cuacua Esports",
+   "elo": 501,
+   "played": 24
+  },
+  {
+   "club": "Aurum Gold",
+   "elo": 498,
+   "played": 26
+  },
+  {
+   "club": "Golden Lions",
+   "elo": 492,
+   "played": 26
+  },
+  {
+   "club": "New Project",
+   "elo": 489,
+   "played": 24
+  },
+  {
+   "club": "Real Murcia CFT",
+   "elo": 487,
+   "played": 26
+  },
+  {
+   "club": "RacingMadrid",
+   "elo": 485,
+   "played": 28
+  },
+  {
+   "club": "DPR eSports",
+   "elo": 479,
+   "played": 26
+  },
+  {
+   "club": "FERA eSports",
+   "elo": 478,
+   "played": 26
+  },
+  {
+   "club": "ADR ESPORTS",
+   "elo": 476,
+   "played": 26
+  },
+  {
+   "club": "Botardos Legends ",
+   "elo": 471,
+   "played": 26
+  },
+  {
+   "club": "CF Granada 74",
+   "elo": 471,
+   "played": 25
+  },
+  {
+   "club": "Les Bleus FC",
+   "elo": 470,
+   "played": 31
+  },
+  {
+   "club": "LaaGenteFuerte",
+   "elo": 468,
+   "played": 25
+  },
+  {
+   "club": "Morrazo eSports",
+   "elo": 467,
+   "played": 24
+  },
+  {
+   "club": "Hispan Academy",
+   "elo": 465,
+   "played": 26
+  },
+  {
+   "club": "LA PERLA TURCA",
+   "elo": 463,
+   "played": 24
+  },
+  {
+   "club": "-",
+   "elo": 462,
+   "played": 26
+  },
+  {
+   "club": "NovaX eSports",
+   "elo": 460,
+   "played": 26
+  },
+  {
+   "club": "Chile",
+   "elo": 458,
+   "played": 23
+  },
+  {
+   "club": "Jiley FC",
+   "elo": 457,
+   "played": 26
+  },
+  {
+   "club": "Biota FC",
+   "elo": 451,
+   "played": 26
+  },
+  {
+   "club": "Audaces FC",
+   "elo": 451,
+   "played": 26
+  },
+  {
+   "club": "Nexo Arena Club",
+   "elo": 449,
+   "played": 26
+  },
+  {
+   "club": "ElBayo",
+   "elo": 445,
+   "played": 26
+  },
+  {
+   "club": "Nórdika eSports",
+   "elo": 443,
+   "played": 26
+  },
+  {
+   "club": "Locopringa",
+   "elo": 441,
+   "played": 31
+  },
+  {
+   "club": "Black Owls FC",
+   "elo": 437,
+   "played": 26
+  },
+  {
+   "club": "Iberican Armour",
+   "elo": 434,
+   "played": 26
+  },
+  {
+   "club": "K4mikaze esports",
+   "elo": 429,
+   "played": 26
+  },
+  {
+   "club": "Los Galgos",
+   "elo": 429,
+   "played": 25
+  },
+  {
+   "club": "COCA JUNIORFC",
+   "elo": 429,
+   "played": 24
+  },
+  {
+   "club": "BLUE DEMONS FC",
+   "elo": 421,
+   "played": 25
+  },
+  {
+   "club": "Nazgul Nation",
+   "elo": 419,
+   "played": 18
+  },
+  {
+   "club": "Sobrenaturales FC",
+   "elo": 414,
+   "played": 26
+  },
+  {
+   "club": "Vozka Juniors CF",
+   "elo": 414,
+   "played": 26
+  },
+  {
+   "club": "Futbol Papa FC",
+   "elo": 401,
+   "played": 26
+  },
+  {
+   "club": "MODO DIABLO FC",
+   "elo": 398,
+   "played": 26
+  },
+  {
+   "club": "Gozón Warriors",
+   "elo": 397,
+   "played": 23
+  },
+  {
+   "club": "Los Inkapaces",
+   "elo": 397,
+   "played": 18
+  },
+  {
+   "club": "Junquillos FC",
+   "elo": 397,
+   "played": 25
+  },
+  {
+   "club": "Wotan eSports",
+   "elo": 389,
+   "played": 24
+  },
+  {
+   "club": "UEFeSports",
+   "elo": 384,
+   "played": 30
+  },
+  {
+   "club": "Union Tetir FC",
+   "elo": 383,
+   "played": 23
+  },
+  {
+   "club": "DRAKOTITANS CF",
+   "elo": 382,
+   "played": 26
+  },
+  {
+   "club": "Racing Spain",
+   "elo": 375,
+   "played": 26
+  },
+  {
+   "club": "CHORRILLOS CITY",
+   "elo": 372,
+   "played": 22
+  },
+  {
+   "club": "Ultímate Devils",
+   "elo": 372,
+   "played": 29
+  },
+  {
+   "club": "Nexus Fc",
+   "elo": 371,
+   "played": 18
+  },
+  {
+   "club": "Xerez CD eSports",
+   "elo": 368,
+   "played": 26
+  },
+  {
+   "club": "CDC esports",
+   "elo": 364,
+   "played": 18
+  },
+  {
+   "club": "Los Argamusinos FC",
+   "elo": 364,
+   "played": 18
+  },
+  {
+   "club": "Gladiators Evo",
+   "elo": 361,
+   "played": 26
+  },
+  {
+   "club": "Nothingam Prisas",
+   "elo": 359,
+   "played": 26
+  },
+  {
+   "club": "Strongest  Team",
+   "elo": 351,
+   "played": 18
+  },
+  {
+   "club": "Athletic Vortex",
+   "elo": 347,
+   "played": 26
+  },
+  {
+   "club": "Pibes Locos",
+   "elo": 342,
+   "played": 26
+  },
+  {
+   "club": "Canateam",
+   "elo": 337,
+   "played": 31
+  },
+  {
+   "club": "Zenithf FCB",
+   "elo": 332,
+   "played": 18
+  },
+  {
+   "club": "FC Tiempo Extra",
+   "elo": 324,
+   "played": 18
+  },
+  {
+   "club": "TH Original FC",
+   "elo": 321,
+   "played": 26
+  },
+  {
+   "club": "Sin Manos CF",
+   "elo": 320,
+   "played": 18
+  },
+  {
+   "club": "Clan Mendoza",
+   "elo": 307,
+   "played": 18
+  },
+  {
+   "club": "Kakis FC",
+   "elo": 300,
+   "played": 23
+  },
+  {
+   "club": "The Furias eSports",
+   "elo": 296,
+   "played": 23
+  },
+  {
+   "club": "Hispanos FC",
+   "elo": 291,
+   "played": 19
+  },
+  {
+   "club": "DaPeakyBlinders",
+   "elo": 261,
+   "played": 23
+  },
+  {
+   "club": "Genios Unidos ",
+   "elo": 255,
+   "played": 29
+  },
+  {
+   "club": "Mundillo Futbol FC",
+   "elo": 253,
+   "played": 23
+  },
+  {
+   "club": "Els Bous",
+   "elo": 247,
+   "played": 26
+  },
+  {
+   "club": "Fuerza Nova CF",
+   "elo": 245,
+   "played": 23
+  },
+  {
+   "club": "Macaw eSports",
+   "elo": 230,
+   "played": 18
+  },
+  {
+   "club": "Los Payitos FC",
+   "elo": 216,
+   "played": 26
+  },
+  {
+   "club": "Toro Loco FC",
+   "elo": 205,
+   "played": 18
+  },
+  {
+   "club": "PUMAS FC TEAM ",
+   "elo": 203,
+   "played": 23
+  },
+  {
+   "club": "Payo Vallecano",
+   "elo": 199,
+   "played": 23
+  },
+  {
+   "club": "Veridian eCLub",
+   "elo": 188,
+   "played": 9
+  },
+  {
+   "club": "ZANGANOS SPORS",
+   "elo": 171,
+   "played": 18
+  },
+  {
+   "club": "EASY MONEY CF",
+   "elo": 170,
+   "played": 18
+  },
+  {
+   "club": "THE EXPEND4BLES",
+   "elo": 170,
+   "played": 18
+  },
+  {
+   "club": "INAZUM4 ELEVEN",
+   "elo": 169,
+   "played": 18
+  },
+  {
+   "club": "Hispan eSports",
+   "elo": 169,
+   "played": 5
+  },
+  {
+   "club": "Maldición Dacci",
+   "elo": 138,
+   "played": 9
+  },
+  {
+   "club": "Syndicate FC",
+   "elo": 135,
+   "played": 11
+  },
+  {
+   "club": "Leales 90s",
+   "elo": 99,
+   "played": 5
+  },
+  {
+   "club": "Borussia Donuts",
+   "elo": 94,
+   "played": 5
+  },
+  {
+   "club": "TheHooligans FC",
+   "elo": 79,
+   "played": 3
+  },
+  {
+   "club": "ShadON FC",
+   "elo": 71,
+   "played": 5
+  },
+  {
+   "club": "KAFETEROS FC",
+   "elo": 50,
+   "played": 2
+  },
+  {
+   "club": "La ZETA FC",
+   "elo": 49,
+   "played": 2
+  },
+  {
+   "club": "Rayo de lucero2",
+   "elo": 48,
+   "played": 2
+  },
+  {
+   "club": "AC Red Label",
+   "elo": 48,
+   "played": 2
+  },
+  {
+   "club": "Mariau Fc",
+   "elo": 48,
+   "played": 2
+  },
+  {
+   "club": "Prime Kronos",
+   "elo": 47,
+   "played": 5
+  },
+  {
+   "club": "Heaver Fusion",
+   "elo": 46,
+   "played": 2
+  },
+  {
+   "club": "CD Real Toledo",
+   "elo": 45,
+   "played": 7
+  },
+  {
+   "club": "inter de pito",
+   "elo": 45,
+   "played": 2
+  },
+  {
+   "club": "Palton City",
+   "elo": 44,
+   "played": 7
+  },
+  {
+   "club": "3KO eSports ",
+   "elo": 41,
+   "played": 5
+  },
+  {
+   "club": "Plaza Del Pino ",
+   "elo": 10,
+   "played": 1
+  },
+  {
+   "club": "RAW POWER",
+   "elo": 10,
+   "played": 1
+  },
+  {
+   "club": "Aurum eSports",
+   "elo": 9,
+   "played": 1
+  },
+  {
+   "club": "ELITE PRO FC",
+   "elo": 9,
+   "played": 1
+  },
+  {
+   "club": "Royal kingss",
+   "elo": 8,
+   "played": 1
+  },
+  {
+   "club": "dictaadores cf",
+   "elo": 8,
+   "played": 1
+  },
+  {
+   "club": "SQUAD LETAL",
+   "elo": 8,
+   "played": 1
+  },
+  {
+   "club": "Furia nocturna",
+   "elo": 8,
+   "played": 1
+  },
+  {
+   "club": "Motilones FCD",
+   "elo": 8,
+   "played": 1
+  },
+  {
+   "club": "Éxito Team",
+   "elo": 8,
+   "played": 1
   }
  ]
 }

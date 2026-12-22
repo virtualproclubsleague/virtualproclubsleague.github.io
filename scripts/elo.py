@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """VPCL club ELO from Seasons I-VI results embedded in index.html.
-Method: start 1500, K=32, chronological (archive by date, then Season VI
+Method: every club starts at 0 and only grows. Each match adds points
+weighted by difficulty (expected score from the rating gap): win
+20+20*(1-expected), draw 8+12*(1-expected), loss 2+8*(1-expected),
+so playing more matches and stronger rivals earns more. Chronological
+(archive by date, then Season VI
 rounds). Name matching is case-insensitive; renamed clubs keep separate
 histories unless listed in ALIASES. Output: elo.json next to index.html."""
 import json, re, pathlib, unicodedata
@@ -28,14 +32,18 @@ def main():
     for _, h, hg, a, ag in matches:
         kh, ka = norm(h), norm(a)
         names.setdefault(kh, h); names.setdefault(ka, a)
-        rh, ra = elo.get(kh, 1500.0), elo.get(ka, 1500.0)
+        rh, ra = elo.get(kh, 0.0), elo.get(ka, 0.0)
         eh = 1 / (1 + 10 ** ((ra - rh) / 400))
         sh = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
-        elo[kh] = rh + 32 * (sh - eh); elo[ka] = ra + 32 * ((1 - sh) - (1 - eh))
+        def gain(score, expected):
+            if score == 1.0: return 20 + 20 * (1 - expected)
+            if score == 0.5: return 8 + 12 * (1 - expected)
+            return 2 + 8 * (1 - expected)
+        elo[kh] = rh + gain(sh, eh); elo[ka] = ra + gain(1 - sh, 1 - eh)
         played[kh] = played.get(kh, 0) + 1; played[ka] = played.get(ka, 0) + 1
     rows = [{"club": names[k], "elo": round(v), "played": played[k]}
             for k, v in sorted(elo.items(), key=lambda x: -x[1])]
-    out = {"method": "VPCL ELO: start 1500, K=32, Seasons I-VI results in index.html",
+    out = {"method": "VPCL team ELO: start 0, grows every match, points weighted by rival difficulty (win 20-40, draw 8-20, loss 2-10), Seasons I-VI results in index.html",
            "matches": len(matches), "clubs": rows}
     (ROOT / "elo.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(matches), "matches,", len(rows), "clubs; top:", rows[:3])

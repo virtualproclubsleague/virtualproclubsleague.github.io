@@ -44,7 +44,7 @@
  function eloOf(b,attrs){
   var s=b.eaStats||{},avg=attrs.reduce(function(a,x){return a+x.v;},0)/attrs.length;
   var confidence=clamp(num(s.gamesPlayed)/60,0.25,1);
-  return Math.round(1500+((num(s.ratingAve)-6.5)*110+(num(s.winRate)-50)*1.6+(avg-50)*1.2)*confidence);
+  return Math.round(0+((num(s.ratingAve)-6.5)*110+(num(s.winRate)-50)*1.6+(avg-50)*1.2)*confidence);
  }
  function radar(attrs){
   var cx=130,cy=120,R=88,pts=[],grid='';
@@ -114,7 +114,7 @@
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
    '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+elo+'</div>'+
-   '<p>Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
+   '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto y disciplina (rojas restan), amortiguado con pocos partidos y entero desde 60. Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
    '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
    '<p class="note">Estadísticas solo de partidos VPCL de su club en Temporada VI. Las individuales VPCL se añadirán cuando consten alineaciones/partidos por jugador.</p></section>';

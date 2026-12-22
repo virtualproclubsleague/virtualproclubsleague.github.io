@@ -11,7 +11,7 @@
   var rows=bots.filter(function(b){return (!club||b.club===club)&&(!q||b.eaId.toLowerCase().indexOf(q)>-1);})
    .sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,100);
   document.getElementById('pl-list').innerHTML='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Player (EA ID)</th><th class="l">Club</th><th>Pos</th><th>OVR</th><th>Games</th><th>Goals</th><th>Assists</th><th>Rating</th><th>MVP</th></tr></thead><tbody>'+
-   rows.map(function(b){var s=b.eaStats;return '<tr><td class="l teamname">'+esc(b.eaId)+'<br><span class="note">'+esc(b.vpclId)+' · '+esc(b.botId)+'</span></td><td class="l">'+esc(b.club)+'</td><td>'+esc((b.positions||[]).join(' ')||'—')+'</td><td>'+esc(s.proOverall||'—')+'</td><td>'+esc(s.gamesPlayed)+'</td><td>'+esc(s.goals)+'</td><td>'+esc(s.assists)+'</td><td><b>'+esc(s.ratingAve)+'</b></td><td>'+esc(s.manOfTheMatch)+'</td></tr>';}).join('')+
+   rows.map(function(b){var s=b.eaStats;return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+'<br><span class="note">'+esc(b.vpclId)+' · '+esc(b.botId)+'</span></td><td class="l">'+esc(b.club)+'</td><td>'+esc((b.positions||[]).join(' ')||'—')+'</td><td>'+esc(s.proOverall||'—')+'</td><td>'+esc(s.gamesPlayed)+'</td><td>'+esc(s.goals)+'</td><td>'+esc(s.assists)+'</td><td><b>'+esc(s.ratingAve)+'</b></td><td>'+esc(s.manOfTheMatch)+'</td></tr>';}).join('')+
    '</tbody></table></div><p class="note">Showing '+rows.length+' players. Statistics are EA Clubs career/season member stats, not invented VPCL match stats; VPCL results are in Calendar.</p>';
  }
  document.getElementById('pl-search').addEventListener('input',draw);

@@ -953,6 +953,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 </main>
 
 <main class="view" id="view-club" lang="es"><div class="wrap" id="club-root"></div></main>
+<main class="view" id="view-player" lang="es"><div class="wrap" id="player-root"></div></main>
 
 <!-- ================= ITALIA ================= -->
 <main class="view" id="view-italy" lang="it">
@@ -2798,12 +2799,13 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
 })();
 
 var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
-var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','registro':'register','perfil':'profile','player':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
+var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
   var parts=h.split('/');
   var view='home',nav='home',scrollToId=null;
   if(parts[0]==='club'){if(window.renderClubProfile&&window.renderClubProfile(parts.slice(1).join('/'))){view='club';nav='competitions';}}
+  else if(parts[0]==='player'||parts[0]==='jugador'){if(window.renderPlayerProfile&&window.renderPlayerProfile(parts.slice(1).join('/'))){view='player';nav='rankings';}}
   else if(parts[0]==='division'){
     var d=DIVISIONS.filter(function(x){return x.id===parts[1];})[0];
     if(d){renderCompetition('division',d,parts[2]);view='division';nav='competitions';}
@@ -2854,6 +2856,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261221-bots" defer></script>
 <script src="clubs.js?v=20261222-club-tabs" defer></script>
+<script src="player-profile.js?v=20261222-player-profile" defer></script>
 <script src="auth.js?v=20261222-profile-logos" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
@@ -2908,7 +2911,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'}
     );
     (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){
-      ids.push({group:'IDs',title:b.eaId,sub:b.vpclId+' · '+b.botId+' · '+b.club+((b.positions||[]).length?' · '+b.positions.join(' · '):''),href:'#rankings',logo:b.club,playerId:b.eaId,keys:[b.eaId,b.vpclId,b.botId,b.eaClubId,b.club,(b.positions||[]).join(' ')].join(' ')});
+      ids.push({group:'IDs',title:b.eaId,sub:b.vpclId+' · '+b.botId+' · '+b.club+((b.positions||[]).length?' · '+b.positions.join(' · '):''),href:'#player/'+encodeURIComponent(b.eaId),logo:b.club,playerId:b.eaId,keys:[b.eaId,b.vpclId,b.botId,b.eaClubId,b.club,(b.positions||[]).join(' ')].join(' ')});
     });
     [teams,ids,divisions,competitions].forEach(function(list){list.forEach(function(e){e.search=norm(e.title+' '+e.sub+' '+e.keys);});});
     index={Teams:teams,IDs:ids,Divisions:divisions,Competitions:competitions};
@@ -2953,14 +2956,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
   function choose(entry){
     if(!entry)return;
     close();input.blur();
-    if(entry.playerId){
-      location.hash='#rankings';
-      setTimeout(function(){
-        var tab=document.querySelector('[data-ranktab="players"]');if(tab)tab.click();
-        var search=document.getElementById('pl-search');
-        if(search){search.value=entry.playerId;search.dispatchEvent(new Event('input',{bubbles:true}));search.scrollIntoView({behavior:'smooth',block:'center'});}
-      },80);
-    }else location.hash=entry.href;
+    location.hash=entry.href;
   }
   input.addEventListener('focus',render);
   input.addEventListener('input',render);

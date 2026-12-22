@@ -322,9 +322,9 @@
    (promotions.length?'<p class="note">El play-off de ascenso ganado se remarca en verde; no suma como título.</p>':'')+'</section>';
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
-   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b><span>'+esc(c.seasons.join(' · '))+'</span></article>';}).join('')+'</div>'
+   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'
     :'<p class="note">No consta un escudo histórico verificado para este club.</p>')+
-   '<p class="note">Cada variante aparece una sola vez, desde el mes y año en que consta en VPCL hasta su cambio o la actualidad. Se irá completando conforme pasen las temporadas.</p></section>';
+   '<p class="note">Cada variante aparece una sola vez, solo con su fecha: desde el mes y año en que consta hasta su cambio o la actualidad.</p></section>';
 
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progreso</p><h2 class="title">Trayectoria, clasificación y partidos</h2>'+
    '<h3 class="subhead">Cómo quedó en cada competición</h3><div class="club-progress">'+progress.map(function(p){

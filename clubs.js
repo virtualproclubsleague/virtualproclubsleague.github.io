@@ -3,7 +3,8 @@
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
  function slug(x){return norm(x).replace(/ /g,'-');}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash'};
+ var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu'};
+ function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
     on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.
     C = Capitán (encargado del equipo); MG = Manager (gestiona el equipo).
@@ -41,7 +42,7 @@
  }
  function findClub(key){
   var clubs=clubList(),n=norm(decodeURIComponent(key||'').replace(/-/g,' '));
-  var current=clubs.filter(function(c){return norm(c.name)===n||slug(c.name)===key;})[0];
+  var current=clubs.filter(function(c){return canonical(c.name)===canonical(n)||slug(c.name)===key;})[0];
   if(current)return current;
   /* Every TransferPlay club gets the same profile as a Temporada VI club,
      even if it is no longer in VI. Names are kept exactly as each source
@@ -67,7 +68,7 @@
    pos:latest?latest.pos:'—',row:latest?latest.row:[name,0,0,0,0,0,0,0],
    latestSeason:latest?latest.season:'',latestComp:latest?latest.comp:''};
  }
- function sameClub(a,b){return norm(a)===norm(b);}
+ function sameClub(a,b){return canonical(a)===canonical(b);}
  function squadFor(club){
   var target=norm(club.name);
   return (window.VPCL_PLAYER_BOTS||[]).filter(function(b){
@@ -239,7 +240,7 @@
    (a.teams||[]).forEach(function(t,i){if(sameClub(t,club.name))idx=i;});
    if(idx<0)return;
    var logos=(window.HIST_LOGOS||{})[a.comp+'|'+a.season]||{};
-   var src=window.crestLookup?window.crestLookup(logos,club.name):logos[club.name];
+   var src=(window.crestLookup?window.crestLookup(logos,club.name):logos[club.name])||logos[a.teams[idx]]||(window.crestLookup?window.crestLookup(logos,a.teams[idx]):'');
    if(!src)return;
    var dates=[];
    (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){

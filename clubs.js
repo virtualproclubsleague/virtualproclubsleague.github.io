@@ -124,10 +124,8 @@
   }).join('');
  }
  function usualPosition(b){
-  var f=(b.eaStats&&b.eaStats.favoritePosition)||'';
-  var map={goalkeeper:'POR · Portero',defender:'Defensa',midfielder:'Centrocampista',forward:'Delantero'};
-  var pos=(b.positions||[]).join(' · ');
-  return (pos?pos+' — ':'')+(map[f]||f||'—');
+  /* VPCL positions only; no EA favourite position. */
+  return (b.positions||[]).join(' · ')||'Posición VPCL por confirmar';
  }
  function matchesFor(club){
   var out=[]; if(!club.current)return out;
@@ -356,10 +354,10 @@
      playersHTML+='<p class="note">Plantilla VPCL de 25 jugadores según EAFC Stats. Mientras se carga la plantilla oficial de EAFC Stats, se muestran 25 miembros EA Clubs verificados el 21 de diciembre de 2026, ordenados por partidos EA; «Partidos» son partidos del jugador en EA Clubs.</p>';
     if(group.total>VPCL_SQUAD_LIMIT)
      playersHTML+='<p class="note">Constan '+group.total+' miembros EA verificados para este club; por el límite VPCL se muestran 25, ordenados por partidos EA, hasta confirmar la inscripción exacta de la temporada.</p>';
-    playersHTML+='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos</th><th>Goles</th><th>Asist.</th><th>Rating</th><th>OVR</th><th>% victorias</th><th>MVP</th><th>Porterías 0</th><th>Pases</th><th>Entradas</th><th>Rojas</th></tr></thead><tbody>'+
-     group.players.map(function(b){var st=b.eaStats||{};var cs=(+st.cleanSheetsDef||0)+(+st.cleanSheetsGK||0);
-      return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(st.gamesPlayed||0)+'</b></td><td>'+esc(st.goals||0)+'</td><td>'+esc(st.assists||0)+'</td><td>'+esc(st.ratingAve||'—')+'</td><td>'+esc(st.proOverall||'—')+'</td><td>'+esc(st.winRate||'—')+'%</td><td>'+esc(st.manOfTheMatch||0)+'</td><td>'+cs+'</td><td>'+esc(st.passesMade||0)+' ('+esc(st.passSuccessRate||'—')+'%)</td><td>'+esc(st.tacklesMade||0)+' ('+esc(st.tackleSuccessRate||'—')+'%)</td><td>'+esc(st.redCards||0)+'</td></tr>';}).join('')+
-     '</tbody></table></div>';
+    playersHTML+='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos VPCL del club</th></tr></thead><tbody>'+
+     group.players.map(function(b){
+      return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(club.row[1])+'</b></td></tr>';}).join('')+
+     '</tbody></table></div><p class="note">Estadísticas solo de partidos VPCL. Las estadísticas individuales VPCL se añadirán cuando consten alineaciones/partidos VPCL por jugador; no se muestran estadísticas EA Clubs.</p>';
    }else if(group.season==='Temporada VI'){
     playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
    }else{
@@ -398,7 +396,7 @@
    '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO de equipos VPCL empieza en 0 para cada club en cada temporada, se reinicia a 0 la siguiente y se mueve con cada partido según la dificultad: ganar a un rival fuerte suma más, perder con uno débil resta más, y puede quedar en negativo.</p>'+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+'.º clasificado · ')+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
-   '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(b.eaStats.ratingAve||'—')+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
+   '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' PJ VPCL'+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Partidos',r[1]],['Victorias',r[2]],['Empates',r[3]],['Derrotas',r[4]],['GF',r[5]],['GC',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Temporada VI':esc(club.latestSeason||'histórico'))+'</span></div>';}).join('')+'</div>'+
    '<div class="tabs club-tabs" role="tablist" aria-label="Perfil del club">'+

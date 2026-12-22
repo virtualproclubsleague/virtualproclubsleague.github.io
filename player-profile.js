@@ -105,35 +105,28 @@
   var head='<div class="pp-head"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
    '<div class="pp-shield"><small>ELO VPCL</small>'+elo+'</div>'+
    '<div class="pp-topstats">'+
-   [['Partidos',s.gamesPlayed],['Goles',s.goals],['Asistencias',s.assists],['MVP',s.manOfTheMatch],['Rojas',s.redCards],['Rating',s.ratingAve]].map(function(x){
+   [['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Empates VPCL',club?club.row[3]:'—'],['Derrotas VPCL',club?club.row[4]:'—'],['GF VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div><b>'+esc(x[1]==null?'—':x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>'+
    '<div class="pp-club">'+crest+'<span>'+(club?'<a href="#club/'+slug(club.name)+'"><b>'+esc(club.name)+'</b></a> · '+esc(club.division.name)+' · Temporada VI':'<b>'+esc(b.club)+'</b>')+
-   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Posición por confirmar')+' · OVR '+esc(s.proOverall||'—')+'</span></div>';
+   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Posición por confirmar')+''+'</span></div>';
   var tabs=[['resumen','Resumen'],['trayectoria','Trayectoria'],['estadisticas','Estadísticas'],['partidos','Partidos'],['palmares','Palmarés'],['redes','Redes']];
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
    '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+elo+'</div>'+
-   '<p>Índice VPCL derivado de sus estadísticas EA Clubs verificadas (rating, % victorias, atributos y partidos jugados). Se recalculará con el historial de partidos VPCL a medida que conste; no se inventan partidos ni evolución por fechas.</p></div>'+
-   '<div class="pp-card"><h3>Attribute Overview</h3><div class="pp-grid"><div>'+radar(attrs)+'</div><div class="pp-attrs">'+
-   attrs.map(function(a){return '<div class="pp-attr"><h4>'+a.k+'</h4><b>'+a.v+'</b><div class="pp-bar"><i style="width:'+a.v+'%"></i></div><span class="note">'+a.d+'</span></div>';}).join('')+
-   '</div></div></div>'+
-   '<div class="pp-boxes">'+[['Partidos',s.gamesPlayed],['Goles',s.goals],['Asistencias',s.assists],['Valoración media',s.ratingAve]].map(function(x){
+   '<p>Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
+   '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
-   '<div class="pp-card"><h3>Gráfica de atributos</h3>'+compareGraph(b,attrs)+'</div></section>';
+   '<p class="note">Estadísticas solo de partidos VPCL de su club en Temporada VI. Las individuales VPCL se añadirán cuando consten alineaciones/partidos por jugador.</p></section>';
   var trayectoria='<section class="pp-panel" data-pp-panel="trayectoria" hidden><h2>Trayectoria en VPCL</h2>'+
    '<p class="note">Equipos por los que ha pasado en VPCL según los datos verificados. Cada temporada y cada cambio de club confirmado se añade aquí.</p><div class="pp-traj">'+
    traj.map(function(r){return '<div><b>'+esc(r.season)+'</b> — '+(window.crestImg?window.crestImg(r.club):'')+' <a href="#club/'+slug(r.club)+'"><b>'+esc(r.club)+'</b></a>'+(r.note?'<br><span class="note">'+esc(r.note)+'</span>':'')+'</div>';}).join('')+
    '</div></section>';
-  var statsRows=[['Posición habitual',(b.positions||[]).join(' · ')||'—'],['Posición favorita EA',s.favoritePosition||'—'],['OVR',s.proOverall],['Partidos',s.gamesPlayed],['Goles',s.goals],['Asistencias',s.assists],['Rating medio',s.ratingAve],['% victorias',s.winRate?s.winRate+'%':'—'],['MVP',s.manOfTheMatch],['Porterías a cero (defensa)',s.cleanSheetsDef],['Porterías a cero (portero)',s.cleanSheetsGK],['Pases',s.passesMade],['% éxito de pase',s.passSuccessRate?s.passSuccessRate+'%':'—'],['Entradas',s.tacklesMade],['% éxito entradas',s.tackleSuccessRate?s.tackleSuccessRate+'%':'—'],['Tarjetas rojas',s.redCards]];
-  var estadisticas='<section class="pp-panel" data-pp-panel="estadisticas" hidden><h2>Estadísticas</h2>'+
-   '<p class="note">Estadísticas EA Clubs verificadas el 21 de diciembre de 2026.</p>'+
-   '<div class="pp-boxes">'+[['Partidos',s.gamesPlayed],['Goles',s.goals],['Asistencias',s.assists],['Valoración media',s.ratingAve]].map(function(x){
+  var statsRows=[['Posición habitual',(b.positions||[]).join(' · ')||'—'],['Club VPCL',club?club.name:b.club],['División VPCL',club?club.division.name:'—'],['Posición VPCL',club?club.pos+'º':'—'],['Partidos VPCL del club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Empates VPCL',club?club.row[3]:'—'],['Derrotas VPCL',club?club.row[4]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Goles en contra VPCL',club?club.row[6]:'—'],['Puntos VPCL',club?club.row[7]:'—']];
+  var estadisticas='<section class="pp-panel" data-pp-panel="estadisticas" hidden><h2>Estadísticas VPCL</h2>'+
+   '<p class="note">Solo partidos VPCL de su club en Temporada VI. Sin estadísticas EA Clubs. Las individuales VPCL se añadirán cuando consten alineaciones/partidos por jugador.</p>'+
+   '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
-   '<div class="pp-card"><h3>Attribute Overview</h3><div class="pp-grid"><div>'+radar(attrs)+'</div><div class="pp-attrs">'+
-   attrs.map(function(a){return '<div class="pp-attr"><h4>'+a.k+'</h4><b>'+a.v+'</b><div class="pp-bar"><i style="width:'+a.v+'%"></i></div><span class="note">'+a.d+'</span></div>';}).join('')+
-   '</div></div></div>'+
-   '<div class="pp-card"><h3>Gráfica de atributos</h3>'+compareGraph(b,attrs)+'</div>'+
    '<div class="tablewrap"><table class="standings"><tbody>'+
    statsRows.map(function(r){return '<tr><td class="l">'+esc(r[0])+'</td><td><b>'+esc(r[1]==null?'—':r[1])+'</b></td></tr>';}).join('')+
    '</tbody></table></div></section>';

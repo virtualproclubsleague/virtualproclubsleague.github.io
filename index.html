@@ -499,7 +499,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .histchip small{color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:600}
 @media (max-width:820px){.palmares .crest{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.site-search{position:relative;flex:1 1 280px;max-width:440px;min-width:210px;margin-left:10px}
+.site-search{margin:0;position:relative;flex:1 1 280px;max-width:440px;min-width:210px;margin-left:10px}
 .site-search input{width:100%;height:42px;border:1px solid var(--line);border-radius:999px;background:var(--panel,#17171f);color:#fff;padding:0 42px 0 42px;font:700 14px system-ui,sans-serif;outline:none}
 .site-search input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,0,95,.18)}
 .site-search input::placeholder{color:var(--dim)}
@@ -527,11 +527,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <a class="logo" href="#home" aria-label="VPCL — Home" title="Home"><img src="data:," data-asset="assets/vpcl-logo-white.png" data-asset-frag="" alt="VPCL" width="489" height="92"></a>
     <span class="beta-badge" title="Website beta 0.9, in development">Beta 0.9</span>
     <nav class="langsel notranslate" translate="no" aria-label="Language"><select id="vpcl-lang-select" aria-label="Language / Idioma"></select></nav><div id="google_translate_element" aria-hidden="true"></div>
-    <div class="site-search" role="search">
+    <form class="site-search" role="search" autocomplete="off" data-form-type="search">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-      <input id="vpcl-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search teams, IDs, divisions, competitions…" aria-label="Search teams, IDs, divisions and competitions" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vpcl-search-results">
+      <input id="vpcl-search" name="vpcl-site-search" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Search teams, IDs, divisions, competitions…" aria-label="Search teams, IDs, divisions and competitions" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vpcl-search-results">
       <div class="search-results" id="vpcl-search-results" role="listbox" hidden></div>
-    </div>
+    </form>
     <nav class="main" aria-label="Main">
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="sr-only">News</span></a>
@@ -2895,7 +2895,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       (a.teams||[]).forEach(function(name){
         var key=norm(name);if(!key||seenTeam[key])return;
         if(!historic[key]||rank>historic[key].rank)
-          historic[key]={rank:rank,entry:{group:'Teams',title:name,sub:a.comp+' · '+a.season+' · histórico VPCL España',href:archiveHref(a),logo:name,keys:name+' '+a.comp+' '+a.season+' equipo club historico'}};
+          historic[key]={rank:rank,entry:{group:'Teams',title:name,sub:a.comp+' · '+a.season+' · histórico VPCL España',href:'#club/'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:name,keys:name+' '+a.comp+' '+a.season+' equipo club historico'}};
       });
       competitions.push({group:'Competitions',title:a.comp+' · '+a.season,sub:'VPCL España · histórico'+(a.champion?' · campeón '+a.champion:''),href:archiveHref(a),logo:a.champion||a.comp,keys:a.comp+' '+a.season+' competicion torneo historico '+(a.champion||'')});
     });
@@ -2956,9 +2956,24 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
   }
   function choose(entry){
     if(!entry)return;
-    close();input.blur();
-    location.hash=entry.href;
+    close();
+    if(document.activeElement===input)input.blur();
+    if(location.hash===entry.href){if(typeof route==='function')route();}
+    else location.hash=entry.href;
   }
+  var tap=null;
+  box.addEventListener('pointerdown',function(ev){
+    var item=ev.target.closest&&ev.target.closest('[data-search-index]');
+    tap=item?{entry:visible[+item.dataset.searchIndex],x:ev.clientX,y:ev.clientY,t:Date.now()}:null;
+  });
+  document.addEventListener('pointerup',function(ev){
+    if(!tap)return;
+    var moved=Math.hypot(ev.clientX-tap.x,ev.clientY-tap.y),entry=tap.entry,age=Date.now()-tap.t;tap=null;
+    if(moved<12&&age<1000){ev.preventDefault();choose(entry);}
+  });
+  document.addEventListener('pointercancel',function(){tap=null;});
+  var form=input.closest('form');
+  if(form)form.addEventListener('submit',function(ev){ev.preventDefault();if(active>=0&&visible[active])choose(visible[active]);});
   input.addEventListener('focus',render);
   input.addEventListener('input',render);
   input.addEventListener('keydown',function(ev){

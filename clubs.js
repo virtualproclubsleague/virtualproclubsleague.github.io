@@ -17,12 +17,48 @@
  var VPCL_SQUAD_LIMIT=25;
  function clubList(){
   var out=[];
-  (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){out.push({name:r[0],division:d,pos:i+1,row:r});});});
+  (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){out.push({name:r[0],division:d,pos:i+1,row:r,current:true});});});
   return out;
+ }
+ function archiveSeasonLabel(a){
+  if(!a)return '';
+  if(a.comp==='Supercopa')return {'Edición I':'Temporada III','Edición II':'Temporada IV','Edición III':'Temporada V'}[a.season]||a.season;
+  if(a.comp==='Copa VPCL'&&/^Edición/.test(a.season))return a.season.replace('Edición','Temporada');
+  if(a.comp==='VPCL Tournament')return 'Temporada II';
+  return a.season;
+ }
+ function titleSeasonLabel(a){
+  if(a.comp==='Supercopa')return a.season+' ('+archiveSeasonLabel(a)+')';
+  if(a.comp==='Copa VPCL'&&/^Edición/.test(a.season))return a.season+' ('+archiveSeasonLabel(a)+')';
+  return a.season;
  }
  function findClub(key){
   var clubs=clubList(),n=norm(decodeURIComponent(key||'').replace(/-/g,' '));
-  return clubs.filter(function(c){return norm(c.name)===n||slug(c.name)===key;})[0]||null;
+  var current=clubs.filter(function(c){return norm(c.name)===n||slug(c.name)===key;})[0];
+  if(current)return current;
+  /* Every TransferPlay club gets the same profile as a Temporada VI club,
+     even if it is no longer in VI. Names are kept exactly as each source
+     spells them; variants are not merged without verification. */
+  var names=[];
+  (window.ARCHIVE||[]).forEach(function(a){(a.teams||[]).forEach(function(t){
+   var name=String(t||'').trim();
+   if(name&&names.indexOf(name)<0)names.push(name);
+  });});
+  var name=names.filter(function(x){return norm(x)===n||slug(x)===key;})[0];
+  if(!name)return null;
+  var latest=null;
+  (window.ARCHIVE||[]).forEach(function(a){
+   (a.tables||[]).forEach(function(table){table.forEach(function(r){
+    if(norm(r[1])===norm(name)){
+     var cand={season:archiveSeasonLabel(a),comp:a.comp,pos:+r[0]||r[0],row:[name,+r[2]||0,+r[3]||0,+r[4]||0,+r[5]||0,+r[6]||0,+r[7]||0,+r[9]||0],order:seasonOrder(archiveSeasonLabel(a))};
+     if(!latest||cand.order>=latest.order)latest=cand;
+    }
+   });});
+  });
+  return {name:name,historical:true,current:false,
+   division:{id:'historico',name:latest?latest.comp:'Histórico VPCL',tier:latest?latest.season:'Temporadas I–V',table:[],rounds:[]},
+   pos:latest?latest.pos:'—',row:latest?latest.row:[name,0,0,0,0,0,0,0],
+   latestSeason:latest?latest.season:'',latestComp:latest?latest.comp:''};
  }
  function sameClub(a,b){return norm(a)===norm(b);}
  function squadFor(club){
@@ -34,8 +70,17 @@
  }
  function seasonSquadsFor(club,squad,progress){
   var seasons=[],seen={};
+  /* One separate squad section for every season the club actually played,
+     from TransferPlay participation (league, Copa, Supercopa, play-offs)
+     and, for current clubs, EAFC Stats Temporada VI. */
+  (window.ARCHIVE||[]).forEach(function(a){
+   if((a.teams||[]).some(function(t){return sameClub(t,club.name);})){
+    var season=archiveSeasonLabel(a);
+    if(season&&!seen[season]){seen[season]=1;seasons.push(season);}
+   }
+  });
   progress.forEach(function(p){if(!seen[p.season]){seen[p.season]=1;seasons.push(p.season);}});
-  if(!seen['Temporada VI'])seasons.unshift('Temporada VI');
+  if(club.current&&!seen['Temporada VI'])seasons.unshift('Temporada VI');
   seasons.sort(function(a,b){return seasonOrder(b)-seasonOrder(a);});
   var configured=(window.VPCL_CLUB_SEASON_SQUADS[club.name]||{});
   return seasons.map(function(season){
@@ -78,7 +123,7 @@
   return (pos?pos+' — ':'')+(map[f]||f||'—');
  }
  function matchesFor(club){
-  var out=[];
+  var out=[]; if(!club.current)return out;
   (club.division.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
    if(m[0]===club.name||m[2]===club.name)out.push({round:r.n,date:r.date||'',m:m});
   });});
@@ -95,10 +140,10 @@
   function compName(comp){return comp==='Supercopa'?'Supercopa VPCL':comp;}
   (window.ARCHIVE||[]).forEach(function(a){
    if(/^Play-off/.test(a.comp))return; /* promotion is progress, not a trophy */
-   if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:a.season,order:seasonOrder(a.season)});
+   if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:titleSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
   });
-  if(club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
-  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Edición IV · Temporada VI',order:6});
+  if(club.current&&club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
+  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Edición V (Temporada VI)',order:6});
   return titles.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
  }
  function groupedTitles(titles){
@@ -119,7 +164,7 @@
   var wins=[];
   (window.ARCHIVE||[]).forEach(function(a){
    if(/^Play-off/.test(a.comp)&&a.champion&&sameClub(a.champion,club.name))
-    wins.push({comp:a.comp,season:a.season,order:seasonOrder(a.season)});
+    wins.push({comp:a.comp,season:archiveSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
   });
   var vi={'Nastel':'Play-off a Primera','NYTO':'Play-off a Championship','Rovella':'Play-off a One','Zenithf FCB':'Play-off a VPCL Two'};
   Object.keys(vi).forEach(function(name){
@@ -130,12 +175,14 @@
  function trophyImg(comp,playoff){
   /* Exact trophy images supplied by Didac (trophies.js), transparent PNG.
      Copa VPCL is the black trophy with the V; Supercopa is the VPCL trophy. */
-  var key='one';
+  /* Only the exact trophies Didac supplied. Competitions without a supplied
+     trophy (VPCL Two, National League, VPCL Tournament) get no substitute. */
+  var key='';
   if(/Supercopa/.test(comp))key='supercopa';
   else if(/Copa VPCL/.test(comp))key='copa';
   else if(/Premier|Primera/.test(comp))key='premier';
   else if(/Championship|Segunda/.test(comp))key='championship';
-  else if(/One/.test(comp))key='one';
+  else if(/(^| )One( |$)/.test(comp))key='one';
   var src=(window.VPCL_TROPHIES||{})[key]||'';
   if(!src)return '';
   return '<span class="club-trophy-wrap"><img class="club-trophy" src="'+src+'" alt="Trofeo '+esc(comp)+'">'+
@@ -180,7 +227,7 @@
    if((r.matches||[]).some(function(x){return x[0]===club.name||x[2]===club.name;}))viDates.push('2026-'+months[m[1]]);
   });
   viDates.sort();
-  add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
+  if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
   var names=['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'];
   function monthYear(ym){
    var p=/^(\d{4})-(\d{2})$/.exec(ym||'');
@@ -200,12 +247,12 @@
   (window.ARCHIVE||[]).forEach(function(a){
    (a.tables||[]).forEach(function(table){
     table.forEach(function(r){
-     if(sameClub(r[1],club.name))rows.push({season:a.season,comp:a.comp,pos:r[0],played:r[2],won:r[3],drawn:r[4],lost:r[5],gf:r[6],ga:r[7],points:r[9],order:seasonOrder(a.season)});
+     if(sameClub(r[1],club.name))rows.push({season:archiveSeasonLabel(a),comp:a.comp,pos:r[0],played:r[2],won:r[3],drawn:r[4],lost:r[5],gf:r[6],ga:r[7],points:r[9],order:seasonOrder(archiveSeasonLabel(a))});
     });
    });
   });
-  var r=club.row;
-  rows.push({season:'Temporada VI',comp:club.division.name,pos:club.pos,played:r[1],won:r[2],drawn:r[3],lost:r[4],gf:r[5],ga:r[6],points:r[7],order:6});
+  if(club.current){var r=club.row;
+  rows.push({season:'Temporada VI',comp:club.division.name,pos:club.pos,played:r[1],won:r[2],drawn:r[3],lost:r[4],gf:r[5],ga:r[6],points:r[7],order:6});}
   return rows.sort(function(a,b){return b.order-a.order||a.comp.localeCompare(b.comp,'es');});
  }
  function standingsHTML(club){
@@ -280,7 +327,7 @@
    }else if(group.season==='Temporada VI'){
     playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
    }else{
-    playersHTML+='<p class="note"><b>Plantilla de '+esc(group.season)+' pendiente de cargar.</b> El apartado queda separado para sus máximo 25 jugadores; no se mezclan con la plantilla de otra temporada ni se inventan nombres.</p>';
+    playersHTML+='<p class="note"><b>Plantilla de '+esc(group.season)+' pendiente de cargar.</b> TransferPlay no publica una plantilla fiable separada por temporada para este club (su módulo de jugadores mezcla clubes/temporadas), así que el apartado queda separado para sus máximo 25 jugadores sin inventar nombres ni mezclarlos con otra temporada.</p>';
    }
    playersHTML+='</section>';
   });
@@ -304,20 +351,20 @@
    '<h3 class="subhead">Cómo quedó en cada competición</h3><div class="club-progress">'+progress.map(function(p){
     return '<article class="club-card"><b>'+esc(p.pos)+'.º · '+esc(p.comp)+'</b><span>'+esc(p.season)+' · '+esc(p.points)+' puntos</span><span>'+esc(p.played)+' PJ · '+esc(p.won)+' PG · '+esc(p.drawn)+' PE · '+esc(p.lost)+' PP · '+esc(p.gf)+' GF · '+esc(p.ga)+' GC</span></article>';
    }).join('')+'</div>'+
-   '<h3 class="subhead">Clasificación · '+esc(club.division.name)+' · Temporada VI</h3>'+standingsHTML(club)+
+   (club.current?'<h3 class="subhead">Clasificación · '+esc(club.division.name)+' · Temporada VI</h3>'+standingsHTML(club)+
    '<h3 class="subhead">Partidos · Temporada VI</h3><div class="matches-grid">'+
    matches.map(function(x){var m=x.m;return '<div class="match"><span class="mround">J'+x.round+(x.date?' · '+esc(x.date):'')+'</span><span>'+(window.crestImg?window.crestImg(m[0]):'')+' '+esc(m[0])+'</span><b>'+esc(m[1])+'–'+esc(m[3])+'</b><span>'+esc(m[2])+' '+(window.crestImg?window.crestImg(m[2]):'')+'</span></div>';}).join('')+
-   '</div></section>';
+   '</div>':'<p class="note">Club histórico de TransferPlay: su trayectoria anterior está en las tarjetas de arriba y sus partidos, en el calendario histórico de VPCL España.</p>')+'</section>';
 
-  root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a> / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a> / '+esc(club.name)+'</p>'+
-   '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+' · Temporada VI</p>'+
+  root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / Histórico')+' / '+esc(club.name)+'</p>'+
+   '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Temporada VI':' · histórico TransferPlay')+'</p>'+
    '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span></h1>'+
    '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO propio de VPCL se calcula con los resultados de las Temporadas I–VI (inicio 1500, K=32) y se ajusta por rival y resultado.</p>'+
-   '<p class="sub">'+club.pos+'.º clasificado · '+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
+   '<p class="sub">'+(club.pos==='—'?'':club.pos+'.º clasificado · ')+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
    '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(b.eaStats.ratingAve||'—')+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
    '<div class="club-stat-grid">'+
-   [['Partidos',r[1]],['Victorias',r[2]],['Empates',r[3]],['Derrotas',r[4]],['GF',r[5]],['GC',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · Temporada VI</span></div>';}).join('')+'</div>'+
+   [['Partidos',r[1]],['Victorias',r[2]],['Empates',r[3]],['Derrotas',r[4]],['GF',r[5]],['GC',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Temporada VI':esc(club.latestSeason||'histórico'))+'</span></div>';}).join('')+'</div>'+
    '<div class="tabs club-tabs" role="tablist" aria-label="Perfil del club">'+
    '<button class="tabbtn on" type="button" role="tab" aria-selected="true" data-club-tab="players">Jugadores</button>'+
    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours">Palmarés</button>'+

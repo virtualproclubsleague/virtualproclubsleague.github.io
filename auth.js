@@ -78,7 +78,13 @@
     e.textContent=server?'Accounts server connected: your account, VPCL ID and EA link request are saved on the server.'
       :'Accounts server not connected yet: your account is saved on this device only, so you can sign in here. It will move to the server once Didac connects it (see ACTIVAR-CUENTAS.md).';
   }
+  function updateAuthNav(hasProfile){
+    document.documentElement.classList.toggle('auth-has-profile',!!hasProfile);
+    document.querySelectorAll('[data-auth-nav="register"]').forEach(function(e){e.hidden=!!hasProfile;});
+    document.querySelectorAll('[data-auth-nav="profile"]').forEach(function(e){e.hidden=!hasProfile;});
+  }
   function gateAdmin(role){
+    updateAuthNav(!!session());
     var isAdmin=role==='admin';
     var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
     document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
@@ -122,6 +128,7 @@
      no intro text, no intermediate box or buttons. */
   window.addEventListener('hashchange',function(){
     if((location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')&&!session())location.hash='#register';
+    else if((location.hash==='#register'||location.hash==='#registro')&&session())location.hash='#profile';
   });
   /* Other tabs on this device follow sign-in/sign-out instantly. */
   window.addEventListener('storage',function(e){
@@ -131,6 +138,77 @@
     else location.reload();
   });
   function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['gamesPlayed','goals','assists','ratingAve','proOverall','winRate','manOfTheMatch','cleanSheetsDef','cleanSheetsGK','passesMade','passSuccessRate','tacklesMade','tackleSuccessRate','redCards','matches','played','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
+
+  function clubKey(x){
+    return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9]+/g,' ').trim()
+      .replace(/\b(los|las|el|la|fc|cf|cd|rcd|esports|esport|gaming|club|city)\b/g,' ')
+      .replace(/\s+/g,' ').trim().replace(/^notinghan prisa$/,'nothingam prisas');
+  }
+  function editDistance(a,b){
+    var m=a.length,n=b.length,d=[],i,j;
+    for(i=0;i<=m;i++){d[i]=[i];}
+    for(j=0;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++)
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[m][n];
+  }
+  function profileClub(s){
+    if(s.club)return s.club;
+    var hasClub=s.role==='Manager'||s.claimClub||s.situation==='I already have a club';
+    if(!hasClub)return '';
+    if(s.botClub)return s.botClub;
+    var bots=window.VPCL_PLAYER_BOTS||[];
+    var bot=bots.filter(function(b){
+      return (s.playerBotId&&b.botId===s.playerBotId)||(s.vpclId&&b.vpclId===s.vpclId)||
+        (s.eaId&&String(b.eaId||'').toLowerCase()===String(s.eaId).toLowerCase());
+    })[0];
+    return bot?bot.club||'':'';
+  }
+  function resolveDivisionClub(club){
+    var divisions=window.DIVISIONS||[],key=clubKey(club),best=null;
+    divisions.forEach(function(d){(d.table||[]).forEach(function(row,pos){
+      var k=clubKey(row[0]),score=null;
+      if(k===key)score=0;
+      else if(k.indexOf(key)===0||key.indexOf(k)===0)score=1;
+      else if(k.indexOf(key)>-1||key.indexOf(k)>-1)score=2;
+      else{var dist=editDistance(key,k);if(dist<=2)score=3+dist;}
+      if(score!==null&&(!best||score<best.score))best={score:score,division:d,row:row,position:pos+1,name:row[0]};
+      else if(score!==null&&best&&score===best.score&&best.name!==row[0])best.ambiguous=true;
+    });});
+    return best&&!best.ambiguous?best:null;
+  }
+  function myCompetitionsHTML(s){
+    var club=profileClub(s),cards=[];
+    var crest=function(name){return window.crestImg?window.crestImg(name):'';};
+    if(club){
+      var hit=resolveDivisionClub(club);
+      if(hit){
+        var d=hit.division,r=hit.row;
+        cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL España · Temporada VI</small>'+
+          crest(hit.name)+'<b>'+esc(d.name)+' · '+esc(d.tier)+'</b>'+
+          esc(hit.name)+' · '+hit.position+'.º · '+r[7]+' pts · '+r[1]+' PJ</a>');
+        (window.TOURNAMENTS||[]).forEach(function(t){
+          var season=(t.seasons||[]).filter(function(x){return x.current&&!x.cancelled;})[0];
+          if(season&&(season.teams||[]).some(function(name){return clubKey(name)===clubKey(hit.name);}))
+            cards.push('<a class="mycomp" href="#torneo/'+esc(t.id)+'/vi"><small>VPCL España · Temporada VI</small>'+
+              crest(hit.name)+'<b>'+esc(t.name)+'</b>'+esc(hit.name)+'</a>');
+        });
+      }else if(/ital/i.test(s.country||'')){
+        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italia · Stagione 1</small>'+crest(club)+
+          '<b>Premier</b>'+esc(club)+' · 25 gennaio 2027 · eProClubs</a>');
+        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italia · Stagione 1</small>'+crest(club)+
+          '<b>Coppa VPCL Italia</b>'+esc(club)+'</a>');
+      }else{
+        cards.push('<a class="mycomp" href="#spain"><small>VPCL España · Temporada VII</small>'+crest(club)+
+          '<b>Competition assignment pending</b>'+esc(club)+' · starts 18 January 2027</a>');
+      }
+    }
+    if(!cards.length)
+      return '<section class="mycomps"><h3>My competitions</h3><p class="note">No club assigned yet, so no competition is linked to your ID. When your club is assigned, your division and tournaments will appear here.</p>'+
+        '<a class="btn ghost small" href="#competitions">View competitions</a></section>';
+    return '<section class="mycomps"><h3>My competitions</h3><div class="mycompgrid">'+cards.join('')+'</div></section>';
+  }
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
     if(!s){page.innerHTML='';if(location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')location.hash='#register';return;}
@@ -144,6 +222,7 @@
       '<span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
       (contacts.length?''+contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
+      myCompetitionsHTML(s)+
       '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
       '</p>';
   }
@@ -194,6 +273,8 @@
     });
   }
   function showProfile(s){
+    updateAuthNav(!!s||!!session());
+    if(s&&(location.hash==='#register'||location.hash==='#registro'))location.hash='#profile';
     var box=$('auth-profile'); renderPlayerPage(s); renderManagerClub(s); if(!box)return;
     if(!s){box.hidden=true;gateAdmin('');return;}
     box.hidden=false;

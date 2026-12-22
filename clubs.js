@@ -1,9 +1,14 @@
-/* Club profiles: every Season VI club, squad from verified EA Clubs player-bot data. */
+/* Club profiles: intro/ELO, players with C/MG roles, honours, crest history and progress. */
 (function(){
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
  function slug(x){return norm(x).replace(/ /g,'-');}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','js elcano':'js elcano','los inkapaces':'los inkapaces'};
+ var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash'};
+ /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
+    on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.
+    C = Capitán (encargado del equipo); MG = Manager (gestiona el equipo).
+    No badge is guessed when no assignment is recorded. */
+ window.VPCL_CLUB_ROLES=window.VPCL_CLUB_ROLES||{};
  function clubList(){
   var out=[];
   (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){out.push({name:r[0],division:d,pos:i+1,row:r});});});
@@ -13,12 +18,30 @@
   var clubs=clubList(),n=norm(decodeURIComponent(key||'').replace(/-/g,' '));
   return clubs.filter(function(c){return norm(c.name)===n||slug(c.name)===key;})[0]||null;
  }
+ function sameClub(a,b){return norm(a)===norm(b);}
  function squadFor(club){
   var target=norm(club.name);
   return (window.VPCL_PLAYER_BOTS||[]).filter(function(b){
    var bc=norm(b.club); bc=aliases[bc]||bc;
    return bc===target||target.indexOf(bc+' ')===0||target.indexOf(' '+bc)>=0||bc.indexOf(target)===0;
   }).sort(function(a,b){return (+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0)||(+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0);});
+ }
+ function rolesFor(club,b){
+  var roles=[];
+  function add(r){r=String(r||'').toUpperCase();if((r==='C'||r==='MG')&&roles.indexOf(r)<0)roles.push(r);}
+  if(b.isCaptain||norm(b.clubRole)==='captain'||norm(b.clubRole)==='capitan')add('C');
+  if(b.isManager||norm(b.clubRole)==='manager'||norm(b.role)==='manager')add('MG');
+  (Array.isArray(b.clubRoles)?b.clubRoles:[]).forEach(add);
+  var byClub=window.VPCL_CLUB_ROLES[club.name]||{};
+  var assigned=byClub[b.eaId]||byClub[b.vpclId]||[];
+  (Array.isArray(assigned)?assigned:[assigned]).forEach(add);
+  return roles;
+ }
+ function roleBadges(club,b){
+  return rolesFor(club,b).map(function(r){
+   var label=r==='C'?'Capitán · encargado del equipo':'Manager · gestiona el equipo';
+   return ' <span class="club-role club-role-'+r.toLowerCase()+'" title="'+label+'" aria-label="'+label+'">'+r+'</span>';
+  }).join('');
  }
  function usualPosition(b){
   var f=(b.eaStats&&b.eaStats.favoritePosition)||'';
@@ -33,34 +56,154 @@
   });});
   return out.reverse();
  }
+ function seasonOrder(label){
+  var m=/(VI|IV|V|III|II|I)\s*$/.exec(label||'');
+  return {I:1,II:2,III:3,IV:4,V:5,VI:6}[m&&m[1]]||0;
+ }
+ function titlesFor(club){
+  var titles=[];
+  (window.ARCHIVE||[]).forEach(function(a){
+   if(/^Play-off/.test(a.comp))return; /* promotion is progress, not a trophy */
+   if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:a.comp,season:a.season,order:seasonOrder(a.season)});
+  });
+  if(club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
+  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Temporada VI',order:6});
+  return titles.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
+ }
+ function crestHistoryFor(club){
+  var entries=[],seen={};
+  function add(season,comp,src,order){
+   if(!src)return;
+   var id=season+'|'+comp+'|'+src;
+   if(seen[id])return;seen[id]=1;
+   entries.push({season:season,comp:comp,src:src,order:order});
+  }
+  (window.ARCHIVE||[]).forEach(function(a){
+   if(!(a.teams||[]).some(function(t){return sameClub(t,club.name);}))return;
+   var logos=(window.HIST_LOGOS||{})[a.comp+'|'+a.season]||{};
+   var src=window.crestLookup?window.crestLookup(logos,club.name):logos[club.name];
+   add(a.season,a.comp,src,seasonOrder(a.season));
+  });
+  add('Temporada VI',club.division.name,window.crestSrc?window.crestSrc(club.name):'',6);
+  return entries.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
+ }
+ function progressFor(club){
+  var rows=[];
+  (window.ARCHIVE||[]).forEach(function(a){
+   (a.tables||[]).forEach(function(table){
+    table.forEach(function(r){
+     if(sameClub(r[1],club.name))rows.push({season:a.season,comp:a.comp,pos:r[0],played:r[2],won:r[3],drawn:r[4],lost:r[5],gf:r[6],ga:r[7],points:r[9],order:seasonOrder(a.season)});
+    });
+   });
+  });
+  var r=club.row;
+  rows.push({season:'Temporada VI',comp:club.division.name,pos:club.pos,played:r[1],won:r[2],drawn:r[3],lost:r[4],gf:r[5],ga:r[6],points:r[7],order:6});
+  return rows.sort(function(a,b){return b.order-a.order||a.comp.localeCompare(b.comp,'es');});
+ }
+ function standingsHTML(club){
+  return '<div class="tablewrap"><table class="standings"><thead><tr><th>#</th><th class="l">Club</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>'+
+   club.division.table.map(function(r,i){
+    var current=sameClub(r[0],club.name);
+    return '<tr'+(current?' class="club-current-row"':'')+'><td>'+(i+1)+'</td><td class="l teamname"><a href="#club/'+slug(r[0])+'">'+(window.crestImg?window.crestImg(r[0]):'')+' '+esc(r[0])+'</a></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td><b>'+r[7]+'</b></td></tr>';
+   }).join('')+'</tbody></table></div>';
+ }
+ function ensureStyles(){
+  if(document.getElementById('club-profile-styles'))return;
+  var style=document.createElement('style');style.id='club-profile-styles';
+  style.textContent=
+   '.club-intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr);gap:28px;align-items:start;padding:24px 0 8px}'+
+   '.club-intro h1{display:flex;align-items:center;gap:16px}.club-intro h1 .crest,.club-intro h1 .crest-fallback{width:76px;height:76px}'+
+   '.club-elo-label{color:#9be15d;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}'+
+   '.club-elo-value{font-size:clamp(52px,8vw,84px);font-weight:900;line-height:1;margin:8px 0}'+
+   '.club-core{border-left:1px solid var(--line);padding-left:22px}.club-core h2{color:#9be15d;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}'+
+   '.club-core ol{list-style:none;padding:0;margin:14px 0}.club-core li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}'+
+   '.club-stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:22px 0}.club-stat-grid .stat{border:1px solid var(--line);border-radius:14px}'+
+   '.club-tabs{position:sticky;top:0;z-index:5;background:rgba(8,8,14,.94);padding:14px 0;border-bottom:1px solid var(--line)}'+
+   '.club-role{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font:900 11px system-ui,sans-serif;vertical-align:2px}'+
+   '.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
+   '.club-honours,.club-crests,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
+   '.club-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.club-card b{font-size:20px}.club-card span{display:block;color:var(--muted);margin-top:6px}'+
+   '.club-crest-card{text-align:center}.club-crest-card img{width:112px;height:112px;object-fit:contain;margin:8px auto 14px;display:block}'+
+   '.club-current-row{background:rgba(255,0,95,.16);font-weight:800}'+
+   '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
+  document.head.appendChild(style);
+ }
+ function loadElo(club){
+  var value=document.getElementById('club-elo-value'),meta=document.getElementById('club-elo-meta');
+  if(!value||!window.fetch)return;
+  fetch('elo.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+   var found=(data.clubs||[]).filter(function(c){return sameClub(c.club,club.name);})[0];
+   if(found){value.textContent=found.elo;if(meta)meta.textContent=found.played+' partidos VPCL computados · Temporadas I–VI';}
+   else{value.textContent='—';if(meta)meta.textContent='Sin ELO registrado todavía';}
+  }).catch(function(){value.textContent='—';if(meta)meta.textContent='ELO no disponible en este momento';});
+ }
  window.vpclClubHref=function(name){return '#club/'+slug(name);};
  window.renderClubProfile=function(key){
+  ensureStyles();
   var root=document.getElementById('club-root'); if(!root)return false;
   var club=findClub(key);
   if(!club){root.innerHTML='<section class="block"><h1>Club no encontrado</h1><p><a href="#rankings">Ver clubes</a></p></section>';return true;}
-  var r=club.row,squad=squadFor(club),matches=matchesFor(club);
+  var r=club.row,squad=squadFor(club),matches=matchesFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club);
   var eaClubId=squad.length?squad[0].eaClubId:'';
-  var totalGames=squad.reduce(function(a,b){return a+(+b.eaStats.gamesPlayed||0);},0);
-  var html='<p class="crumbs"><a href="#spain">← VPCL España</a> / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a> / '+esc(club.name)+'</p>'+
-   '<div class="hero" style="padding-top:18px"><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+' · Temporada VI</p>'+
-   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+' '+esc(club.name)+'<em>.</em></h1>'+
-   '<p class="sub">'+club.pos+'.º clasificado · '+r[7]+' puntos · '+r[1]+' partidos VPCL · '+r[2]+' victorias · '+r[3]+' empates · '+r[4]+' derrotas · '+r[5]+' goles a favor · '+r[6]+' en contra'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+'</p>'+
-   '<div class="cta"><a class="btn small" href="#division/'+club.division.id+'/vi">Clasificación '+esc(club.division.name)+'</a><a class="btn small ghost" href="#calendar">Calendario</a><a class="btn small ghost" href="#rankings">Todos los clubes</a></div></div>'+
-   '<div class="stats"><div class="stat"><b>'+squad.length+'</b><span>Jugadores en plantilla EA Clubs</span></div><div class="stat"><b>'+totalGames+'</b><span>Partidos EA Clubs sumados</span></div><div class="stat"><b>'+r[1]+'</b><span>Partidos VPCL VI</span></div><div class="stat"><b>'+r[7]+'</b><span>Puntos VPCL VI</span></div></div>'+
-   '<section class="block"><p class="eyebrow">Plantilla</p><h2 class="title">Jugadores y posición habitual</h2>';
+  var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);
+  var assignedRoles=squad.reduce(function(n,b){return n+rolesFor(club,b).length;},0);
+
+  var playersHTML='<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Plantilla</p><h2 class="title">Jugadores</h2>'+
+   '<p class="note"><span class="club-role club-role-c">C</span> <b>Capitán</b>, encargado del equipo · <span class="club-role club-role-mg">MG</span> <b>Manager</b>, gestiona el equipo.'+
+   (assignedRoles?'':' Todavía no consta la asignación C/MG de este club en los datos verificados; la etiqueta aparecerá junto a su ID cuando se asigne.')+'</p>';
   if(squad.length){
-   html+='<p class="note">Datos EA Clubs verificados el 21 de diciembre de 2026. «Partidos» son partidos del jugador en EA Clubs; la posición habitual combina su posición VPCL y su posición favorita en EA.</p>'+
+   playersHTML+='<p class="note">Datos EA Clubs verificados el 21 de diciembre de 2026. «Partidos» son partidos del jugador en EA Clubs; la posición habitual combina su posición VPCL y su posición favorita en EA.</p>'+
    '<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos</th><th>Goles</th><th>Asist.</th><th>Rating</th><th>OVR</th><th>% victorias</th><th>MVP</th><th>Porterías 0</th><th>Pases</th><th>Entradas</th><th>Rojas</th></tr></thead><tbody>'+
    squad.map(function(b){var s=b.eaStats||{};var cs=(+s.cleanSheetsDef||0)+(+s.cleanSheetsGK||0);
-    return '<tr><td class="l teamname">'+esc(b.eaId)+'<br><span class="note">'+esc(b.vpclId)+'</span></td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(s.gamesPlayed||0)+'</b></td><td>'+esc(s.goals||0)+'</td><td>'+esc(s.assists||0)+'</td><td>'+esc(s.ratingAve||'—')+'</td><td>'+esc(s.proOverall||'—')+'</td><td>'+esc(s.winRate||'—')+'%</td><td>'+esc(s.manOfTheMatch||0)+'</td><td>'+cs+'</td><td>'+esc(s.passesMade||0)+' ('+esc(s.passSuccessRate||'—')+'%)</td><td>'+esc(s.tacklesMade||0)+' ('+esc(s.tackleSuccessRate||'—')+'%)</td><td>'+esc(s.redCards||0)+'</td></tr>';}).join('')+
+    return '<tr><td class="l teamname">'+esc(b.eaId)+'<br><span class="note">'+esc(b.vpclId)+'</span>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(s.gamesPlayed||0)+'</b></td><td>'+esc(s.goals||0)+'</td><td>'+esc(s.assists||0)+'</td><td>'+esc(s.ratingAve||'—')+'</td><td>'+esc(s.proOverall||'—')+'</td><td>'+esc(s.winRate||'—')+'%</td><td>'+esc(s.manOfTheMatch||0)+'</td><td>'+cs+'</td><td>'+esc(s.passesMade||0)+' ('+esc(s.passSuccessRate||'—')+'%)</td><td>'+esc(s.tacklesMade||0)+' ('+esc(s.tackleSuccessRate||'—')+'%)</td><td>'+esc(s.redCards||0)+'</td></tr>';}).join('')+
    '</tbody></table></div>';
   }else{
-   html+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores ni estadísticas. Su perfil, clasificación y partidos VPCL sí están completos.</p>';
+   playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
   }
-  html+='</section><section class="block"><p class="eyebrow">Temporada VI</p><h2 class="title">Partidos del club</h2><div class="matches-grid">'+
+  playersHTML+='</section>';
+
+  var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">Palmarés VPCL</p><h2 class="title">'+titles.length+(titles.length===1?' título':' títulos')+'</h2>'+
+   (titles.length?'<div class="club-honours">'+titles.map(function(t){return '<article class="club-card"><b>'+esc(t.comp)+'</b><span>Campeón · '+esc(t.season)+'</span></article>';}).join('')+'</div>'
+    :'<p class="note">Este club todavía no tiene títulos VPCL registrados.</p>')+
+   '<p class="note">Los logos de los trofeos se añadirán cuando Didac los pase.</p></section>';
+
+  var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
+   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.season)+'"><b>'+esc(c.season)+'</b><span>'+esc(c.comp)+'</span></article>';}).join('')+'</div>'
+    :'<p class="note">No consta un escudo histórico verificado para este club.</p>')+
+   '<p class="note">Se irá completando conforme pasen las temporadas.</p></section>';
+
+  var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progreso</p><h2 class="title">Trayectoria, clasificación y partidos</h2>'+
+   '<h3 class="subhead">Cómo quedó en cada competición</h3><div class="club-progress">'+progress.map(function(p){
+    return '<article class="club-card"><b>'+esc(p.pos)+'.º · '+esc(p.comp)+'</b><span>'+esc(p.season)+' · '+esc(p.points)+' puntos</span><span>'+esc(p.played)+' PJ · '+esc(p.won)+' PG · '+esc(p.drawn)+' PE · '+esc(p.lost)+' PP · '+esc(p.gf)+' GF · '+esc(p.ga)+' GC</span></article>';
+   }).join('')+'</div>'+
+   '<h3 class="subhead">Clasificación · '+esc(club.division.name)+' · Temporada VI</h3>'+standingsHTML(club)+
+   '<h3 class="subhead">Partidos · Temporada VI</h3><div class="matches-grid">'+
    matches.map(function(x){var m=x.m;return '<div class="match"><span class="mround">J'+x.round+(x.date?' · '+esc(x.date):'')+'</span><span>'+(window.crestImg?window.crestImg(m[0]):'')+' '+esc(m[0])+'</span><b>'+esc(m[1])+'–'+esc(m[3])+'</b><span>'+esc(m[2])+' '+(window.crestImg?window.crestImg(m[2]):'')+'</span></div>';}).join('')+
    '</div></section>';
-  root.innerHTML=html;
+
+  root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a> / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a> / '+esc(club.name)+'</p>'+
+   '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+' · Temporada VI</p>'+
+   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span></h1>'+
+   '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
+   '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO propio de VPCL se calcula con los resultados de las Temporadas I–VI (inicio 1500, K=32) y se ajusta por rival y resultado.</p>'+
+   '<p class="sub">'+club.pos+'.º clasificado · '+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
+   '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' '+esc(b.eaId)+roleBadges(club,b)+'</span><b>'+esc(b.eaStats.ratingAve||'—')+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
+   '<div class="club-stat-grid">'+
+   [['Partidos',r[1]],['Victorias',r[2]],['Empates',r[3]],['Derrotas',r[4]],['GF',r[5]],['GC',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · Temporada VI</span></div>';}).join('')+'</div>'+
+   '<div class="tabs club-tabs" role="tablist" aria-label="Perfil del club">'+
+   '<button class="tabbtn on" type="button" role="tab" aria-selected="true" data-club-tab="players">Jugadores</button>'+
+   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours">Palmarés</button>'+
+   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="crests">Escudos</button>'+
+   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="progress">Progreso</button></div>'+
+   playersHTML+honoursHTML+crestsHTML+progressHTML;
+
+  root.querySelectorAll('[data-club-tab]').forEach(function(button){
+   button.addEventListener('click',function(){
+    root.querySelectorAll('[data-club-tab]').forEach(function(b){var on=b===button;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+    root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});
+   });
+  });
+  loadElo(club);
   document.title=club.name+' — VPCL';
   return true;
  };

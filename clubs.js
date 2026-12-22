@@ -9,6 +9,12 @@
     C = Capitán (encargado del equipo); MG = Manager (gestiona el equipo).
     No badge is guessed when no assignment is recorded. */
  window.VPCL_CLUB_ROLES=window.VPCL_CLUB_ROLES||{};
+ /* Season squads are separate: a player in Temporada III is not mixed with
+    Temporada VI. Add verified season rosters here as EA IDs or player
+    objects: { "Club": { "Temporada III": ["EA ID", ...] } }.
+    VPCL allows at most 25 players per club and season. */
+ window.VPCL_CLUB_SEASON_SQUADS=window.VPCL_CLUB_SEASON_SQUADS||{};
+ var VPCL_SQUAD_LIMIT=25;
  function clubList(){
   var out=[];
   (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){out.push({name:r[0],division:d,pos:i+1,row:r});});});
@@ -25,6 +31,28 @@
    var bc=norm(b.club); bc=aliases[bc]||bc;
    return bc===target||target.indexOf(bc+' ')===0||target.indexOf(' '+bc)>=0||bc.indexOf(target)===0;
   }).sort(function(a,b){return (+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0)||(+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0);});
+ }
+ function seasonSquadsFor(club,squad,progress){
+  var seasons=[],seen={};
+  progress.forEach(function(p){if(!seen[p.season]){seen[p.season]=1;seasons.push(p.season);}});
+  if(!seen['Temporada VI'])seasons.unshift('Temporada VI');
+  seasons.sort(function(a,b){return seasonOrder(b)-seasonOrder(a);});
+  var configured=(window.VPCL_CLUB_SEASON_SQUADS[club.name]||{});
+  return seasons.map(function(season){
+   var entries=configured[season],players=[];
+   if(Array.isArray(entries)){
+    entries.forEach(function(entry){
+     var found=null;
+     if(entry&&typeof entry==='object'&&entry.eaId)found=entry;
+     else found=(window.VPCL_PLAYER_BOTS||[]).filter(function(b){return b.eaId===entry||b.vpclId===entry;})[0]||null;
+     if(found&&players.indexOf(found)<0)players.push(found);
+    });
+   }else if(season==='Temporada VI'){
+    players=squad.slice();
+   }
+   players.sort(function(a,b){return (+((b.eaStats||{}).gamesPlayed)||0)-(+((a.eaStats||{}).gamesPlayed)||0)||(+((b.eaStats||{}).ratingAve)||0)-(+((a.eaStats||{}).ratingAve)||0);});
+   return {season:season,total:players.length,players:players.slice(0,VPCL_SQUAD_LIMIT),configured:Array.isArray(entries)};
+  });
  }
  function rolesFor(club,b){
   var roles=[];
@@ -235,6 +263,7 @@
    '.club-trophy-copa{filter:drop-shadow(0 0 14px rgba(255,0,95,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}'+
    '.club-playoff-badge{display:inline-block;background:#35d46a;color:#07130b;font:900 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:8px}'+
    '.club-current-row{background:rgba(255,0,95,.16);font-weight:800}'+
+   '.club-season-squad{margin:28px 0}.club-season-squad>h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.club-squad-count{background:rgba(255,0,95,.16);border:1px solid rgba(255,0,95,.55);border-radius:999px;padding:3px 10px;font-size:13px}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
  }
@@ -258,18 +287,29 @@
   var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);
   var assignedRoles=squad.reduce(function(n,b){return n+rolesFor(club,b).length;},0);
 
-  var playersHTML='<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Plantilla</p><h2 class="title">Jugadores</h2>'+
+  var seasonSquads=seasonSquadsFor(club,squad,progress);
+  var playersHTML='<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Plantilla por temporadas</p><h2 class="title">Jugadores</h2>'+
+   '<p class="note">Cada temporada va en un apartado separado, con un máximo de <b>25 jugadores por club</b>. Los jugadores de una temporada no se mezclan con los de otra.</p>'+
    '<p class="note"><span class="club-role club-role-c">C</span> <b>Capitán</b>, encargado del equipo · <span class="club-role club-role-mg">MG</span> <b>Manager</b>, gestiona el equipo.'+
    (assignedRoles?'':' Todavía no consta la asignación C/MG de este club en los datos verificados; la etiqueta aparecerá junto a su ID cuando se asigne.')+'</p>';
-  if(squad.length){
-   playersHTML+='<p class="note">Datos EA Clubs verificados el 21 de diciembre de 2026. «Partidos» son partidos del jugador en EA Clubs; la posición habitual combina su posición VPCL y su posición favorita en EA.</p>'+
-   '<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos</th><th>Goles</th><th>Asist.</th><th>Rating</th><th>OVR</th><th>% victorias</th><th>MVP</th><th>Porterías 0</th><th>Pases</th><th>Entradas</th><th>Rojas</th></tr></thead><tbody>'+
-   squad.map(function(b){var s=b.eaStats||{};var cs=(+s.cleanSheetsDef||0)+(+s.cleanSheetsGK||0);
-    return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(s.gamesPlayed||0)+'</b></td><td>'+esc(s.goals||0)+'</td><td>'+esc(s.assists||0)+'</td><td>'+esc(s.ratingAve||'—')+'</td><td>'+esc(s.proOverall||'—')+'</td><td>'+esc(s.winRate||'—')+'%</td><td>'+esc(s.manOfTheMatch||0)+'</td><td>'+cs+'</td><td>'+esc(s.passesMade||0)+' ('+esc(s.passSuccessRate||'—')+'%)</td><td>'+esc(s.tacklesMade||0)+' ('+esc(s.tackleSuccessRate||'—')+'%)</td><td>'+esc(s.redCards||0)+'</td></tr>';}).join('')+
-   '</tbody></table></div>';
-  }else{
-   playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
-  }
+  seasonSquads.forEach(function(group){
+   playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'"><h3 class="subhead">'+esc(group.season)+' <span class="club-squad-count">'+group.players.length+' / 25 jugadores</span></h3>';
+   if(group.players.length){
+    if(group.season==='Temporada VI'&&!group.configured)
+     playersHTML+='<p class="note">Datos EA Clubs verificados el 21 de diciembre de 2026. «Partidos» son partidos del jugador en EA Clubs; la posición habitual combina su posición VPCL y su posición favorita en EA.</p>';
+    if(group.total>VPCL_SQUAD_LIMIT)
+     playersHTML+='<p class="note">Constan '+group.total+' miembros EA verificados para este club; por el límite VPCL se muestran 25, ordenados por partidos EA, hasta confirmar la inscripción exacta de la temporada.</p>';
+    playersHTML+='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Jugador (EA ID)</th><th class="l">Posición habitual</th><th>Partidos</th><th>Goles</th><th>Asist.</th><th>Rating</th><th>OVR</th><th>% victorias</th><th>MVP</th><th>Porterías 0</th><th>Pases</th><th>Entradas</th><th>Rojas</th></tr></thead><tbody>'+
+     group.players.map(function(b){var st=b.eaStats||{};var cs=(+st.cleanSheetsDef||0)+(+st.cleanSheetsGK||0);
+      return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(st.gamesPlayed||0)+'</b></td><td>'+esc(st.goals||0)+'</td><td>'+esc(st.assists||0)+'</td><td>'+esc(st.ratingAve||'—')+'</td><td>'+esc(st.proOverall||'—')+'</td><td>'+esc(st.winRate||'—')+'%</td><td>'+esc(st.manOfTheMatch||0)+'</td><td>'+cs+'</td><td>'+esc(st.passesMade||0)+' ('+esc(st.passSuccessRate||'—')+'%)</td><td>'+esc(st.tacklesMade||0)+' ('+esc(st.tackleSuccessRate||'—')+'%)</td><td>'+esc(st.redCards||0)+'</td></tr>';}).join('')+
+     '</tbody></table></div>';
+   }else if(group.season==='Temporada VI'){
+    playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
+   }else{
+    playersHTML+='<p class="note"><b>Plantilla de '+esc(group.season)+' pendiente de cargar.</b> El apartado queda separado para sus máximo 25 jugadores; no se mezclan con la plantilla de otra temporada ni se inventan nombres.</p>';
+   }
+   playersHTML+='</section>';
+  });
   playersHTML+='</section>';
 
   var promotions=promotionsFor(club);

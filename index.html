@@ -766,7 +766,6 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <div class="cta" style="margin-top:18px">
         <a class="btn" href="#division/premier/vi">Premier · Temporada VI e historial</a>
         <a class="btn ghost" href="#spain/normativa">Normativa y FAQ</a>
-        <a class="btn ghost" href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">VPCL en EAFC Stats</a>
       </div>
     </section>
 
@@ -2055,16 +2054,13 @@ function renderCompetition(kind,comp,seasonKey){
     var total=comp.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     html+='<p class="sub">'+(comp.finished?'Campeón':'Líder')+': <b style="color:#fff">'+esc(comp.leader)+'</b> con '+comp.leaderPts+
       ' puntos. La clasificación completa y todas las jornadas ('+total+' partidos), según EAFC Stats (clasificación final).</p>'+
-      '<div class="cta"><a class="btn small" target="_blank" rel="noopener" href="https://eafcstats.es/competiciones/'+comp.slug+'/clasificacion">Clasificación en EAFC Stats</a>'+
-      '<a class="btn small ghost" target="_blank" rel="noopener" href="https://eafcstats.es/competiciones/'+comp.slug+'/partidos">Partidos en EAFC Stats</a></div>';
+      '';
   }else if(s.cancelled){
     html+='<p class="sub">Historial de la Copa VPCL, ediciones I-V.</p>';
   }else{
     html+='<p class="sub">'+esc(s.championLabel||'Campeón')+': <b style="color:#fff">'+esc(s.champion)+'</b>. '+
       esc(s.label)+' completa: '+(s.isLeague?'clasificación final, ':'')+'todos los partidos y las estadísticas, según '+platform+'.</p>'+
-      '<div class="cta">'+(s.url?'<a class="btn small" target="_blank" rel="noopener" href="'+s.url+'">'+
-        esc(s.urlLabel||'Ver en TransferPlay')+'</a>':'')+
-      '<a class="btn small ghost" href="#spain">← Divisiones y torneos</a></div>';
+      '';
   }
   html+='</div>'+seasonBar(base,seasons,s.key);
   if(s.cancelled){
@@ -2091,7 +2087,7 @@ function renderCompetition(kind,comp,seasonKey){
       (d.id!=='national-league'?'<span><i class="lg-down"></i>Descenso</span>':'')+
       '<span><i class="lg-default"></i>Default</span></div>'+
       '<p class="note">Las divisiones son de <b>14 clubes</b>; si aparecen 15 en la tabla es por un abandono (default) y la entrada de un sustituto durante la temporada.</p>'+
-      '<div class="cta"><a class="btn ghost small" href="#spain">← Todas las divisiones</a></div>'+
+      ''+
       '</section></aside>';
     html+='<section class="block" style="padding-top:8px">'+
       '<p class="eyebrow">Partidos · todas las jornadas</p><h2 class="title">Jornada a <em>jornada</em></h2>'+
@@ -2109,7 +2105,7 @@ function renderCompetition(kind,comp,seasonKey){
       html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
         '<p class="eyebrow">Clasificación final · '+esc(s.label)+'</p><h2 class="title">Tabla</h2>'+
         archiveTablesHTML(s)+
-        '<div class="cta"><a class="btn ghost small" href="#spain">← Divisiones y torneos</a></div>'+
+        ''+
         '</section></aside>'+roundsSection+'</div>';
     }else{
       if(s.tables.length){
@@ -2119,6 +2115,13 @@ function renderCompetition(kind,comp,seasonKey){
       html+=roundsSection;
     }
   }
+  /* Divisiones abajo y, debajo, de dónde salen los datos según la temporada. */
+  html+='<section class="block" style="padding-top:8px"><p class="eyebrow">VPCL España</p>'+
+    '<h2 class="title">Divisiones</h2><div class="cta">'+
+    DIVISIONS.map(function(d){return '<a class="btn small'+(kind==='division'&&d.id===comp.id?'':' ghost')+'" href="#division/'+d.id+'/vi">'+esc(d.tier)+' · '+esc(d.name)+'</a>';}).join('')+
+    '<a class="btn small ghost" href="#spain">← VPCL España</a></div>'+
+    '<p class="note">Datos sacados de '+(s.archive?'<b>TransferPlay</b>, plataforma oficial de las Temporadas I–V':'<b>EAFC Stats</b>, plataforma oficial desde la Temporada VI')+
+    ' · '+esc(s.label)+'.</p></section>';
   var root=document.getElementById('division-root');
   root.innerHTML=html;
   ACTIVE_LOGOS=null;

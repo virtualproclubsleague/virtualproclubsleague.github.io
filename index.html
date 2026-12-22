@@ -486,7 +486,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .histchip small{color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:600}
 @media (max-width:820px){.palmares .crest{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.langsel{display:flex;gap:6px;align-items:center;margin-left:10px;flex-wrap:wrap}.langsel button{color:var(--muted);font:800 12px system-ui,sans-serif;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer}.langsel button:hover{color:#fff;border-color:var(--pink)}.langsel button.on{background:var(--pink);border-color:var(--pink);color:#fff}#google_translate_element{display:none}.skiptranslate iframe{display:none!important}body{top:0!important}
+.langsel{display:flex;align-items:center;margin-left:10px}.langsel select{color:#fff;font:800 13px system-ui,sans-serif;background:var(--panel,#17171f);border:1px solid var(--line);border-radius:999px;padding:6px 28px 6px 10px;cursor:pointer;max-width:190px}.langsel select:hover,.langsel select:focus{border-color:var(--pink);outline:none}#google_translate_element{display:none}.skiptranslate iframe{display:none!important}body{top:0!important}
 @media (max-width:820px){.pdfwrap iframe{display:none}}
 </style>
 <link rel="preconnect" href="https://zlekvukjmjuxslxpacio.supabase.co">
@@ -497,7 +497,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   <div class="wrap">
     <a class="logo" href="#home" aria-label="VPCL — Home" title="Home"><img src="data:," data-asset="assets/vpcl-logo-white.png" data-asset-frag="" alt="VPCL" width="489" height="92"></a>
     <span class="beta-badge" title="Website beta 0.9, in development">Beta 0.9</span>
-    <nav class="langsel notranslate" translate="no" aria-label="Language"><button type="button" data-vpcl-lang="en" title="English">EN</button><button type="button" data-vpcl-lang="es" title="Español">ES</button><button type="button" data-vpcl-lang="it" title="Italiano">IT</button><button type="button" data-vpcl-lang="fr" title="Français">FR</button><button type="button" data-vpcl-lang="pt" title="Português">PT</button><button type="button" data-vpcl-lang="de" title="Deutsch">DE</button></nav><div id="google_translate_element" aria-hidden="true"></div>
+    <nav class="langsel notranslate" translate="no" aria-label="Language"><select id="vpcl-lang-select" aria-label="Language / Idioma"></select></nav><div id="google_translate_element" aria-hidden="true"></div>
     <nav class="main" aria-label="Main">
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="sr-only">News</span></a>
@@ -1446,7 +1446,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h2>Why we use it</h2>
     <p>To create and secure your VPCL account, review and approve the link between your EA ID and your club, assign Player/Manager roles, organise competitions, publish tables and results, prevent abuse, and answer your messages. The legal bases are your consent when you register, the steps needed to run the competition you asked to join, and VPCL's legitimate interest in keeping the league fair and secure.</p>
     <h2>Where it is stored</h2>
-    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header, Google Translate is loaded and page text is sent to Google for translation. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
+    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
     <p><b>Private data, admin only:</b> your email and optional contacts (Discord, Twitter/X, Instagram, phone) are kept in a separate private area of the database protected by row-level security. Only you and Didac Mariscal — the <b>only website admin</b> — can access them. Mods cannot see your email or contacts, cannot change roles, VPCL IDs or bot assignments, and cannot edit the admin. Private data is never published, never included in the copyable registration summary and never stored in your browser's local storage.</p>
     <p><b>On your device:</b> your sign-in session for <b>this device only</b> (only your user id and Supabase access/refresh tokens, no email or contacts) is kept in <b>local storage</b> so you stay signed in on this phone/computer until you tap <b>Log out</b>; logging out ends only this device's session, never other devices or other players. Briefly during email confirmation, pending registration details are kept in sessionStorage. Local storage also keeps your cookie choice, a non-private on-device profile card (no email or contacts) and bot-claim marks. See the <a href="#cookies">Cookie Policy</a>.</p>
     <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link and email registration <b>pending approval</b>. Only Didac Mariscal, the only admin, verified on the server, can approve email registrations and links, verify platform IDs, grant Manager/Mod roles, edit or delete profiles and placeholders, and access private data. The admin panel tab is only shown to the admin role. Mods have limited permissions and never see private data.</p>
@@ -1530,11 +1530,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <li><b>vpcl_pending_profile</b> (sessionStorage) — pending registration details during email confirmation; removed once your profile is created.</li>
       <li><b>vpcl_profiles / vpcl_bot_claims</b> (local storage) — your on-device profile card without email or contacts, and marks of claimed player bots. Your account itself lives in Supabase; passwords are never stored by this site.</li>
       <li><b>Cloudflare Turnstile</b> — strictly necessary anti-bot verification on sign-in, registration and password recovery.</li>
-      <li><b>vpcl_lang / googtrans</b> — only if you pick a language (EN/ES/IT/FR/PT/DE) in the header: your choice is remembered on this device and Google Translate is loaded to translate the page. Picking EN restores the original text.</li>
+      <li><b>vpcl_lang / googtrans</b> — your header language choice (all European languages, flag first) is remembered on this device and Google Translate is loaded to translate the page; on mobile with no saved choice the language is assigned from your device time zone/region, without GPS. Picking English restores the original text.</li>
     </ul>
     <p>These are strictly necessary for the account features you request. Rejecting in the banner does not block the site: it simply records that you do not want non-essential storage, and VPCL will not add any without asking again.</p>
     <h2>Third-party services</h2>
-    <p>Loading this site contacts GitHub Pages (hosting); signing in contacts Supabase (accounts) and Cloudflare Turnstile (anti-bot); picking a header language loads Google Translate (Google) to translate the page text. They may process technical data such as your IP address. Following links to Instagram, X, TikTok, YouTube, Discord, EA, EAFC Stats or TransferPlay means those services may set their own cookies under their own policies.</p>
+    <p>Loading this site contacts GitHub Pages (hosting); signing in contacts Supabase (accounts) and Cloudflare Turnstile (anti-bot); picking a header language, or mobile auto-detection from device time zone/region when no choice is saved, loads Google Translate (Google) to translate the page text. They may process technical data such as your IP address. Following links to Instagram, X, TikTok, YouTube, Discord, EA, EAFC Stats or TransferPlay means those services may set their own cookies under their own policies.</p>
     <h2>Change your choice</h2>
     <p>Use <b>Cookie settings</b> in the footer at any time to see the banner again and change your choice. You can also delete cookies and site data in your browser settings; doing so will sign you out on this device (your Supabase account itself is deleted only on request, see the Privacy Policy).</p>
   </section>
@@ -2788,41 +2788,34 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="players.js?v=20261221-bots" defer></script>
 <script src="auth.js?v=20261221-assign-bot" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
-<script>/* VPCL header translator: EN ES IT FR PT DE via Google Translate, loaded only on choice. */
+<script>/* VPCL translator: all European languages, flag first; mobile auto-detects device time zone/region, desktop keeps saved/current choice. */
 (function(){
-var LANGS=['en','es','it','fr','pt','de'],loaded=false,pending=null;
-function stored(){try{var l=localStorage.getItem('vpcl_lang');return LANGS.indexOf(l)>=0?l:'en';}catch(e){return 'en';}}
-function mark(l){document.querySelectorAll('[data-vpcl-lang]').forEach(function(b){var on=b.dataset.vpclLang===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});document.documentElement.lang=l;}
+var LANGS=[['en','🇬🇧','English'],['es','🇪🇸','Español'],['ca','🇪🇸','Català'],['eu','🇪🇸','Euskara'],['gl','🇪🇸','Galego'],['it','🇮🇹','Italiano'],['fr','🇫🇷','Français'],['pt','🇵🇹','Português'],['de','🇩🇪','Deutsch'],['nl','🇳🇱','Nederlands'],['lb','🇱🇺','Lëtzebuergesch'],['ga','🇮🇪','Gaeilge'],['cy','🇬🇧','Cymraeg'],['da','🇩🇰','Dansk'],['sv','🇸🇪','Svenska'],['no','🇳🇴','Norsk'],['fi','🇫🇮','Suomi'],['is','🇮🇸','Íslenska'],['et','🇪🇪','Eesti'],['lv','🇱🇻','Latviešu'],['lt','🇱🇹','Lietuvių'],['pl','🇵🇱','Polski'],['cs','🇨🇿','Čeština'],['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['hr','🇭🇷','Hrvatski'],['bs','🇧🇦','Bosanski'],['sr','🇷🇸','Српски'],['sq','🇦🇱','Shqip'],['mk','🇲🇰','Македонски'],['bg','🇧🇬','Български'],['ro','🇷🇴','Română'],['hu','🇭🇺','Magyar'],['el','🇬🇷','Ελληνικά'],['mt','🇲🇹','Malti'],['tr','🇹🇷','Türkçe'],['uk','🇺🇦','Українська'],['ru','🇷🇺','Русский'],['be','🇧🇾','Беларуская'],['hy','🇦🇲','Հայերեն'],['ka','🇬🇪','ქართული'],['az','🇦🇿','Azərbaycan']];
+var CODES=LANGS.map(function(x){return x[0];}),loaded=false,pending=null;
+var sel=document.getElementById('vpcl-lang-select');
+LANGS.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1]+' '+x[2];sel.appendChild(o);});
+function stored(){try{var l=localStorage.getItem('vpcl_lang');return CODES.indexOf(l)>=0?l:null;}catch(e){return null;}}
+function mark(l){sel.value=l;document.documentElement.lang=l;}
 function cookie(l){var v=l==='en'?'/en/en':'/en/'+l;document.cookie='googtrans='+v+';path=/;max-age=31536000;SameSite=Lax';}
-function apply(l,tries){
-  var combo=document.querySelector('.goog-te-combo');
-  if(combo){combo.value=l==='en'?'':l;combo.dispatchEvent(new Event('change'));return;}
-  if(tries>0)setTimeout(function(){apply(l,tries-1);},300);
+function apply(l,tries){var combo=document.querySelector('.goog-te-combo');if(combo){combo.value=l==='en'?'':l;combo.dispatchEvent(new Event('change'));return;}if(tries>0)setTimeout(function(){apply(l,tries-1);},300);}
+window.vpclTranslateInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:CODES.join(','),autoDisplay:false},'google_translate_element');if(pending&&pending!=='en')apply(pending,20);};
+function load(l){pending=l;if(loaded){apply(l,20);return;}loaded=true;var sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';sc.async=true;document.head.appendChild(sc);}
+function setLang(l,save){if(CODES.indexOf(l)<0)l='en';if(save){try{localStorage.setItem('vpcl_lang',l);}catch(e){}}cookie(l);mark(l);if(l==='en'){if(loaded)apply('en',5);return;}load(l);}
+sel.addEventListener('change',function(){setLang(sel.value,true);});
+var TZ={'Europe/Madrid':'es','Europe/Rome':'it','Europe/Paris':'fr','Europe/Lisbon':'pt','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'de','Europe/Amsterdam':'nl','Europe/Brussels':'nl','Europe/Luxembourg':'lb','Europe/Dublin':'ga','Europe/London':'en','Europe/Copenhagen':'da','Europe/Stockholm':'sv','Europe/Oslo':'no','Europe/Helsinki':'fi','Atlantic/Reykjavik':'is','Europe/Tallinn':'et','Europe/Riga':'lv','Europe/Vilnius':'lt','Europe/Warsaw':'pl','Europe/Prague':'cs','Europe/Bratislava':'sk','Europe/Ljubljana':'sl','Europe/Zagreb':'hr','Europe/Sarajevo':'bs','Europe/Belgrade':'sr','Europe/Tirane':'sq','Europe/Skopje':'mk','Europe/Sofia':'bg','Europe/Bucharest':'ro','Europe/Budapest':'hu','Europe/Athens':'el','Europe/Malta':'mt','Europe/Istanbul':'tr','Europe/Kyiv':'uk','Europe/Kiev':'uk','Europe/Moscow':'ru','Europe/Minsk':'be','Asia/Yerevan':'hy','Asia/Tbilisi':'ka','Asia/Baku':'az'};
+var REGION={ES:'es',IT:'it',FR:'fr',PT:'pt',DE:'de',AT:'de',CH:'de',NL:'nl',BE:'nl',LU:'lb',IE:'ga',GB:'en',DK:'da',SE:'sv',NO:'no',FI:'fi',IS:'is',EE:'et',LV:'lv',LT:'lt',PL:'pl',CZ:'cs',SK:'sk',SI:'sl',HR:'hr',BA:'bs',RS:'sr',AL:'sq',MK:'mk',BG:'bg',RO:'ro',HU:'hu',GR:'el',MT:'mt',TR:'tr',UA:'uk',RU:'ru',BY:'be',AM:'hy',GE:'ka',AZ:'az',AD:'ca',MC:'fr',SM:'it',VA:'it',LI:'de',ME:'sr',MD:'ro',CY:'el'};
+function deviceLang(){var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];for(var i=0;i<list.length;i++){var c=String(list[i]).toLowerCase().split('-')[0];if(CODES.indexOf(c)>=0)return c;}return 'en';}
+function mobileLocationLang(){
+  try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&TZ[tz])return TZ[tz];}catch(e){}
+  var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
+  for(var i=0;i<list.length;i++){var parts=String(list[i]).split('-');if(parts.length>1){var r=parts[parts.length-1].toUpperCase();if(REGION[r])return REGION[r];}}
+  return deviceLang();
 }
-window.vpclTranslateInit=function(){
-  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,es,it,fr,pt,de',autoDisplay:false},'google_translate_element');
-  if(pending&&pending!=='en')apply(pending,20);
-};
-function load(l){
-  pending=l;
-  if(loaded){apply(l,20);return;}
-  loaded=true;
-  var sc=document.createElement('script');
-  sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';
-  sc.async=true;document.head.appendChild(sc);
-}
-function setLang(l){
-  if(LANGS.indexOf(l)<0)l='en';
-  try{localStorage.setItem('vpcl_lang',l);}catch(e){}
-  cookie(l);mark(l);
-  if(l==='en'){if(loaded)apply('en',5);return;}
-  load(l);
-}
-document.querySelectorAll('[data-vpcl-lang]').forEach(function(b){
-  b.addEventListener('click',function(){setLang(b.dataset.vpclLang);});
-});
-var initial=stored();mark(initial);
-if(initial!=='en'){cookie(initial);load(initial);}
+var saved=stored(),initial;
+if(saved){initial=saved;}
+else if(window.matchMedia&&window.matchMedia('(max-width:820px)').matches){initial=mobileLocationLang();}
+else{initial=deviceLang();}
+setLang(initial,false);
 })();
 </script>
 </body>

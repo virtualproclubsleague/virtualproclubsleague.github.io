@@ -1252,22 +1252,17 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
 <!-- ================= REGISTER (EN) ================= -->
 <main class="view" id="view-register" lang="en"><div class="wrap">
-  <div class="hero"><p class="eyebrow">VPCL · Sign in</p>
-  <h1>Sign in<br>to <em>VPCL.</em></h1>
-  <p class="sub">Enter your <b>email and password</b> to sign in to your VPCL account.</p></div>
-  <section class="block">
+  <section class="block" style="padding-top:28px">
     <div class="step" id="auth-box">
-        <div class="step-head"><span class="step-num">↪</span><div>
-          <h3>Sign in</h3><p id="auth-mode">Checking accounts server…</p></div></div>
+        <h3 style="margin:0 0 18px">Sign in</h3><p id="auth-mode" hidden></p>
         <div class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
           <div><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@email.com"></div>
           <div><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Your password"></div>
         </div>
         <div id="turnstile-login-box" style="margin-top:14px"></div>
-        <div class="cta" style="margin-top:14px">
-          <button class="btn small" type="button" id="auth-login">Sign in</button>
-          <button class="btn ghost small auth-logout-btn" type="button" id="auth-logout" hidden>Log out</button>
-          <button class="btn ghost small" type="button" id="auth-forgot">Forgot password?</button>
+        <div style="margin-top:14px">
+          <button class="btn" type="button" id="auth-login" style="width:100%">Sign in</button>
+          <p class="note" style="margin-top:12px"><a href="#" id="auth-forgot" style="color:var(--pink2);text-decoration:underline">Forgot password?</a></p>
         </div>
         <p class="note" id="auth-status" role="status" style="margin-top:12px"></p>
         <p class="note" style="margin-top:16px">¿No tienes cuenta? <a href="#" id="auth-create" style="color:var(--pink2);font-weight:700;text-decoration:underline">Crea tu cuenta</a></p>
@@ -1413,14 +1408,6 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         </div>
       </div>
     </form>
-  </section>
-  <section class="block"><p class="eyebrow">How it works</p>
-  <h2 class="title">Your registration, <em>step by step</em></h2>
-  <div class="grid3">
-    <article class="card"><h3>1 · Create your card</h3><p>Email, password, your <b>player EA ID</b> and your 3 positions. Club only if you already have one.</p></article>
-    <article class="card"><h3>2 · Manager endorsement</h3><p>If you already have a club, your <b>manager endorses</b> that the EA ID is yours. Never send your password or personal data by DM.</p></article>
-    <article class="card"><h3>3 · Confirmation and role</h3><p>Your VPCL profile stays <b>pending</b> until the admin accepts your player EA ID (and your club link, only if you added a club). You start as a <b>Player</b>; if you captain a club, the admin promotes you to <b>Manager</b>.</p></article>
-  </div>
   </section>
 </div></main>
 
@@ -2782,7 +2769,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261221-bots" defer></script>
-<script src="auth.js?v=20261222-login" defer></script>
+<script src="auth.js?v=20261222-login2" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,36e5);})();</script>
 <script>/* VPCL translator: all European languages, flag first; mobile auto-detects device time zone/region, desktop keeps saved/current choice. */
 (function(){

@@ -552,7 +552,7 @@
     if(server&&session())sb('/auth/v1/logout?scope=local',{method:'POST',body:'{}'}).then(done).catch(done);else done();
   }
   document.querySelectorAll('.auth-logout-btn').forEach(function(ob){ob.addEventListener('click',logout);});
-  var fb=$('auth-forgot'); if(fb)fb.addEventListener('click',function(){
+  var fb=$('auth-forgot'); if(fb)fb.addEventListener('click',function(ev){ev.preventDefault();
     var email=($('auth-email').value||'').trim();
     if(!email){status('Enter your account email above first, then tap Forgot password.');return;}
     if(!server){status('Password reset by email needs the accounts server. Contact the admin.');return;}

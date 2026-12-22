@@ -41,10 +41,15 @@
    {k:'Disciplina',v:disciplina,d:'Rojas/partido '+(num(s.redCards)/g).toFixed(2)+' · Rojas '+esc(s.redCards||0)}
   ];
  }
- function eloOf(b,attrs){
+ function eloOf(b,attrs,club){
   var s=b.eaStats||{},avg=attrs.reduce(function(a,x){return a+x.v;},0)/attrs.length;
-  var confidence=clamp(num(s.gamesPlayed)/60,0.25,1);
-  return Math.round(0+((num(s.ratingAve)-6.5)*110+(num(s.winRate)-50)*1.6+(avg-50)*1.2)*confidence);
+  var g=Math.max(1,num(s.gamesPlayed));
+  var confidence=clamp(g/60,0.25,1);
+  /* Negative ELO weighs low rating, failed passes/tackles and goals
+     conceded (club VPCL GA/match) more than red cards. */
+  var gaPerMatch=club&&club.row[1]?club.row[6]/club.row[1]:0;
+  var penalty=Math.max(0,6.5-num(s.ratingAve))*160+Math.max(0,75-num(s.passSuccessRate))*2+Math.max(0,50-num(s.tackleSuccessRate))*1.5+Math.max(0,gaPerMatch-1.5)*30+(num(s.redCards)/g)*20;
+  return Math.round(((num(s.ratingAve)-6.5)*110+(num(s.winRate)-50)*1.6+(avg-50)*1.2-penalty)*confidence);
  }
  function radar(attrs){
   var cx=130,cy=120,R=88,pts=[],grid='';
@@ -100,7 +105,7 @@
   var root=document.getElementById('player-root');if(!root)return false;
   var b=findPlayer(key);
   if(!b){root.innerHTML='<section class="block"><h1>Jugador no encontrado</h1><p class="note">Busca su EA ID en el buscador superior o en Rankings → Players.</p></section>';return true;}
-  var s=b.eaStats||{},club=clubOf(b),attrs=attributes(b),elo=eloOf(b,attrs),traj=trajectory(b,club),matches=clubMatches(club);
+  var s=b.eaStats||{},club=clubOf(b),attrs=attributes(b),elo=eloOf(b,attrs,club),traj=trajectory(b,club),matches=clubMatches(club);
   var crest=club&&window.crestImg?window.crestImg(club.name):'';
   var head='<div class="pp-head"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
    '<div class="pp-shield"><small>ELO VPCL</small>'+elo+'</div>'+
@@ -114,7 +119,7 @@
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
    '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+elo+'</div>'+
-   '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto y disciplina (rojas restan), amortiguado con pocos partidos y entero desde 60. Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
+   '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto; en negativo restan más rating bajo, pases fallados, entradas falladas y goles encajados que las rojas, amortiguado con pocos partidos y entero desde 60. Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
    '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
    '<p class="note">Estadísticas solo de partidos VPCL de su club en Temporada VI. Las individuales VPCL se añadirán cuando consten alineaciones/partidos por jugador.</p></section>';

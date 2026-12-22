@@ -1213,7 +1213,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <li><b>Pase:</b> % de éxito de pase y pases por partido.</li>
         <li><b>Defensa:</b> % de éxito en entradas y porterías a cero.</li>
         <li><b>Impacto:</b> rating medio y % de victorias.</li>
-        <li><b>Disciplina:</b> tarjetas rojas por partido restan.</li>
+        <li><b>Negativo:</b> rating bajo, pases fallados, entradas falladas y goles encajados restan más que las tarjetas rojas.</li>
         <li><b>Partidos jugados:</b> con pocos partidos el cambio se amortigua; desde 60 partidos cuenta entero.</li>
       </ul>
       <p class="note">Índice provisional de rendimiento hasta que consten alineaciones y partidos VPCL por jugador; entonces se medirá solo con partidos VPCL.</p>
@@ -1252,7 +1252,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         var disciplina=clamp(Math.round(100-((+s.redCards||0)/g)*220),0,100);
         var avg=(ataque+pase+defensa+impacto+disciplina)/5;
         var confidence=clamp(g/60,0.25,1);
-        return Math.round(0+(((+s.ratingAve||0)-6.5)*110+((+s.winRate||0)-50)*1.6+(avg-50)*1.2)*confidence);
+        /* Negative ELO weighs low rating, failed passes/tackles and goals
+           conceded (club VPCL GA/match) more than red cards. */
+        var gaPerMatch=0;(window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r){if(r[0].toLowerCase()===String(b.club).toLowerCase())gaPerMatch=r[1]?r[6]/r[1]:0;});});
+        var penalty=Math.max(0,6.5-(+s.ratingAve||0))*160+Math.max(0,75-(+s.passSuccessRate||0))*2+Math.max(0,50-(+s.tackleSuccessRate||0))*1.5+Math.max(0,gaPerMatch-1.5)*30+((+s.redCards||0)/g)*20;
+        return Math.round((((+s.ratingAve||0)-6.5)*110+((+s.winRate||0)-50)*1.6+(avg-50)*1.2-penalty)*confidence);
       }
       function renderPlayers(){
         var bots=window.VPCL_PLAYER_BOTS||[];

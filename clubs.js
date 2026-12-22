@@ -128,6 +128,27 @@
   /* VPCL positions only; no EA favourite position. */
   return (b.positions||[]).join(' · ')||'Posición VPCL por confirmar';
  }
+ function allMatchesFor(club){
+  /* Every VPCL match of the club, all seasons/competitions. */
+  var groups=[];
+  (window.ARCHIVE||[]).forEach(function(a){
+   var list=[];
+   (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
+    var home=(a.teams||[])[m[1]],away=(a.teams||[])[m[3]];
+    if(home&&away&&(sameClub(home,club.name)||sameClub(away,club.name)))
+     list.push({date:m[0]||'',home:home,hg:m[2],away:away,ag:m[4],round:r.n||''});
+   });});
+   if(list.length)groups.push({season:archiveSeasonLabel(a),comp:a.comp,order:seasonOrder(archiveSeasonLabel(a)),matches:list});
+  });
+  if(club.current){
+   var vi=[];
+   (club.division.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
+    if(sameClub(m[0],club.name)||sameClub(m[2],club.name))vi.push({date:r.date||'',home:m[0],hg:m[1],away:m[2],ag:m[3],round:r.n});
+   });});
+   if(vi.length)groups.push({season:'Temporada VI',comp:club.division.name,order:6,matches:vi});
+  }
+  return groups.sort(function(a,b){return b.order-a.order||a.comp.localeCompare(b.comp,'es');});
+ }
  function matchesFor(club){
   var out=[]; if(!club.current)return out;
   (club.division.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
@@ -329,7 +350,9 @@
   fetch('elo.json?v=20261222-elo-temporada').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
    var list=(data.seasons&&data.seasons[season])||data.clubs||[];
    var found=list.filter(function(c){return sameClub(c.club,club.name);})[0];
-   if(found){value.textContent=found.elo;if(meta)meta.textContent='ELO registrado en el perfil · '+season+' · '+found.played+' partidos · parte de 0 cada temporada';}
+   var total=0,totalPlayed=0,seasonsCount=0;
+   Object.keys(data.seasons||{}).forEach(function(sn){((data.seasons[sn])||[]).forEach(function(c){if(sameClub(c.club,club.name)){total+=+c.elo||0;totalPlayed+=+c.played||0;seasonsCount++;}});});
+   if(found){value.textContent=found.elo;if(meta)meta.textContent='ELO registrado en el perfil · '+season+' · '+found.played+' partidos · parte de 0 cada temporada · ELO total sumando todas las temporadas: '+total+' ('+totalPlayed+' partidos en '+seasonsCount+' temporadas)';}
    else{value.textContent='0';if(meta)meta.textContent='ELO registrado en el perfil · '+season+' · parte de 0 esta temporada';}
   }).catch(function(){value.textContent='—';if(meta)meta.textContent='ELO no disponible en este momento';});
  }
@@ -339,7 +362,7 @@
   var root=document.getElementById('club-root'); if(!root)return false;
   var club=findClub(key);
   if(!club){root.innerHTML='<section class="block"><h1>Club no encontrado</h1><p><a href="#rankings">Ver clubes</a></p></section>';return true;}
-  var r=club.row,squad=squadFor(club),matches=matchesFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club);
+  var r=club.row,squad=squadFor(club),matches=matchesFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
   var eaClubId=squad.length?squad[0].eaClubId:'';
   var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);
   var assignedRoles=squad.reduce(function(n,b){return n+rolesFor(club,b).length;},0);
@@ -390,7 +413,11 @@
    (club.current?'<h3 class="subhead">Clasificación · '+esc(club.division.name)+' · Temporada VI</h3>'+standingsHTML(club)+
    '<h3 class="subhead">Partidos · Temporada VI</h3><div class="matches-grid">'+
    matches.map(function(x){var m=x.m;return '<div class="match"><span class="mround">J'+x.round+(x.date?' · '+esc(x.date):'')+'</span><span>'+(window.crestImg?window.crestImg(m[0]):'')+' '+esc(m[0])+'</span><b>'+esc(m[1])+'–'+esc(m[3])+'</b><span>'+esc(m[2])+' '+(window.crestImg?window.crestImg(m[2]):'')+'</span></div>';}).join('')+
-   '</div>':'<p class="note">Club histórico de TransferPlay: su trayectoria anterior está en las tarjetas de arriba y sus partidos, en el calendario histórico de VPCL España.</p>')+'</section>';
+   '</div>':'')+
+   '<h3 class="subhead">Todos los partidos VPCL · '+allMatches.reduce(function(n,g){return n+g.matches.length;},0)+'</h3>'+
+   allMatches.map(function(g){return '<h4 class="subhead">'+esc(g.comp)+' · '+esc(g.season)+' · '+g.matches.length+' partidos</h4><div class="matches-grid">'+
+    g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';}).join('')+
+   '</section>';
 
   root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / Histórico')+' / '+esc(club.name)+'</p>'+
    '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Temporada VI':' · histórico TransferPlay')+'</p>'+

@@ -14,6 +14,9 @@
     objects: { "Club": { "Temporada III": ["EA ID", ...] } }.
     VPCL allows at most 25 players per club and season. */
  window.VPCL_CLUB_SEASON_SQUADS=window.VPCL_CLUB_SEASON_SQUADS||{};
+ /* VPCL Italia Stagione 1 founder clubs: add each confirmed club name here;
+    they get the same EQUIPO FUNDADOR label as España Temporada I clubs. */
+ window.VPCL_FOUNDER_CLUBS_ITALIA=window.VPCL_FOUNDER_CLUBS_ITALIA||[];
  var VPCL_SQUAD_LIMIT=25;
  function clubList(){
   var out=[];
@@ -133,6 +136,33 @@
   var m=/(VI|IV|V|III|II|I)\s*$/.exec(label||'');
   return {I:1,II:2,III:3,IV:4,V:5,VI:6}[m&&m[1]]||0;
  }
+ function isFounder(club){
+  /* España: played Temporada I (Premier or Copa VPCL). Italia: confirmed
+     Stagione 1 club. Supercopa Edición I was Temporada III, so it does
+     not make a club a founder. */
+  if((window.VPCL_FOUNDER_CLUBS_ITALIA||[]).some(function(n){return sameClub(n,club.name);}))return true;
+  return (window.ARCHIVE||[]).some(function(a){
+   return archiveSeasonLabel(a)==='Temporada I'&&(a.teams||[]).some(function(t){return sameClub(t,club.name);});
+  });
+ }
+ function founderBadge(club){
+  return isFounder(club)?' <span class="club-founder" title="Equipo fundador de VPCL">EQUIPO FUNDADOR</span>':'';
+ }
+ var trophiesLoading=false;
+ function loadTrophies(root){
+  if(window.VPCL_TROPHIES||trophiesLoading)return;
+  trophiesLoading=true;
+  var sc=document.createElement('script');
+  sc.src='trophies.js?v=20261222-trofeos-foto-webp1';
+  sc.onload=function(){
+   root.querySelectorAll('img.club-trophy[data-trophy-key]').forEach(function(img){
+    var src=(window.VPCL_TROPHIES||{})[img.dataset.trophyKey];
+    if(src)img.src=src;
+   });
+  };
+  sc.onerror=function(){trophiesLoading=false;};
+  document.head.appendChild(sc);
+ }
  function titlesFor(club){
   var titles=[];
   /* TransferPlay called it "Supercopa"; on EAFC Stats it is the same
@@ -183,9 +213,9 @@
   else if(/Premier|Primera/.test(comp))key='premier';
   else if(/Championship|Segunda/.test(comp))key='championship';
   else if(/(^| )One( |$)/.test(comp))key='one';
+  if(!key)return '';
   var src=(window.VPCL_TROPHIES||{})[key]||'';
-  if(!src)return '';
-  return '<span class="club-trophy-wrap"><img class="club-trophy" src="'+src+'" alt="Trofeo '+esc(comp)+'">'+
+  return '<span class="club-trophy-wrap"><img class="club-trophy" data-trophy-key="'+key+'"'+(src?' src="'+src+'"':'')+' alt="Trofeo '+esc(comp)+'" loading="lazy" decoding="async">'+
    (playoff?'<span class="club-trophy-arrow" aria-hidden="true">⬆</span>':'')+'</span>';
  }
  function crestHistoryFor(club){
@@ -275,7 +305,7 @@
    '.club-stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:22px 0}.club-stat-grid .stat{border:1px solid var(--line);border-radius:14px}'+
    '.club-tabs{position:sticky;top:0;z-index:5;background:rgba(8,8,14,.94);padding:14px 0;border-bottom:1px solid var(--line)}'+
    '.club-role{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font:900 11px system-ui,sans-serif;vertical-align:2px}'+
-   '.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
+   '.club-founder{display:inline-flex;align-items:center;background:#ffd21f;color:#000;border:2px solid #000;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
    '.club-honours,.club-crests,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
    '.club-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.club-card b{font-size:20px}.club-card span{display:block;color:var(--muted);margin-top:6px}'+
    '.club-crest-card{text-align:center}.club-crest-card img{width:112px;height:112px;object-fit:contain;margin:8px auto 14px;display:block}'+
@@ -358,7 +388,7 @@
 
   root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / Histórico')+' / '+esc(club.name)+'</p>'+
    '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Temporada VI':' · histórico TransferPlay')+'</p>'+
-   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span></h1>'+
+   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+'</h1>'+
    '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO propio de VPCL se calcula con los resultados de las Temporadas I–VI (inicio 1500, K=32) y se ajusta por rival y resultado.</p>'+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+'.º clasificado · ')+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
@@ -375,10 +405,11 @@
   root.querySelectorAll('[data-club-tab]').forEach(function(button){
    button.addEventListener('click',function(){
     root.querySelectorAll('[data-club-tab]').forEach(function(b){var on=b===button;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
-    root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});
+    root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});if(button.dataset.clubTab==='honours')loadTrophies(root);
    });
   });
   loadElo(club);
+  if(window.requestIdleCallback)requestIdleCallback(function(){loadTrophies(root);},{timeout:2500});else setTimeout(function(){loadTrophies(root);},800);
   document.title=club.name+' — VPCL';
   return true;
  };

@@ -71,21 +71,58 @@
   return titles.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
  }
  function crestHistoryFor(club){
-  var entries=[],seen={};
-  function add(season,comp,src,order){
+  /* One card per crest variant: the same crest used in several competitions
+     or seasons is grouped, labelled month/year from when it first appears
+     in VPCL until it changes, or "actualidad" if it is the current crest. */
+  var variants={},order=[];
+  function add(season,src,start,end,current){
    if(!src)return;
-   var id=season+'|'+comp+'|'+src;
-   if(seen[id])return;seen[id]=1;
-   entries.push({season:season,comp:comp,src:src,order:order});
+   var v=variants[src];
+   if(!v){v=variants[src]={src:src,start:start||'',end:end||'',current:false,seasons:[]};order.push(v);}
+   if(start&&(!v.start||start<v.start))v.start=start;
+   if(end&&(!v.end||end>v.end))v.end=end;
+   if(current)v.current=true;
+   if(season&&v.seasons.indexOf(season)<0)v.seasons.push(season);
   }
   (window.ARCHIVE||[]).forEach(function(a){
-   if(!(a.teams||[]).some(function(t){return sameClub(t,club.name);}))return;
+   var idx=-1;
+   (a.teams||[]).forEach(function(t,i){if(sameClub(t,club.name))idx=i;});
+   if(idx<0)return;
    var logos=(window.HIST_LOGOS||{})[a.comp+'|'+a.season]||{};
    var src=window.crestLookup?window.crestLookup(logos,club.name):logos[club.name];
-   add(a.season,a.comp,src,seasonOrder(a.season));
+   if(!src)return;
+   var dates=[];
+   (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
+    if(/^\d{4}-\d{2}-\d{2}/.test(m[0]||'')&&(m[1]===idx||m[3]===idx))dates.push(m[0].slice(0,7));
+   });});
+   if(!dates.length)(a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
+    if(/^\d{4}-\d{2}-\d{2}/.test(m[0]||''))dates.push(m[0].slice(0,7));
+   });});
+   dates.sort();
+   add(a.season,src,dates[0]||'',dates[dates.length-1]||'',false);
   });
-  add('Temporada VI',club.division.name,window.crestSrc?window.crestSrc(club.name):'',6);
-  return entries.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
+  var months={ene:'01',feb:'02',mar:'03',abr:'04',may:'05',jun:'06',jul:'07',ago:'08',sep:'09',oct:'10',nov:'11',dic:'12'};
+  var viDates=[];
+  (club.division.rounds||[]).forEach(function(r){
+   var m=/(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/.exec(r.date||'');
+   if(!m)return;
+   if((r.matches||[]).some(function(x){return x[0]===club.name||x[2]===club.name;}))viDates.push('2026-'+months[m[1]]);
+  });
+  viDates.sort();
+  add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
+  var names=['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sep.','oct.','nov.','dic.'];
+  function monthYear(ym){
+   var p=/^(\d{4})-(\d{2})$/.exec(ym||'');
+   return p?names[+p[2]-1]+' '+p[1]:'';
+  }
+  order.forEach(function(v){
+   v.seasons.sort(function(a,b){return seasonOrder(a)-seasonOrder(b);});
+   var from=monthYear(v.start),to=v.current?'actualidad':monthYear(v.end);
+   v.period=from&&to&&from!==to?from+' – '+to:(from||to||v.seasons.join(' · '));
+  });
+  return order.sort(function(a,b){
+   return (a.start||'9999').localeCompare(b.start||'9999')||(a.end||'').localeCompare(b.end||'');
+  });
  }
  function progressFor(club){
   var rows=[];
@@ -168,9 +205,9 @@
    '<p class="note">Los logos de los trofeos se añadirán cuando Didac los pase.</p></section>';
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
-   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.season)+'"><b>'+esc(c.season)+'</b><span>'+esc(c.comp)+'</span></article>';}).join('')+'</div>'
+   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b><span>'+esc(c.seasons.join(' · '))+'</span></article>';}).join('')+'</div>'
     :'<p class="note">No consta un escudo histórico verificado para este club.</p>')+
-   '<p class="note">Se irá completando conforme pasen las temporadas.</p></section>';
+   '<p class="note">Cada variante aparece una sola vez, desde el mes y año en que consta en VPCL hasta su cambio o la actualidad. Se irá completando conforme pasen las temporadas.</p></section>';
 
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progreso</p><h2 class="title">Trayectoria, clasificación y partidos</h2>'+
    '<h3 class="subhead">Cómo quedó en cada competición</h3><div class="club-progress">'+progress.map(function(p){

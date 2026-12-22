@@ -140,12 +140,12 @@
   return {I:1,II:2,III:3,IV:4,V:5,VI:6}[m&&m[1]]||0;
  }
  function isFounder(club){
-  /* España: played Temporada I (Premier or Copa VPCL). Italia: confirmed
-     Stagione 1 club. Supercopa Edición I was Temporada III, so it does
-     not make a club a founder. */
+  /* España: only the first 10 clubs of Temporada I (Premier I, the only
+     division then; Copa VPCL Temporada I does not count). Italia:
+     confirmed Stagione 1 club. */
   if((window.VPCL_FOUNDER_CLUBS_ITALIA||[]).some(function(n){return sameClub(n,club.name);}))return true;
   return (window.ARCHIVE||[]).some(function(a){
-   return archiveSeasonLabel(a)==='Temporada I'&&(a.teams||[]).some(function(t){return sameClub(t,club.name);});
+   return a.comp==='Premier'&&archiveSeasonLabel(a)==='Temporada I'&&(a.teams||[]).slice(0,10).some(function(t){return sameClub(t,club.name);});
   });
  }
  function founderBadge(club){

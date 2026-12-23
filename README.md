@@ -1,4 +1,4 @@
-# VPCL — Virtual Pro Club League
+# VPCL — Virtual Pro Clubs League
 
 Official VPCL website (Beta 0.9), published with GitHub Pages.
 

@@ -3,7 +3,9 @@
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
  function slug(x){return norm(x).replace(/ /g,'-');}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks'};
+ var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella'};
+ var canonicalDisplay={'black hawks':'Black Hawks','chile eu':'Chile EU'};
+ function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';return name;}
  function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
     on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.
@@ -52,12 +54,13 @@
    var name=String(t||'').trim();
    if(name&&names.indexOf(name)<0)names.push(name);
   });});
-  var name=names.filter(function(x){return norm(x)===n||slug(x)===key;})[0];
+  var name=names.filter(function(x){return norm(x)===n||slug(x)===key||canonical(x)===canonical(n);})[0];
   if(!name)return null;
+  name=canonicalDisplay[canonical(name)]||name;
   var latest=null;
   (window.ARCHIVE||[]).forEach(function(a){
    (a.tables||[]).forEach(function(table){table.forEach(function(r){
-    if(norm(r[1])===norm(name)){
+    if(sameClub(r[1],name)){
      var cand={season:archiveSeasonLabel(a),comp:a.comp,pos:+r[0]||r[0],row:[name,+r[2]||0,+r[3]||0,+r[4]||0,+r[5]||0,+r[6]||0,+r[7]||0,+r[9]||0],order:seasonOrder(archiveSeasonLabel(a))};
      if(!latest||cand.order>=latest.order)latest=cand;
     }
@@ -135,8 +138,10 @@
    var list=[];
    (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
     var home=(a.teams||[])[m[1]],away=(a.teams||[])[m[3]];
-    if(home&&away&&(sameClub(home,club.name)||sameClub(away,club.name)))
-     list.push({date:m[0]||'',home:home,hg:m[2],away:away,ag:m[4],round:r.n||''});
+    if(home&&away&&(sameClub(home,club.name)||sameClub(away,club.name))){
+     var seasonLabel=archiveSeasonLabel(a);
+     list.push({date:m[0]||'',home:displayNameForSeason(home,seasonLabel),hg:m[2],away:displayNameForSeason(away,seasonLabel),ag:m[4],round:r.n||''});
+    }
    });});
    if(list.length)groups.push({season:archiveSeasonLabel(a),comp:a.comp,order:seasonOrder(archiveSeasonLabel(a)),matches:list});
   });

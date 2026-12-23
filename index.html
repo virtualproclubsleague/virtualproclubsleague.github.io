@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>VPCL — Virtual Pro Club League</title>
+<title>VPCL — Virtual Pro Clubs League</title>
 <meta name="description" content="VPCL is a global EA FC Pro Clubs league. Choose your country: Spain and Italy, with real divisions, tables and matchdays.">
 <meta property="og:title" content="VPCL — Virtual Pro Clubs League"><meta property="og:description" content="VPCL España Season VII registrations open until 15 January 2027. VPCL Italia Stagione 1 starts 25 January 2027."><meta property="og:type" content="website"><meta property="og:url" content="https://vpcl-official.github.io/"><meta name="twitter:card" content="summary">
 <style>
@@ -552,8 +552,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <main class="view" id="view-home" lang="en">
   <div class="wrap">
     <div class="hero">
-      <p class="eyebrow">Virtual Pro Club League · EA FC Pro Clubs</p>
-      <h1>Register your club.<br>Play your <em>league.</em></h1><p class="sub"><b>VPCL España Season VII registration closes 15 January 2027</b> · <span id="reg-countdown" aria-live="polite"></span></p><div class="cta" style="margin-bottom:22px"><a class="btn" href="#register">Inscribe tu club / Register your club</a><a class="btn ghost" href="#spain">VPCL España</a><a class="btn ghost" href="#italy">VPCL Italia</a></div>
+      <p class="eyebrow">Virtual Pro Clubs League · EA FC Pro Clubs</p>
+      <h1>Register your club.<br>Play your <em>league.</em></h1><p class="sub"><b>VPCL España Season VII registration closes 15 January 2027</b> · <span id="reg-countdown" aria-live="polite"></span></p><div class="cta" style="margin-bottom:22px"><a class="btn" href="#register">Register your club</a><a class="btn ghost" href="#spain">VPCL España</a><a class="btn ghost" href="#italy">VPCL Italia</a></div>
       <p class="sub">VPCL is a global home for EA FC Pro Clubs leagues. Each country runs its own
       divisions, its own tables and its own story — under one name, one identity, one standard.</p>
       <div class="countries">
@@ -986,7 +986,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <section class="block">
       <p class="eyebrow">Regolamento · riassunto</p>
       <h2 class="title">Le regole, <em>in breve</em></h2>
-      <p class="note">Los clubes de la Stagione 1 de VPCL Italia llevarán en su perfil la etiqueta <b>EQUIPO FUNDADOR</b>, igual que los clubes de la Temporada I de VPCL España.</p>
+      <p class="note">I club della Stagione 1 di VPCL Italia avranno sul profilo l’etichetta <b>EQUIPO FUNDADOR</b>, come i club della Temporada I di VPCL España.</p>
       <p class="intro">Riassunto operativo della Stagione 1. Il regolamento completo sarà
       pubblicato qui prima dell'inizio; in caso di dubbio vale la comunicazione ufficiale
       di VPCL Italia.</p>
@@ -1202,25 +1202,25 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     (<code>scripts/elo.py</code> → <code>elo.json</code>, GitHub Actions). Renamed clubs keep
     separate histories unless merged in the script. Player ELO also starts at 0 and goes up or down with performance; it can go negative.</p>
     <div class="elo-grid" id="elo-top10">
-      <section><h2 class="title">Top 10 clubes</h2><div id="elo-top-clubs"><p class="note">Cargando ELO de clubes…</p></div></section>
-      <section><h2 class="title">Top 10 jugadores</h2><div id="elo-top-players"><p class="note">Cargando ELO de jugadores…</p></div></section>
+      <section><h2 class="title">Top 10 clubs</h2><div id="elo-top-clubs"><p class="note">Loading club ELO…</p></div></section>
+      <section><h2 class="title">Top 10 players</h2><div id="elo-top-players"><p class="note">Loading player ELO…</p></div></section>
     </div>
-    <section style="margin-top:28px"><h2 class="title">Cómo se mide el ELO de jugadores</h2>
-      <p class="note">Base <b>0</b> para todos. Suma o resta según rendimiento:</p>
+    <section style="margin-top:28px"><h2 class="title">How player ELO is measured</h2>
+      <p class="note">Everyone starts at <b>0</b>. Points are added or subtracted by performance:</p>
       <ul class="note">
-        <li><b>Rating medio</b> por encima o por debajo de 6,5: es lo que más mueve el ELO.</li>
-        <li><b>% de victorias</b> por encima o por debajo del 50 %.</li>
-        <li><b>Ataque:</b> goles y asistencias por partido.</li>
-        <li><b>Pase:</b> % de éxito de pase y pases por partido.</li>
-        <li><b>Defensa:</b> % de éxito en entradas y porterías a cero.</li>
-        <li><b>Impacto:</b> rating medio y % de victorias.</li>
-        <li><b>Negativo:</b> rating bajo, pases fallados, entradas falladas y goles encajados restan más que las tarjetas rojas.</li>
-        <li><b>Partidos jugados:</b> con pocos partidos el cambio se amortigua; desde 60 partidos cuenta entero.</li>
+        <li><b>Average rating</b> above or below 6.5: this moves ELO the most.</li>
+        <li><b>Win rate</b> above or below 50%.</li>
+        <li><b>Attack:</b> goals and assists per match.</li>
+        <li><b>Passing:</b> pass success rate and passes per match.</li>
+        <li><b>Defence:</b> tackle success rate and clean sheets.</li>
+        <li><b>Impact:</b> average rating and win rate.</li>
+        <li><b>Negatives:</b> low rating, failed passes, failed tackles and goals conceded subtract more than red cards.</li>
+        <li><b>Matches played:</b> with few matches the change is damped; from 60 matches it counts in full.</li>
       </ul>
-      <p class="note">Índice provisional de rendimiento hasta que consten alineaciones y partidos VPCL por jugador; entonces se medirá solo con partidos VPCL.</p>
+      <p class="note">Provisional performance index until VPCL line-ups and per-player VPCL matches are recorded; then it will be measured on VPCL matches only.</p>
     </section>
-    <section style="margin-top:28px"><h2 class="title">Subidas de la semana</h2>
-      <div id="elo-weekly"><p class="note">Cargando subidas…</p></div>
+    <section style="margin-top:28px"><h2 class="title">Weekly risers</h2>
+      <div id="elo-weekly"><p class="note">Loading weekly risers…</p></div>
     </section>
     <style>.elo-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}@media(max-width:820px){.elo-grid{grid-template-columns:1fr}}.elo-gain{color:#35d46a;font-weight:900}</style>
     <script>
@@ -1229,20 +1229,20 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       function slug(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
       function table(head,rows){return '<div class="tablewrap"><table class="standings"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';}
       (function(){return new Promise(function(resolve,reject){var x=new XMLHttpRequest();x.open('GET','elo.json?v=20261222-elo-recalc');x.onload=function(){try{resolve(JSON.parse(x.responseText));}catch(e){reject(e);}};x.onerror=reject;x.send();});})().then(function(data){
-        function clubRow(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td><b>'+c.elo+'</b></td><td>'+c.played+'</td></tr>';}
-        document.getElementById('elo-top-clubs').innerHTML='<p class="note">'+esc(data.season||'Temporada VI')+' · todos parten de 0 esta temporada.</p>'+
-          table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Partidos</th>',data.clubs.slice(0,10).map(clubRow).join(''))+
-          '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">Ver ELO entera ('+data.clubs.length+' clubes)</summary>'+
-          table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Partidos</th>',data.clubs.map(clubRow).join(''))+'</details>'+
+        function clubRow(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td><b>'+c.elo+'</b></td><td>'+c.played+'</td></tr>';}
+        document.getElementById('elo-top-clubs').innerHTML='<p class="note">'+esc((data.season||'Temporada VI').replace('Temporada','Season'))+' · every club starts at 0 this season.</p>'+
+          table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Matches</th>',data.clubs.slice(0,10).map(clubRow).join(''))+
+          '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">View full ELO ('+data.clubs.length+' clubs)</summary>'+
+          table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Matches</th>',data.clubs.map(clubRow).join(''))+'</details>'+
           Object.keys(data.seasons||{}).filter(function(s){return s!==data.season;}).reverse().map(function(s){
-            return '<details style="margin-top:8px"><summary class="btn small ghost" style="cursor:pointer">ELO '+esc(s)+' entera</summary>'+
-            table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Partidos</th>',data.seasons[s].map(clubRow).join(''))+'</details>';}).join('');
+            return '<details style="margin-top:8px"><summary class="btn small ghost" style="cursor:pointer">Full ELO · '+esc(s.replace('Temporada','Season'))+'</summary>'+
+            table('<th>#</th><th class="l">Club</th><th>ELO</th><th>Matches</th>',data.seasons[s].map(clubRow).join(''))+'</details>';}).join('');
         var w=data.weekly||{clubs:[]};
-        document.getElementById('elo-weekly').innerHTML='<p class="note">Clubes que más ELO han sumado en la última semana de competición ('+esc(w.from||'')+' – '+esc(w.to||'')+').</p>'+
-          table('<th>#</th><th class="l">Club</th><th>Subida</th><th>ELO</th>',
-          w.clubs.map(function(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td class="elo-gain">+'+c.gain+'</td><td><b>'+c.elo+'</b></td></tr>';}).join(''))+
-          '<p class="note">Subidas semanales de jugadores: pendientes de datos partido a partido; no se inventan.</p>';
-      }).catch(function(){document.getElementById('elo-top-clubs').innerHTML='<p class="note">ELO no disponible en este momento.</p>';});
+        document.getElementById('elo-weekly').innerHTML='<p class="note">Clubs that gained the most ELO in the last competition week ('+esc(w.from||'')+' – '+esc(w.to||'')+').</p>'+
+          table('<th>#</th><th class="l">Club</th><th>Gain</th><th>ELO</th>',
+          w.clubs.map(function(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td class="elo-gain">+'+c.gain+'</td><td><b>'+c.elo+'</b></td></tr>';}).join(''))+
+          '<p class="note">Weekly player risers: pending match-by-match data; they are not invented.</p>';
+      }).catch(function(){document.getElementById('elo-top-clubs').innerHTML='<p class="note">ELO is not available right now.</p>';});
       function playerElo(b){
         var s=b.eaStats||{},g=Math.max(1,+s.gamesPlayed||0);
         function clamp(v,a,b2){return Math.max(a,Math.min(b2,v));}
@@ -1263,11 +1263,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         var bots=window.VPCL_PLAYER_BOTS||[];
         if(!bots.length){setTimeout(renderPlayers,600);return;}
         var ranked=bots.map(function(b){return {b:b,elo:playerElo(b)};}).sort(function(a,b){return b.elo-a.elo;});
-        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l">'+esc(x.b.club)+'</td><td><b>'+x.elo+'</b></td></tr>';}
-        document.getElementById('elo-top-players').innerHTML='<p class="note">Todos parten de 0; sube o baja según rendimiento y puede quedar en negativo. Se muestra la EA ID de cada persona.</p>'+table('<th>#</th><th class="l">Jugador (EA ID)</th><th class="l">Club</th><th>ELO</th>',
+        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l">'+esc(x.b.club)+'</td><td><b>'+x.elo+'</b></td></tr>';}
+        document.getElementById('elo-top-players').innerHTML='<p class="note">Everyone starts at 0; ELO rises or falls with performance and can go negative. Each person’s EA ID is shown.</p>'+table('<th>#</th><th class="l">Player (EA ID)</th><th class="l">Club</th><th>ELO</th>',
           ranked.slice(0,10).map(playerRow).join(''))+
-          '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">Ver ELO entera ('+ranked.length+' jugadores)</summary>'+
-          table('<th>#</th><th class="l">Jugador (EA ID)</th><th class="l">Club</th><th>ELO</th>',ranked.map(playerRow).join(''))+'</details>';
+          '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">View full ELO ('+ranked.length+' players)</summary>'+
+          table('<th>#</th><th class="l">Player (EA ID)</th><th class="l">Club</th><th>ELO</th>',ranked.map(playerRow).join(''))+'</details>';
       }
       renderPlayers();
     })();
@@ -2955,10 +2955,10 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
     if(index)return index;
     var teams=[],ids=[],divisions=[],competitions=[],seenTeam={};
     (window.DIVISIONS||[]).forEach(function(d){
-      divisions.push({group:'Divisions',title:d.name+' · '+d.tier,sub:'VPCL España · Temporada VI · '+d.clubs+' clubs · leader '+d.leader,href:'#division/'+d.id+'/vi',logo:d.leader,keys:d.name+' '+d.tier+' division divisiones liga espana temporada vi'});
+      divisions.push({group:'Divisions',title:d.name+' · '+d.tier,sub:'VPCL España · Season VI · '+d.clubs+' clubs · leader '+d.leader,href:'#division/'+d.id+'/vi',logo:d.leader,keys:d.name+' '+d.tier+' division divisiones liga espana temporada vi'});
       (d.table||[]).forEach(function(r,pos){
         seenTeam[norm(r[0])]=1;
-        teams.push({group:'Teams',title:r[0],sub:d.name+' · '+d.tier+' · '+(pos+1)+'.º · '+r[7]+' pts · Temporada VI',href:'#club/'+r[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:r[0],keys:r[0]+' '+d.name+' '+d.tier+' equipo club espana'});
+        teams.push({group:'Teams',title:r[0],sub:d.name+' · '+d.tier+' · '+(pos+1)+'.º · '+r[7]+' pts · Season VI',href:'#club/'+r[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:r[0],keys:r[0]+' '+d.name+' '+d.tier+' equipo club espana'});
       });
     });
     divisions.push({group:'Divisions',title:'Premier · VPCL Italia',sub:'Stagione 1 · 25 gennaio 2027 · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'premier italia divisione division stagione 1 eproclubs'});
@@ -2969,18 +2969,18 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       (a.teams||[]).forEach(function(name){
         var key=norm(name);if(!key||seenTeam[key])return;
         if(!historic[key]||rank>historic[key].rank)
-          historic[key]={rank:rank,entry:{group:'Teams',title:name,sub:a.comp+' · '+a.season+' · histórico VPCL España',href:'#club/'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:name,keys:name+' '+a.comp+' '+a.season+' equipo club historico'}};
+          historic[key]={rank:rank,entry:{group:'Teams',title:name,sub:a.comp+' · '+a.season.replace('Temporada','Season').replace('Edición','Edition')+' · VPCL España history',href:'#club/'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),logo:name,keys:name+' '+a.comp+' '+a.season+' equipo club historico'}};
       });
-      competitions.push({group:'Competitions',title:a.comp+' · '+a.season,sub:'VPCL España · histórico'+(a.champion?' · campeón '+a.champion:''),href:archiveHref(a),logo:a.champion||a.comp,keys:a.comp+' '+a.season+' competicion torneo historico '+(a.champion||'')});
+      competitions.push({group:'Competitions',title:a.comp+' · '+a.season,sub:'VPCL España · history'+(a.champion?' · champion '+a.champion:''),href:archiveHref(a),logo:a.champion||a.comp,keys:a.comp+' '+a.season+' competicion torneo historico '+(a.champion||'')});
     });
     Object.keys(historic).forEach(function(k){teams.push(historic[k].entry);});
     (window.TOURNAMENTS||[]).forEach(function(t){
       (t.seasons||[]).filter(function(se){return se.current;}).forEach(function(se){
-        competitions.push({group:'Competitions',title:t.name+' · '+se.label,sub:'VPCL España'+(se.champion?' · '+se.champion:se.cancelled?' · no disputada en VI':''),href:'#torneo/'+t.id+'/'+se.key,logo:se.champion||t.name,keys:t.name+' '+t.tier+' '+se.label+' competicion torneo copa supercopa playoffs'});
+        competitions.push({group:'Competitions',title:t.name+' · '+se.label,sub:'VPCL España'+(se.champion?' · '+se.champion:se.cancelled?' · not played in Season VI':''),href:'#torneo/'+t.id+'/'+se.key,logo:se.champion||t.name,keys:t.name+' '+t.tier+' '+se.label+' competicion torneo copa supercopa playoffs'});
       });
     });
     competitions.push(
-      {group:'Competitions',title:'VPCL España · Temporada VII',sub:'Starts 18 January 2027 · Monday–Wednesday 22:20 CET',href:'#spain',logo:'VPCL España',keys:'vpcl espana temporada vii liga competicion'},
+      {group:'Competitions',title:'VPCL España · Season VII',sub:'Starts 18 January 2027 · Monday–Wednesday 22:20 CET',href:'#spain',logo:'VPCL España',keys:'vpcl espana temporada vii liga competicion'},
       {group:'Competitions',title:'VPCL Italia · Stagione 1',sub:'25 gennaio 2027 · Premier · Coppa VPCL Italia · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'vpcl italia stagione 1 premier coppa competizione'},
       {group:'Competitions',title:'All competitions',sub:'Spain and Italy divisions, cups and history',href:'#competitions',logo:'VPCL',keys:'competitions competiciones divisiones ligas copas'},
       {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'}
@@ -3075,18 +3075,28 @@ var sel=document.getElementById('vpcl-lang-select');
 LANGS.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1]+' '+x[2];sel.appendChild(o);});
 function stored(){try{var l=localStorage.getItem('vpcl_lang');return CODES.indexOf(l)>=0?l:null;}catch(e){return null;}}
 function mark(l){sel.value=l;document.documentElement.lang=l;}
-function cookie(l){var v=l==='en'?'/en/en':'/en/'+l;document.cookie='googtrans='+v+';path=/;max-age=31536000;SameSite=Lax';}
+function cookie(l){var v=l==='en'?'/en/en':'/en/'+l;var hosts=['',location.hostname,'.'+location.hostname];
+  /* Clear any stale googtrans cookie on host/parent domains first: a leftover
+     cookie is what mixes languages (e.g. Catalan text under English). */
+  hosts.forEach(function(h){document.cookie='googtrans=;path=/;max-age=0;SameSite=Lax'+(h?';domain='+h:'');});
+  document.cookie='googtrans='+v+';path=/;max-age=31536000;SameSite=Lax';}
+function protect(){document.querySelectorAll('.teamname,.ea-id,.clubchip').forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});}
 function apply(l,tries){var combo=document.querySelector('.goog-te-combo');if(combo){combo.value=l==='en'?'':l;combo.dispatchEvent(new Event('change'));return;}if(tries>0)setTimeout(function(){apply(l,tries-1);},300);}
 window.vpclTranslateInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:CODES.join(','),autoDisplay:false},'google_translate_element');if(pending&&pending!=='en')apply(pending,20);};
-function load(l){pending=l;if(loaded){apply(l,20);return;}loaded=true;var sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';sc.async=true;document.head.appendChild(sc);}
+function load(l){protect();pending=l;if(loaded){apply(l,20);return;}loaded=true;var sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';sc.async=true;document.head.appendChild(sc);}
 function setLang(l,save){if(CODES.indexOf(l)<0)l='en';var prev=current;current=l;if(save){try{localStorage.setItem('vpcl_lang',l);}catch(e){}}cookie(l);mark(l);
   /* Google Translate cannot reliably restore the original (e.g. Catalan -> English
      leaves Catalan): reload with the new cookie so English is truly original and
      switching languages never mixes translations. */
-  if(save&&loaded&&prev!==l){window.location.reload();return;}
+  /* Manual change always reloads with the new cookie, even if the widget had
+     not loaded yet, so no view keeps text from the previous language. */
+  if(save&&prev!==l){window.location.reload();return;}
   if(l==='en'){if(loaded)apply('en',5);return;}load(l);}
 sel.addEventListener('change',function(){setLang(sel.value,true);});
-function reapply(){if(current==='en'||!loaded)return;clearTimeout(reTimer);reTimer=setTimeout(function(){apply(current,10);},450);}
+function reapply(){protect();if(current==='en'||!loaded)return;clearTimeout(reTimer);
+  /* Dynamic views (club/player/ELO/search) render after the click; reapply
+     at several delays so late content is translated too. */
+  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10);},ms);});}
 window.addEventListener('hashchange',reapply);
 document.addEventListener('change',function(e){if(e.target&&e.target!==sel&&e.target.tagName==='SELECT')reapply();});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a,button'))reapply();});
@@ -3094,6 +3104,10 @@ var TZ={'Europe/Madrid':'es','Europe/Rome':'it','Europe/Paris':'fr','Europe/Lisb
 var REGION={ES:'es',IT:'it',FR:'fr',PT:'pt',DE:'de',AT:'de',CH:'de',NL:'nl',BE:'nl',LU:'lb',IE:'ga',GB:'en',DK:'da',SE:'sv',NO:'no',FI:'fi',IS:'is',EE:'et',LV:'lv',LT:'lt',PL:'pl',CZ:'cs',SK:'sk',SI:'sl',HR:'hr',BA:'bs',RS:'sr',AL:'sq',MK:'mk',BG:'bg',RO:'ro',HU:'hu',GR:'el',MT:'mt',TR:'tr',UA:'uk',RU:'ru',BY:'be',AM:'hy',GE:'ka',AZ:'az',AD:'ca',MC:'fr',SM:'it',VA:'it',LI:'de',ME:'sr',MD:'ro',CY:'el'};
 function deviceLang(){var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];for(var i=0;i<list.length;i++){var c=String(list[i]).toLowerCase().split('-')[0];if(CODES.indexOf(c)>=0)return c;}return 'en';}
 function mobileLocationLang(){
+  /* Sub-national languages of the device win over the country default
+     (a Catalan/Basque/Galician phone in Spain, Welsh in the UK, etc.). */
+  var first=(navigator.languages&&navigator.languages[0]||navigator.language||'').toLowerCase().split('-')[0];
+  if(['ca','eu','gl','cy','ga'].indexOf(first)>=0)return first;
   try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&TZ[tz])return TZ[tz];}catch(e){}
   var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
   for(var i=0;i<list.length;i++){var parts=String(list[i]).split('-');if(parts.length>1){var r=parts[parts.length-1].toUpperCase();if(REGION[r])return REGION[r];}}

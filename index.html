@@ -1806,6 +1806,9 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
   }
   window.addEventListener('hashchange',checkRoute);
   checkRoute();
+  document.addEventListener('focusin',function(ev){
+    if(ev.target&&/search/i.test((ev.target.id||'')+' '+(ev.target.type||'')))loadPack('historico');
+  });
   document.addEventListener('pointerover',function(ev){
     var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(!a)return;
     if(needsHistorico(a.getAttribute('href')))loadPack('historico');

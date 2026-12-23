@@ -113,13 +113,13 @@
    [['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Empates VPCL',club?club.row[3]:'—'],['Derrotas VPCL',club?club.row[4]:'—'],['GF VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div><b>'+esc(x[1]==null?'—':x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>'+
    '<div class="pp-club">'+crest+'<span>'+(club?'<a href="#club/'+slug(club.name)+'"><b>'+esc(club.name)+'</b></a> · '+esc(club.division.name)+' · Temporada VI':'<b>'+esc(b.club)+'</b>')+
-   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Posición por confirmar')+''+'</span></div>';
+   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Posición VPCL por confirmar')+''+'</span></div>';
   var tabs=[['resumen','Resumen'],['trayectoria','Trayectoria'],['estadisticas','Estadísticas'],['partidos','Partidos'],['palmares','Palmarés'],['redes','Redes']];
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
    '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+elo+'</div>'+
-   '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto; en negativo restan más rating bajo, pases fallados, entradas falladas y goles encajados que las rojas, amortiguado con pocos partidos y entero desde 60. Índice provisional hasta que conste su historial de partidos VPCL; las estadísticas mostradas son solo de partidos VPCL de su club.</p></div>'+
+   '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto; en negativo restan más rating bajo, pases fallados, entradas falladas y goles encajados que las rojas, amortiguado con pocos partidos y entero desde 60. Índice provisional calculado con su rendimiento verificado en EA Clubs hasta que conste su historial de partidos VPCL; las estadísticas mostradas abajo son solo de partidos VPCL de su club.</p></div>'+
    '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
    '<p class="note">Estadísticas solo de partidos VPCL de su club en Temporada VI. Las individuales VPCL se añadirán cuando consten alineaciones/partidos por jugador.</p></section>';
@@ -138,7 +138,7 @@
   var partidos='<section class="pp-panel" data-pp-panel="partidos" hidden><h2>Partidos de su club · Temporada VI</h2>'+
    '<p class="note">Resultados VPCL de '+(club?esc(club.name):esc(b.club))+' en su división. No se afirma que jugara cada partido hasta que consten alineaciones VPCL.</p>'+
    (matches.length?'<div class="tablewrap"><table class="standings"><thead><tr><th>Jornada</th><th class="l">Local</th><th></th><th class="l">Visitante</th></tr></thead><tbody>'+
-    matches.map(function(x){return '<tr><td>J'+esc(x.round)+'</td><td class="l teamname">'+esc(x.m[0])+'</td><td><b>'+esc(x.m[1])+'</b></td><td class="l teamname">'+esc(x.m[2])+'</td></tr>';}).join('')+
+    matches.map(function(x){return '<tr><td>J'+esc(x.round)+'</td><td class="l teamname">'+esc(x.m[0])+'</td><td><b>'+esc(x.m[1])+'–'+esc(x.m[3])+'</b></td><td class="l teamname">'+esc(x.m[2])+'</td></tr>';}).join('')+
     '</tbody></table></div>':'<p class="note">Sin partidos de división cargados para este club.</p>')+'</section>';
   var honours=[];
   if(club&&club.pos===1)honours.push(club.division.name+' · Temporada VI');

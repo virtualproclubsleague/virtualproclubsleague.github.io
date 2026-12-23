@@ -266,7 +266,7 @@
    (a.teams||[]).forEach(function(t,i){if(sameClub(t,club.name))idx=i;});
    if(idx<0)return;
    var logos=(window.HIST_LOGOS||{})[a.comp+'|'+a.season]||{};
-   var src=(window.crestLookup?window.crestLookup(logos,club.name):logos[club.name])||logos[a.teams[idx]]||(window.crestLookup?window.crestLookup(logos,a.teams[idx]):'');
+   var src=window.crestLookup?(window.crestLookup(logos,club.name)||window.crestLookup(logos,a.teams[idx])):'';
    if(!src)return;
    var dates=[];
    (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){

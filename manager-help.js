@@ -248,7 +248,7 @@
       keys: ['cuantos jugadores plantilla', 'minimo plantilla', 'maximo plantilla',
         '12 jugadores', '25 jugadores', 'limite plantilla', 'squad size',
         'how many players', 'quanti giocatori rosa', 'plantilla minimo', 'cuantos jugadores', 'inscritos', 'jugadores debe tener'],
-      a: 'Your registered squad must have a minimum of 12 and a maximum of 25 registered players (normativa v2.1, point 2.2). As manager you are responsible for checking that your squad respects those limits and that every player meets the participation requirements before playing an official match. Count only real registered players of your club for Season VII: historical Season II–VI bots are history and do not count as your registered squad, and only registered players can receive contracts.',
+      a: 'Your registered squad must have a minimum of 12 and a maximum of 25 registered players (normativa v2.1, point 2.2). As manager you are responsible for checking that your squad respects those limits and that every player meets the participation requirements before playing an official match. Count only real registered players of your club for Season VII: historical Season II–VI bots are history and do not count as your registered squad, and only registered players can receive contracts. Signings and departures only happen when Didac opens the closed market.',
       source: 'Normativa v2.1, point 2.2',
       link: ['#profile', 'Open my profile']
     },
@@ -258,15 +258,16 @@
       keys: ['fichajes', 'fichar jugador', 'dar de baja', 'baja jugador', 'cambio club',
         'cambiar de club', 'mercado', 'signings', 'transfers', 'departure',
         'leave club', 'lasciare club', 'trasferimento', 'mercado cerrado',
-        'mercado abierto'],
-      a: 'How to sign and release players, step by step:\n' +
+        'mercado abierto', 'fichar', 'baja', 'cuando puedo fichar'],
+      a: 'The market is closed by default in Season VII. You can only sign or release players when Didac, the admin, opens the market; outside an open market window, do not sign, release or field a new player for your club.\n' +
+        'When the market is open, step by step:\n' +
         '1. The player must be registered on this website with their own exact EA ID and meet the eligibility requirements before playing an official match. Keep your registered squad between 12 and 25 players.\n' +
-        '2. To leave one VPCL club and join another, the departure must be processed through the manager or official representative of the club being left, and VPCL España must authorise it first (normativa v2.1, point 2.3). Do not field the player for the new club before that authorisation.\n' +
+        '2. To leave one VPCL club and join another, the departure must be processed through the manager or official representative of the club being left, and VPCL España must authorise it first. Do not field the player for the new club before that authorisation.\n' +
         '3. Changing club without that authorisation means one full month without playing official VPCL matches.\n' +
         '4. Nobody may change club to dodge, reduce or avoid a pending sanction.\n' +
-        '5. Once authorised and registered with the new club, the new manager sends them contracts like any registered player; only an accepted contract for that match lets them play.\n' +
-        'Ask Didac through the official channel to process and authorise each departure before the player plays for the new club.',
-      source: 'Normativa v2.1, points 2.2–2.3',
+        '5. Once the market move is authorised and the player is registered with the new club, the new manager sends them contracts like any registered player; only an accepted contract for that match lets them play.\n' +
+        'This closed market is Didac\u2019s current criterion for Season VII on this website; the normativa v2.1 PDF still says open market in point 2.3 and has not been rewritten yet, so follow the closed-market rule Didac announces and ask him through the official channel before any move.',
+      source: 'Didac criterion for Season VII; normativa v2.1 points 2.2–2.3',
       link: ['#profile', 'Open my profile']
     },
     {

@@ -5,7 +5,7 @@
    readable (see supabase/analytics-2026-12-24.sql). */
 (function () {
   'use strict';
-  var HOSTS = ['vpcl-official.github.io', 'virtualproclubsleague.com', 'www.virtualproclubsleague.com'];
+  var HOSTS = ['virtualproclubsleague.github.io', 'virtualproclubsleague.com', 'www.virtualproclubsleague.com'];
   if (HOSTS.indexOf(location.hostname) < 0) return;
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
 

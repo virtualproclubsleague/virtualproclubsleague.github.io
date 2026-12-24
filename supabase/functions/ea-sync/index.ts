@@ -12,7 +12,7 @@ const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 
 const cors = {
-  'Access-Control-Allow-Origin': 'https://vpcl-official.github.io',
+  'Access-Control-Allow-Origin': 'https://virtualproclubsleague.github.io',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };

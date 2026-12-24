@@ -14,7 +14,7 @@ históricos anteriores a la activación.
      con la publishable key pública y body `{"p_days":8}` debe devolver JSON
      con `last_24h`, `days`, `top_routes_7d`, `top_referrers_7d`,
      `devices_7d` (antes de activar devuelve 404).
-   - Abrir https://vpcl-official.github.io/ y repetir la llamada: debe
+   - Abrir https://virtualproclubsleague.github.io/ y repetir la llamada: debe
      contar al menos 1 pageview / 1 sesión.
    - La tabla `vpcl_pageviews` no es legible con la clave pública
      (solo inserción); solo se leen agregados por la función.

@@ -202,7 +202,7 @@
      competition, "Supercopa VPCL", so both names count as one title. */
   function compName(comp){return comp==='Supercopa'?'Supercopa VPCL':comp;}
   (window.ARCHIVE||[]).forEach(function(a){
-   if(/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria')return; /* promotion/qualifying is progress, not a trophy */
+   if(/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria'||a.comp==='VPCL Tournament')return; /* sub-competitions are not main titles */
    if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:titleSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
   });
   if(club.current&&club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
@@ -222,13 +222,14 @@
  }
 
  function promotionsFor(club){
-  /* Sub-competitions (promotion play-offs and the qualifying league) are
-     highlighted in the honours, separately from main-competition titles:
-     they give promotion/qualification, not a championship trophy. */
+  /* Sub-competitions (promotion play-offs, the qualifying league and the
+     VPCL Tournament with Heaver League) are highlighted separately from
+     main-competition titles: only the five divisions, Copa VPCL and
+     Supercopa VPCL count as main titles. */
   var wins=[];
   (window.ARCHIVE||[]).forEach(function(a){
-   if((/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria')&&a.champion&&sameClub(a.champion,club.name))
-    wins.push({comp:a.comp,season:archiveSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a)),kind:a.comp==='Liga clasificatoria'?'clasificatoria':'playoff'});
+   if((/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria'||a.comp==='VPCL Tournament')&&a.champion&&sameClub(a.champion,club.name))
+    wins.push({comp:a.comp,season:archiveSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a)),kind:a.comp==='Liga clasificatoria'?'clasificatoria':(a.comp==='VPCL Tournament'?'tournament':'playoff')});
   });
   var vi={'Nastel':'Play-off a Primera','NYTO':'Play-off a Championship','Rovella':'Play-off a One','Zenithf FCB':'Play-off a VPCL Two'};
   Object.keys(vi).forEach(function(name){
@@ -413,10 +414,10 @@
      groupedTitles(titles).map(function(t,i){return '<article class="club-card club-honour-card">'+trophyImg(t.comp,false)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Campeón · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
     '</div>':'')+
    (promotions.length?'<h3 class="subhead">Subcompeticiones</h3><div class="club-honours">'+
-     groupedTitles(promotions).map(function(t,i){var clas=t.kind==='clasificatoria';return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">'+(clas?'Primer clasificado':'⬆ Ascenso ganado')+'</span>'+trophyImg(t.comp,!clas)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>'+(clas?'Liga clasificatoria · primer clasificado':'Play-off de ascenso ganado')+' · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
+     groupedTitles(promotions).map(function(t,i){var clas=t.kind==='clasificatoria',tour=t.kind==='tournament';return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">'+(clas?'Primer clasificado':(tour?'Subcompetición ganada':'⬆ Ascenso ganado'))+'</span>'+trophyImg(t.comp,!clas&&!tour)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>'+(clas?'Liga clasificatoria · primer clasificado':(tour?'Torneo colaborativo con Heaver League (liga italiana) · ganador':'Play-off de ascenso ganado'))+' · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
     '</div>':'')+
    ((!titles.length&&!promotions.length)?'<p class="note">Este club todavía no tiene títulos ni subcompeticiones ganadas en VPCL España.</p>':'')+
-   (promotions.length?'<p class="note">Las subcompeticiones (play-offs de ascenso y liga clasificatoria) se remarcan en verde; no suman como título de competición principal.</p>':'')+'</section>';
+   (promotions.length?'<p class="note">Las subcompeticiones (play-offs de ascenso, liga clasificatoria y VPCL Tournament con Heaver League) se remarcan en verde; no suman como título de competición principal. Solo suman las cinco divisiones, la Copa VPCL y la Supercopa VPCL.</p>':'')+'</section>';
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'

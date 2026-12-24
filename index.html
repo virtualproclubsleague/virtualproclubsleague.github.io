@@ -3288,63 +3288,6 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
   window.addEventListener('hashchange',close);
 })();
 </script>
-<script>/* VPCL translator: all European languages, flag first; mobile auto-detects device time zone/region, desktop keeps saved/current choice. */
-(function(){
-var LANGS=[['en','🇬🇧','English'],['es','🇪🇸','Español'],['ca','🇪🇸','Català'],['eu','🇪🇸','Euskara'],['gl','🇪🇸','Galego'],['it','🇮🇹','Italiano'],['fr','🇫🇷','Français'],['pt','🇵🇹','Português'],['de','🇩🇪','Deutsch'],['ch','🇨🇭','Schweizerdeutsch'],['nl','🇳🇱','Nederlands'],['lb','🇱🇺','Lëtzebuergesch'],['ga','🇮🇪','Gaeilge'],['cy','🇬🇧','Cymraeg'],['da','🇩🇰','Dansk'],['sv','🇸🇪','Svenska'],['no','🇳🇴','Norsk'],['fi','🇫🇮','Suomi'],['is','🇮🇸','Íslenska'],['et','🇪🇪','Eesti'],['lv','🇱🇻','Latviešu'],['lt','🇱🇹','Lietuvių'],['pl','🇵🇱','Polski'],['cs','🇨🇿','Čeština'],['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['hr','🇭🇷','Hrvatski'],['bs','🇧🇦','Bosanski'],['sr','🇷🇸','Српски'],['sq','🇦🇱','Shqip'],['mk','🇲🇰','Македонски'],['bg','🇧🇬','Български'],['ro','🇷🇴','Română'],['hu','🇭🇺','Magyar'],['el','🇬🇷','Ελληνικά'],['mt','🇲🇹','Malti'],['tr','🇹🇷','Türkçe'],['uk','🇺🇦','Українська'],['ru','🇷🇺','Русский'],['be','🇧🇾','Беларуская'],['hy','🇦🇲','Հայերեն'],['ka','🇬🇪','ქართული'],['az','🇦🇿','Azərbaycan']];
-var CODES=LANGS.map(function(x){return x[0];}),loaded=false,pending=null,current='en',reTimer=null;
-/* Swiss (Suizo) is its own selector choice with the Swiss flag; Google Translate
-   has no separate Swiss German code, so it translates through German (de-CH). */
-var GT={ch:'de'};function gt(l){return GT[l]||l;}
-var sel=document.getElementById('vpcl-lang-select');
-LANGS.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1]+' '+x[2];sel.appendChild(o);});
-function stored(){try{var l=localStorage.getItem('vpcl_lang');return CODES.indexOf(l)>=0?l:null;}catch(e){return null;}}
-function mark(l){sel.value=l;document.documentElement.lang=l==='ch'?'de-CH':l;}
-function cookie(l){var v=l==='en'?'/en/en':'/en/'+gt(l);var hosts=['',location.hostname,'.'+location.hostname];
-  /* Clear any stale googtrans cookie on host/parent domains first: a leftover
-     cookie is what mixes languages (e.g. Catalan text under English). */
-  hosts.forEach(function(h){document.cookie='googtrans=;path=/;max-age=0;SameSite=Lax'+(h?';domain='+h:'');});
-  document.cookie='googtrans='+v+';path=/;max-age=31536000;SameSite=Lax';}
-function protect(){document.querySelectorAll('.teamname,.ea-id,.clubchip').forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});}
-function apply(l,tries){var combo=document.querySelector('.goog-te-combo');if(combo){combo.value=l==='en'?'':gt(l);combo.dispatchEvent(new Event('change'));return;}if(tries>0)setTimeout(function(){apply(l,tries-1);},300);}
-window.vpclTranslateInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:CODES.map(gt).filter(function(c,i,a){return a.indexOf(c)===i;}).join(','),autoDisplay:false},'google_translate_element');if(pending&&pending!=='en')apply(pending,20);};
-function load(l){protect();pending=l;if(loaded){apply(l,20);return;}loaded=true;var sc=document.createElement('script');sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';sc.async=true;document.head.appendChild(sc);}
-function setLang(l,save){if(CODES.indexOf(l)<0)l='en';var prev=current;current=l;if(save){try{localStorage.setItem('vpcl_lang',l);}catch(e){}}cookie(l);mark(l);
-  /* Google Translate cannot reliably restore the original (e.g. Catalan -> English
-     leaves Catalan): reload with the new cookie so English is truly original and
-     switching languages never mixes translations. */
-  /* Manual change always reloads with the new cookie, even if the widget had
-     not loaded yet, so no view keeps text from the previous language. */
-  if(save&&prev!==l){window.location.reload();return;}
-  if(l==='en'){if(loaded)apply('en',5);return;}load(l);}
-sel.addEventListener('change',function(){setLang(sel.value,true);});
-function reapply(){protect();if(current==='en'||!loaded)return;clearTimeout(reTimer);
-  /* Dynamic views (club/player/ELO/search) render after the click; reapply
-     at several delays so late content is translated too. */
-  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10);},ms);});}
-window.addEventListener('hashchange',reapply);
-document.addEventListener('change',function(e){if(e.target&&e.target!==sel&&e.target.tagName==='SELECT')reapply();});
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a,button'))reapply();});
-var TZ={'Europe/Madrid':'es','Europe/Rome':'it','Europe/Paris':'fr','Europe/Lisbon':'pt','Europe/Berlin':'de','Europe/Vienna':'de','Europe/Zurich':'ch','Europe/Amsterdam':'nl','Europe/Brussels':'nl','Europe/Luxembourg':'lb','Europe/Dublin':'ga','Europe/London':'en','Europe/Copenhagen':'da','Europe/Stockholm':'sv','Europe/Oslo':'no','Europe/Helsinki':'fi','Atlantic/Reykjavik':'is','Europe/Tallinn':'et','Europe/Riga':'lv','Europe/Vilnius':'lt','Europe/Warsaw':'pl','Europe/Prague':'cs','Europe/Bratislava':'sk','Europe/Ljubljana':'sl','Europe/Zagreb':'hr','Europe/Sarajevo':'bs','Europe/Belgrade':'sr','Europe/Tirane':'sq','Europe/Skopje':'mk','Europe/Sofia':'bg','Europe/Bucharest':'ro','Europe/Budapest':'hu','Europe/Athens':'el','Europe/Malta':'mt','Europe/Istanbul':'tr','Europe/Kyiv':'uk','Europe/Kiev':'uk','Europe/Moscow':'ru','Europe/Minsk':'be','Asia/Yerevan':'hy','Asia/Tbilisi':'ka','Asia/Baku':'az'};
-var REGION={ES:'es',IT:'it',FR:'fr',PT:'pt',DE:'de',AT:'de',CH:'ch',NL:'nl',BE:'nl',LU:'lb',IE:'ga',GB:'en',DK:'da',SE:'sv',NO:'no',FI:'fi',IS:'is',EE:'et',LV:'lv',LT:'lt',PL:'pl',CZ:'cs',SK:'sk',SI:'sl',HR:'hr',BA:'bs',RS:'sr',AL:'sq',MK:'mk',BG:'bg',RO:'ro',HU:'hu',GR:'el',MT:'mt',TR:'tr',UA:'uk',RU:'ru',BY:'be',AM:'hy',GE:'ka',AZ:'az',AD:'ca',MC:'fr',SM:'it',VA:'it',LI:'de',ME:'sr',MD:'ro',CY:'el'};
-function deviceLang(){var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];for(var i=0;i<list.length;i++){var tag=String(list[i]).toLowerCase(),c=tag.split('-')[0];if(tag==='de-ch'||tag==='rm-ch')return 'ch';if(CODES.indexOf(c)>=0)return c;}return 'en';}
-function mobileLocationLang(){
-  /* Sub-national languages of the device win over the country default
-     (a Catalan/Basque/Galician phone in Spain, Welsh in the UK, etc.). */
-  var first=(navigator.languages&&navigator.languages[0]||navigator.language||'').toLowerCase().split('-')[0];
-  if(['ca','eu','gl','cy','ga'].indexOf(first)>=0)return first;
-  var firstTag=(navigator.languages&&navigator.languages[0]||navigator.language||'').toLowerCase();
-  if(firstTag==='fr-ch')return 'fr';if(firstTag==='it-ch')return 'it';if(firstTag==='de-ch'||firstTag==='rm-ch')return 'ch';
-  try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&TZ[tz])return TZ[tz];}catch(e){}
-  var list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
-  for(var i=0;i<list.length;i++){var parts=String(list[i]).split('-');if(parts.length>1){var r=parts[parts.length-1].toUpperCase();if(REGION[r])return REGION[r];}}
-  return deviceLang();
-}
-var saved=stored(),initial;
-if(saved){initial=saved;}
-else if(window.matchMedia&&window.matchMedia('(max-width:820px)').matches){initial=mobileLocationLang();}
-else{initial=deviceLang();}
-setLang(initial,false);
-})();
-</script>
+<script src="translator.js?v=20261224-pagina"></script>
 </body>
 </html>

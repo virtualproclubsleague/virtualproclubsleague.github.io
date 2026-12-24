@@ -156,7 +156,7 @@
     return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,' ').trim()
       .replace(/\b(los|las|el|la|fc|cf|cd|rcd|esports|esport|gaming|club|city)\b/g,' ')
-      .replace(/\s+/g,' ').trim().replace(/^notinghan prisa$/,'nothingam prisas');
+      .replace(/\s+/g,' ').trim().replace(/^notinghan prisa$/,'nothingan prisa').replace(/^nothingam prisas$/,'nothingan prisa').replace(/^aurum gold$/,'ave fenix').replace(/^golden lions$/,'golden lions fc');
   }
   function editDistance(a,b){
     var m=a.length,n=b.length,d=[],i,j;

@@ -7,13 +7,29 @@ and ELO can go negative. Output: elo.json with per-season rankings,
 the latest season (VI) as the main ranking and its weekly rises."""
 import json, re, pathlib, unicodedata, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ALIASES = {"black hawks fc": "black hawks", "chile": "chile eu", "troi1a": "troit1a lgf",
+ALIASES = {"black hawks": "black hawks fc", "chile": "chile eu",
+           "aurum gold": "ave fenix", "ave fenix fc": "ave fenix",
+           "golden lions": "golden lions fc", "goldenlions fc": "golden lions fc",
+           "blacks owls fc": "black owls fc", "vozka junior cf": "vozka juniors cf",
+           "troit1 fc": "troit1a lgf", "troi1a": "troit1a lgf",
+           "nothingam prisas": "nothingan prisa", "notinghan prisa": "nothingan prisa",
+           "moon wolf": "moon wolf esports", "canateam": "canateam esports",
+           "rc recreativo h": "r c recreativo esports",
+           "default": "vpcl default", "vpcl defualt": "vpcl default", "-": "vpcl default",
            # Mundillo clasificatoria spellings of the same clubs
-           "doom reapers tv": "doom reapers", "singuerlin cp": "singuerlin cf",
-           "r.c recreativo esports": "rc recreativo h", "canateam esports": "canateam"}
-DISPLAY = {"black hawks": "Black Hawks", "chile eu": "Chile EU", "doom reapers": "Doom Reapers",
-           "singuerlin cf": "SINGUERLIN CF", "rc recreativo h": "RC Recreativo H",
-           "canateam": "Canateam", "ave fenix fc": "AVE FENIX FC"}
+           "doom reapers tv": "doom reapers", "singuerlin cf": "singuerlin cp",
+           "r.c recreativo esports": "r c recreativo esports", "canateam esports": "canateam esports"}
+DISPLAY = {"black hawks fc": "Black Hawks FC", "chile eu": "Chile EU", "doom reapers": "Doom Reapers",
+           "singuerlin cp": "Singuerlin CP", "r c recreativo esports": "R.C Recreativo Esports",
+           "canateam esports": "Canateam Esports", "ave fenix": "Ave Fénix",
+           "golden lions fc": "Golden Lions FC", "troit1a lgf": "TroiT1A LGF",
+           "nothingan prisa": "Nothingan Prisa", "moon wolf esports": "Moon Wolf eSports",
+           "black owls fc": "Black Owls FC", "vozka juniors cf": "Vozka Juniors CF",
+           "vpcl default": "VPCL Default", "malakito fc": "Malakito FC",
+           "drakotitans cf": "Drakotitans CF", "aguilas doradas": "Águilas Doradas",
+           "cordoba legends": "Córdoba Legends", "la perla turca": "La Perla Turca",
+           "maldicion dacci": "Maldición Dacci", "venus esports": "Venus Esports",
+           "axia esports": "Axia Esports", "bl4ck arrow": "Bl4ck Arrow"}
 SEASON_ORDER = ["Temporada I","Temporada II","Temporada III","Temporada IV","Temporada V","Temporada VI"]
 def norm(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().strip().lower()
@@ -62,8 +78,10 @@ def main():
             elo[kh] = rh + gh; elo[ka] = ra + ga
             gains.append((date, season, kh, gh, names[kh])); gains.append((date, season, ka, ga, names[ka]))
             played[kh] = played.get(kh, 0) + 1; played[ka] = played.get(ka, 0) + 1
+        # VPCL Default rows are distinct placeholder slots, not one club:
+        # they stay renamed in tables but are not ranked as a club in ELO.
         seasons[season] = [{"club": names[k], "elo": round(v), "played": played[k]}
-                           for k, v in sorted(elo.items(), key=lambda x: -x[1])]
+                           for k, v in sorted(elo.items(), key=lambda x: -x[1]) if k != "vpcl default"]
     latest = "Temporada VI"
     def weekly_for(season):
         dated = [g for g in gains if g[1] == season and re.match(r"\d{4}-\d{2}-\d{2}", g[0])]
@@ -78,7 +96,7 @@ def main():
                 weekly[k] = weekly.get(k, 0) + g
         elo_season = {norm(c["club"]): c["elo"] for c in seasons[season]}
         rows = [{"club": wnames[k], "gain": round(v), "elo": elo_season.get(k, 0)}
-                for k, v in sorted(weekly.items(), key=lambda x: -x[1])]
+                for k, v in sorted(weekly.items(), key=lambda x: -x[1]) if k != "vpcl default"]
         return {"season": season, "from": str(week_start), "to": str(last),
                 "clubs": rows[:10], "fallers": list(reversed(rows[-10:]))}
     weekly_by_season = {season: weekly_for(season) for season in SEASON_ORDER}

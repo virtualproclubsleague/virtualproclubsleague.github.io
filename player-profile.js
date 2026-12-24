@@ -19,9 +19,9 @@
   })[0]||null;
  }
  function clubOf(b){
-  var out=null;
+  var out=null,bc={'aurum gold':'ave fenix','notinghan prisa':'nothingan prisa','golden lions':'golden lions fc'}[norm(b.club)]||norm(b.club);
   (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){
-   if(norm(r[0])===norm(b.club)||norm(r[0]).indexOf(norm(b.club)+' ')===0||norm(b.club).indexOf(norm(r[0]))===0)
+   if(norm(r[0])===bc||norm(r[0]).indexOf(bc+' ')===0||bc.indexOf(norm(r[0]))===0)
     out={name:r[0],division:d,pos:i+1,row:r};
   });});
   return out;

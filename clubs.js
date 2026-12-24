@@ -6,8 +6,8 @@
  /* English base text so the site translator renders every language. */
  function seasonEn(x){return String(x||'').replace(/Temporada/g,'Season').replace(/Edición/g,'Edition');}
  function compEn(x){return {'Liga clasificatoria':'Qualifying League','Play-off a Primera':'Promotion play-off to Premier','Play-off a Segunda':'Promotion play-off to Championship','Play-off a Championship':'Promotion play-off to Championship','Play-off a One':'Promotion play-off to One','Play-off a VPCL Two':'Promotion play-off to VPCL Two','Histórico VPCL':'VPCL history'}[x]||x;}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cp':'singuerlin cf','r c recreativo esports':'rc recreativo h','canateam esports':'canateam'};
- var canonicalDisplay={'black hawks':'Black Hawks','chile eu':'Chile EU'};
+ var aliases={'notinghan prisa':'nothingan prisa','nothingam prisas':'nothingan prisa','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks':'black hawks fc','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cf':'singuerlin cp','r c recreativo esports':'r c recreativo esports','rc recreativo h':'r c recreativo esports','canateam':'canateam esports','canateam esports':'canateam esports','aurum gold':'ave fenix','ave fenix fc':'ave fenix','golden lions':'golden lions fc','goldenlions fc':'golden lions fc','blacks owls fc':'black owls fc','vozka junior cf':'vozka juniors cf','troit1 fc':'troit1a lgf','troit1a':'troit1a lgf','moon wolf':'moon wolf esports','default':'vpcl default','vpcl defualt':'vpcl default','aguilas doradas':'aguilas doradas'};
+ var canonicalDisplay={'black hawks fc':'Black Hawks FC','chile eu':'Chile EU','ave fenix':'Ave Fénix','golden lions fc':'Golden Lions FC','singuerlin cp':'Singuerlin CP','troit1a lgf':'TroiT1A LGF','nothingan prisa':'Nothingan Prisa','moon wolf esports':'Moon Wolf eSports','canateam esports':'Canateam Esports','r c recreativo esports':'R.C Recreativo Esports','black owls fc':'Black Owls FC','vozka juniors cf':'Vozka Juniors CF','vpcl default':'VPCL Default'};
  function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';return name;}
  function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
@@ -52,7 +52,7 @@
  function findClub(key){
   var clubs=clubList(),n=norm(decodeURIComponent(key||'').replace(/-/g,' '));
   var current=clubs.filter(function(c){return canonical(c.name)===canonical(n)||slug(c.name)===key;})[0];
-  if(current)return current;
+  if(current){current.name=canonicalDisplay[canonical(current.name)]||current.name;return current;}
   /* Every TransferPlay club gets the same profile as a Temporada VI club,
      even if it is no longer in VI. Names are kept exactly as each source
      spells them; variants are not merged without verification. */
@@ -80,9 +80,9 @@
  }
  function sameClub(a,b){return canonical(a)===canonical(b);}
  function squadFor(club){
-  var target=norm(club.name);
+  var target=canonical(club.name);
   return (window.VPCL_PLAYER_BOTS||[]).filter(function(b){
-   var bc=norm(b.club); bc=aliases[bc]||bc;
+   var bc=canonical(b.club);
    return bc===target||target.indexOf(bc+' ')===0||target.indexOf(' '+bc)>=0||bc.indexOf(target)===0;
   }).sort(function(a,b){return (+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0)||(+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0);});
  }
@@ -164,7 +164,7 @@
  function matchesFor(club){
   var out=[]; if(!club.current)return out;
   (club.division.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
-   if(m[0]===club.name||m[2]===club.name)out.push({round:r.n,date:r.date||'',m:m});
+   if(sameClub(m[0],club.name)||sameClub(m[2],club.name))out.push({round:r.n,date:r.date||'',m:m});
   });});
   return out.reverse();
  }
@@ -292,7 +292,7 @@
   (club.division.rounds||[]).forEach(function(r){
    var m=/(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/.exec(r.date||'');
    if(!m)return;
-   if((r.matches||[]).some(function(x){return x[0]===club.name||x[2]===club.name;}))viDates.push('2026-'+months[m[1]]);
+   if((r.matches||[]).some(function(x){return sameClub(x[0],club.name)||sameClub(x[2],club.name);}))viDates.push('2026-'+months[m[1]]);
   });
   viDates.sort();
   if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
@@ -361,7 +361,7 @@
   var value=document.getElementById('club-elo-value'),meta=document.getElementById('club-elo-meta');
   if(!value||!window.fetch)return;
   var season=club.current?'Temporada VI':(club.latestSeason||'Temporada VI');
-  fetch('elo.json?v=20261222-elo-recalc').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+  fetch('elo.json?v=20261224-clubes-unidos').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
    var list=(data.seasons&&data.seasons[season])||data.clubs||[];
    var found=list.filter(function(c){return sameClub(c.club,club.name);})[0];
    var total=0,totalPlayed=0,seasonsCount=0;
@@ -444,6 +444,7 @@
    '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" title="Default club in Season VI">DEFAULT</span>':'')+'</h1>'+
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
+   (canonical(club.name)==='ave fenix'?'<p class="sub">Known as Aurum Gold in Season VI; back to Ave Fénix from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p></div>'+
    '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isDefaultClub(club)?'<p class="note">Default club in Season VI: no squad or bots pending.</p>':'<p class="note">EA Clubs squad still to load.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+

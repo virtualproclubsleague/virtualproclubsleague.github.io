@@ -73,6 +73,19 @@
   }
   function status(t){var e=$('auth-status');if(e)e.textContent=t;}
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  /* Registration WhatsApp groups, by country (Didac, 24 Dec 2026):
+     Spain gets the España inscription group, Italy the Italia one. */
+  var WA_ES='https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2';
+  var WA_IT='https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2';
+  function whatsappHTML(country){
+    var it=/ital/i.test(country||''),es=/spain|espa/i.test(country||'');
+    return '<section class="mycomps"><h3>Registration WhatsApp group</h3>'+
+      '<p class="note">Join the registration WhatsApp group for your country to complete your inscription.</p>'+
+      '<div class="cta" style="margin-top:10px">'+
+      (it?'':'<a class="btn small" href="'+WA_ES+'" target="_blank" rel="noopener">Join the VPCL España WhatsApp group</a>')+
+      (es?'':'<a class="btn small" href="'+WA_IT+'" target="_blank" rel="noopener">Join the VPCL Italia WhatsApp group</a>')+
+      '</div></section>';
+  }
   function mode(){
     var e=$('auth-mode'); if(!e)return;
     e.textContent=server?'Accounts server connected: your account, VPCL ID and EA link request are saved on the server.'
@@ -222,7 +235,7 @@
       '<span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
       (contacts.length?''+contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
-      myCompetitionsHTML(s)+
+      myCompetitionsHTML(s)+whatsappHTML(s.country)+
       '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
       '</p>';
   }
@@ -698,7 +711,7 @@
       var ident=window.__vpclIdentity?window.__vpclIdentity():{identityType:'ea'};
       if(!claimClub&&ident.displayId)eaId=ident.displayId;
       var extra={vpclId:cleanVpclId(pr.id),eaId:eaId,club:club||null,situation:situation,claimClub:claimClub,
-        positions:pr.positions||[],country:(($('reg-country')||{}).value||'').trim(),identityType:claimClub?'ea':(ident.identityType||'ea'),platform:ident.platform||'',platformId:ident.platformId||'',
+        positions:pr.positions||[],country:(($('reg-pais')||{}).value||'').trim(),identityType:claimClub?'ea':(ident.identityType||'ea'),platform:ident.platform||'',platformId:ident.platformId||'',
         platformState:ident.platformState||'',playerBotId:pr.playerBotId||'',botClub:pr.botClub||'',
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};

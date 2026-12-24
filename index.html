@@ -798,7 +798,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <article class="card"><h3>Inscripción gratuita</h3>
           <p>Apuntar un club no cuesta nada. La única vía de inscripción es el
           <a href="#register" style="color:var(--pink2);font-weight:700">registro de esta web</a>:
-          crea tu cuenta y tu club queda pendiente de aprobación del admin.</p></article>
+          crea tu cuenta y tu club queda pendiente de aprobación del admin.
+          Después entra en el <b>grupo de WhatsApp de inscripciones de VPCL España</b>:</p>
+          <p style="margin-top:12px"><a class="btn small" href="https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2" target="_blank" rel="noopener">Grupo de inscripciones · VPCL España</a></p></article>
       </div>
       <div class="grid3" style="margin-top:18px">
         <article class="card"><h3>Copa VPCL · calendario</h3>
@@ -1036,7 +1038,8 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <section class="block">
       <p class="eyebrow">Iscrizioni aperte · Stagione 1</p>
       <h2 class="title">Iscrizioni aperte — <em>Stagione 1</em></h2>
-      <p class="intro">Iscrizione gratuita, partite alle <b>22:20</b> e inizio il <b>25 gennaio 2027</b>, con gestione su <b>eProClubs</b>. Iscrizioni tramite il <a href="#register" style="color:var(--pink2);font-weight:700">registro di questo sito</a>; informazioni anche in DM su Instagram.</p>
+      <p class="intro">Iscrizione gratuita, partite alle <b>22:20</b> e inizio il <b>25 gennaio 2027</b>, con gestione su <b>eProClubs</b>. Iscrizioni tramite il <a href="#register" style="color:var(--pink2);font-weight:700">registro di questo sito</a>: dopo la registrazione entra nel <b>gruppo WhatsApp delle iscrizioni di VPCL Italia</b>; informazioni anche in DM su Instagram.</p>
+      <div class="cta" style="margin-bottom:22px"><a class="btn" href="https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2" target="_blank" rel="noopener">Gruppo iscrizioni WhatsApp · VPCL Italia</a></div>
       <div class="grid2">
         <article class="card"><h3>Statistiche in tempo reale</h3>
           <p>Statistiche in tempo reale e Squadra della settimana.</p></article>
@@ -1585,6 +1588,12 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           <div><label for="reg-phone">Phone number (optional)</label><input id="reg-phone" type="tel" autocomplete="tel" placeholder="+34 600 000 000"></div>
           <div><label for="reg-pais">Country</label><select id="reg-pais"><option>Spain</option><option>Italy</option><option>Other</option></select></div>
           <div><label for="reg-plataforma">Platform</label><select id="reg-plataforma"><option>PS5</option><option>Xbox Series X/S</option><option>PC</option><option>Crossplay / several</option></select></div>
+          <div style="grid-column:1/-1" id="reg-whatsapp-box"><label>Registration WhatsApp group</label>
+          <p class="fieldhint" id="reg-whatsapp-txt" style="margin:0 0 10px">After registering on this website, join the <b>VPCL España registration WhatsApp group</b> to complete your inscription.</p>
+          <div class="cta">
+            <a class="btn small" id="reg-wa-es" href="https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2" target="_blank" rel="noopener">Join the VPCL España WhatsApp group</a>
+            <a class="btn small" id="reg-wa-it" href="https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2" target="_blank" rel="noopener" hidden>Join the VPCL Italia WhatsApp group</a>
+          </div></div>
           <div style="grid-column:1/-1"><label for="reg-msg">Your registration summary (without your password)</label><textarea id="reg-msg" readonly></textarea>
           <p class="fieldhint">This summary stays on this page for you. Do not send personal data by Discord or Instagram DM: registration is completed here and approved by the admin.</p></div>
         </div>
@@ -1596,6 +1605,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <div class="reg-success" id="reg-success" hidden>
           <b id="reg-success-title">Card copied.</b>
           <p id="reg-success-txt"></p>
+          <p style="margin-top:12px"><b>Next step:</b> join your registration WhatsApp group to complete your inscription.</p>
+          <div class="cta" style="margin-top:10px">
+            <a class="btn small" id="reg-success-wa-es" href="https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2" target="_blank" rel="noopener">Join the VPCL España WhatsApp group</a>
+            <a class="btn small" id="reg-success-wa-it" href="https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2" target="_blank" rel="noopener" hidden>Join the VPCL Italia WhatsApp group</a>
+          </div>
         </div>
       </div>
     </form>
@@ -1621,7 +1635,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h2>Why we use it</h2>
     <p>To create and secure your VPCL account, review and approve the link between your EA ID and your club, assign Player/Manager roles, organise competitions, publish tables and results, prevent abuse, and answer your messages. The legal bases are your consent when you register, the steps needed to run the competition you asked to join, and VPCL's legitimate interest in keeping the league fair and secure.</p>
     <h2>Where it is stored</h2>
-    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects email sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
+    <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects email sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, WhatsApp (registration groups), EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
     <p><b>Private data, admin only:</b> your email and optional contacts (Discord, Twitter/X, Instagram, phone) are kept in a separate private area of the database protected by row-level security. Only you and Didac Mariscal — the <b>only website admin</b> — can access them. Mods cannot see your email or contacts, cannot change roles, VPCL IDs or bot assignments, and cannot edit the admin. Private data is never published, never included in the copyable registration summary and never stored in your browser's local storage.</p>
     <p><b>On your device:</b> your sign-in session for <b>this device only</b> (only your user id and Supabase access/refresh tokens, no email or contacts) is kept in <b>local storage</b> so you stay signed in on this phone/computer until you tap <b>Log out</b>; logging out ends only this device's session, never other devices or other players. Briefly during email confirmation, pending registration details are kept in sessionStorage. Local storage also keeps your cookie choice, a non-private on-device profile card (no email or contacts) and bot-claim marks. See the <a href="#cookies">Cookie Policy</a>.</p>
     <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link and email registration <b>pending approval</b>. Only Didac Mariscal, the only admin, verified on the server, can approve email registrations and links, verify platform IDs, grant Manager/Mod roles, edit or delete profiles and placeholders, and access private data. The admin panel tab is only shown to the admin role. Mods have limited permissions and never see private data.</p>
@@ -2858,7 +2872,10 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         '\nRole requested for the manager: Manager (granted by the admin)'+
         '\nSquad: '+(v('reg-plantilla')||'—')+' players';
       }
-      out.value+='\nCountry: '+v('reg-pais')+'\nPlatform: '+v('reg-plataforma');
+      out.value+='\nCountry: '+v('reg-pais')+'\nPlatform: '+v('reg-plataforma')+
+        (v('reg-pais')==='Italy'?'\nVPCL Italia registration WhatsApp group: https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2':
+         v('reg-pais')==='Spain'?'\nVPCL España registration WhatsApp group: https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2':
+         '\nVPCL España registration WhatsApp group: https://chat.whatsapp.com/L9NPZeDPBz0EmfilCF0f10?s=cl&p=a&iam=2\nVPCL Italia registration WhatsApp group: https://chat.whatsapp.com/HHNQOAPTKaGGm2nj3ENDiQ?s=cl&p=a&iam=2');
     }
     function setType(t){
       regType=t;
@@ -2974,7 +2991,9 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         el('reg-success-txt').textContent='Email: '+v('reg-email')+'. '+(regType==='player'?
           'Your VPCL ID is '+((profiles.filter(function(x){return normName(x.eaId)===normName(window.__vpclIdentity().displayId);})[0]||{}).id||'')+'. '+(window.__vpclIdentity().identityType==='platform'?'Your '+window.__vpclIdentity().platform+' ID is '+window.__vpclIdentity().platformId+' (pending admin verification, not verified automatically)':'Your player EA ID is '+(v('reg-nick')||''))+((v('reg-busca')==='I already have a club'&&v('reg-ea-club'))?((eaState.member===true?' is linked to ':' is pending linking to ')+v('reg-ea-club')):' · '+v('reg-busca')+', no club assigned')+' ('+eaState.status+') with the Player role. ':
           'The club '+(eaState.clubId?'is linked to EA Clubs':'is pending linking to EA Clubs')+' ('+eaState.status+'); the admin will grant the Manager role to its captain. ')+
-          'Registration is completed here, never by DM. Your password is never shared: keep it safe, it is your login.';
+          'Registration is completed here, never by DM. Then join your registration WhatsApp group below. Your password is never shared: keep it safe, it is your login.';
+        el('reg-success-wa-es').hidden=v('reg-pais')==='Italy';
+        el('reg-success-wa-it').hidden=v('reg-pais')==='Spain';
         success.hidden=false;
         success.scrollIntoView({behavior:'smooth',block:'center'});
       }
@@ -2982,6 +3001,15 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
         navigator.clipboard.writeText(out.value).then(done,function(){out.select();document.execCommand('copy');done();});
       }else{out.select();document.execCommand('copy');done();}
     });
+    function syncWhatsApp(){
+      var c=v('reg-pais');
+      el('reg-wa-es').hidden=c==='Italy';
+      el('reg-wa-it').hidden=c==='Spain';
+      el('reg-whatsapp-txt').innerHTML=c==='Italy'?
+        'After registering on this website, join the <b>VPCL Italia registration WhatsApp group</b> to complete your inscription.':
+        c==='Spain'?'After registering on this website, join the <b>VPCL España registration WhatsApp group</b> to complete your inscription.':
+        'After registering on this website, join the registration WhatsApp group for your country — <b>VPCL España</b> or <b>VPCL Italia</b> — to complete your inscription.';
+    }
     function syncSituation(){
       var has=v('reg-busca')==='I already have a club';
       el('reg-club-wrap').hidden=!has;
@@ -2989,6 +3017,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       eaPreview();gen();
     }
     el('reg-busca').addEventListener('change',syncSituation);
+    el('reg-pais').addEventListener('change',function(){syncWhatsApp();gen();});
     function syncIdentity(){
       var platform=window.__vpclIdentity().identityType==='platform';
       el('reg-ea-wrap').hidden=platform;
@@ -3010,7 +3039,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       }
       success.hidden=true;strength();eaPreview();gen();
     });
-    syncPos();strength();syncSituation();syncIdentity();
+    syncPos();strength();syncSituation();syncIdentity();syncWhatsApp();
   }
 })();
 
@@ -3077,7 +3106,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="players.js?v=20261223-bots-stats" defer></script>
 <script src="clubs.js?v=20261224-sin-aviso-logos" defer></script>
 <script src="player-profile.js?v=20261224-elo-sin-datos" defer></script>
-<script src="auth.js?v=20261222-auth-movil-fix1" defer></script>
+<script src="auth.js?v=20261224-whatsapp-inscripciones" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){

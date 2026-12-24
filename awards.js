@@ -153,27 +153,41 @@
     { pos: 'EI', line: 'FWD' }, { pos: 'DC', line: 'FWD' },
     { pos: 'ED', line: 'FWD' }
   ];
-  /* Best XI (4-3-3), Didac's exact criterion: a player only enters
-     a slot if they played at least minMatches (3 for TOTW) in that
-     SAME exact position in the period, ordered by their average
-     rating in those matches. 1 match wide + 2 in midfield never
-     competes as a winger against 3 matches wide. If nobody meets
-     the criterion in a position the slot stays empty and says so;
-     it is never filled by lowering the criterion. The admin can
-     correct it by hand. */
+  /* Best XI (4-3-3), Didac's exact criterion with his cascade:
+     first, players who played the 3 matches of the week in that
+     SAME exact position compete, ordered by the average rating of
+     those 3. Only if nobody in that position has 3 do the players
+     with 2 matches in that same position compete, ordered by the
+     average of those 2, and the UI marks that they entered with 2
+     because nobody had 3. Never down to 1 match. 1 match wide + 2
+     in midfield never competes as a winger against 3 (or 2) wide.
+     If nobody has even 2 in a position the slot stays empty and
+     says so; the admin can correct it by hand. For TOTS the same
+     exact-position rule applies with its proportional minimum and
+     no cascade below it. */
   function pickTeam(rows, minMatches) {
     var need = minMatches || 3;
-    var pool = positionAggregate(rows).filter(function (a) {
-      return a.matches >= need;
-    }).sort(compareAgg);
+    var tiers = need === 3 ? [3, 2] : [need];
+    var all = positionAggregate(rows).sort(compareAgg);
     var used = {};
     return SLOTS.map(function (slot, i) {
-      var pick = pool.filter(function (a) {
-        return !used[a.ea_id.toLowerCase()] && a.position === slot.pos;
-      })[0] || null;
-      if (pick) used[pick.ea_id.toLowerCase()] = 1;
+      var pick = null, tier = null;
+      for (var t = 0; t < tiers.length && !pick; t++) {
+        pick = all.filter(function (a) {
+          return !used[a.ea_id.toLowerCase()] && a.position === slot.pos &&
+            a.matches >= tiers[t] &&
+            (t === 0 || a.matches < tiers[t - 1]);
+        })[0] || null;
+        if (pick) tier = tiers[t];
+      }
+      if (pick) {
+        used[pick.ea_id.toLowerCase()] = 1;
+        pick = Object.assign({}, pick, {
+          entered_with: tier, fallback: tier < need
+        });
+      }
       return { slot: i, pos: slot.pos, line: slot.line, player: pick,
-        filled: false, need: need };
+        filled: false, need: need, tier: tier };
     });
   }
   function potmMinimum(matchdaysInMonth) {
@@ -350,9 +364,12 @@
                   (p.ratings && p.ratings.length
                     ? ' · ratings ' + p.ratings.map(fmt).join(' / ') : '')
                 : 'corrected') +
+              (p.fallback ? ' · entered with 2 matches: nobody had 3 in this position' : '') +
               (p.corrected ? ' · corrected by admin' : '') + '</span>'
-              : '<b>Empty</b><span>No player with ' + (s.need || 3) +
-              ' match(es) in this exact position</span>') +
+              : '<b>Empty</b><span>' + (s.need === 3
+              ? 'No player with 3 or 2 matches in this exact position'
+              : 'No player with ' + s.need + ' match(es) in this exact position') +
+              '</span>') +
             '</div>';
         }).join('') + '</div>';
       }).join('') + '</div>';
@@ -388,9 +405,11 @@
       'in a position a player must have played the 3 matches that week in that ' +
       'exact position, ordered by the average of those 3 ratings (all 3 shown). ' +
       'Whoever played 1 match wide and 2 in midfield does not compete as a winger ' +
-      'against whoever played 3 wide. If nobody has 3 matches in a position, that ' +
-      'slot says so and stays empty; the criterion is never lowered silently and ' +
-      'the admin can correct it by hand. POTW: best average rating playing the 3 ' +
+      'against whoever played 3 wide. Cascade (Didac): only if nobody in that ' +
+      'position has 3 do the players with 2 matches in that same position compete, ' +
+      'by the average of those 2, marked “entered with 2 matches: nobody had 3”. ' +
+      'Never down to 1 match. If nobody has even 2, that slot says so and stays ' +
+      'empty; the admin can correct it by hand. POTW: best average rating playing the 3 ' +
       'matches of the week. POTM: best average rating in the calendar month ' +
       '(Europe/Madrid) in one same position, with the proportional minimum shown ' +
       'on the page. TOTS: best XI over the season, each slot with the proportional ' +
@@ -555,7 +574,9 @@
       '</h3><p class="note">Didac criterion: best ratings over the 3 matches ' +
       'of the week played in the same exact position (average of the 3, all 3 ' +
       'shown). 1 match wide and 2 in midfield does not compete as a winger ' +
-      'against 3 matches wide. A position with nobody on 3 matches stays empty.</p>' +
+      'against 3 matches wide. Only if nobody in a position has 3 do players ' +
+      'with 2 matches in that position compete, marked as entered with 2; never ' +
+      '1 match. A position with nobody on 2 stays empty.</p>' +
       teamHTML(pickTeam(weekRows, 3),
         'totw:' + compSlug + ':' + slug(weekKey), weekAggs) +
       '<h3 class="subhead">POTW · Player of the Week</h3>' +

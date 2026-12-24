@@ -1248,6 +1248,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <!-- ================= CALENDAR (EN) ================= -->
 <section class="view" id="view-calendar" lang="en"><div class="wrap">
   <section class="block">
+    <h3 class="subhead">Season VII · Automatic EA results</h3>
+    <p class="note">Fixtures are reported automatically from EA after each match, with full player stats. The admin can correct any result.</p>
+    <div id="ea-live-results"><p class="note">Loading fixtures…</p></div>
     <h3 class="subhead">Latest Results</h3>
     <div id="cal-latest"></div>
     <div class="hero"><h1>ALL MATCHDAYS</h1></div>
@@ -1434,6 +1437,22 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <button class="btn ghost" type="button" id="adm-apply">Change role and copy</button>
       <button class="btn ghost" type="button" id="adm-from-reg">Use current registration</button>
     </div>
+    <h3 class="subhead">Automatic EA matches · fixtures and corrections</h3>
+    <p class="note">Create the fixture with both EA club IDs and kickoff (Europe/Madrid). Between 22:00 and 23:00 the sync reads the match directly from EA, checks both rivals and the time, and stores the result with every player stat. Your correction below always wins over EA.</p>
+    <form id="ea-fixture-form" class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div><label for="ea-fx-home">Home club</label><input id="ea-fx-home" list="vpcl-clubs" required placeholder="Doom Reapers"></div>
+      <div><label for="ea-fx-away">Away club</label><input id="ea-fx-away" list="vpcl-clubs" required placeholder="Golden Lions FC"></div>
+      <div><label for="ea-fx-home-id">Home EA club ID</label><input id="ea-fx-home-id" required inputmode="numeric" placeholder="41941"></div>
+      <div><label for="ea-fx-away-id">Away EA club ID</label><input id="ea-fx-away-id" required inputmode="numeric" placeholder="30833"></div>
+      <div><label for="ea-fx-when">Kickoff (Madrid)</label><input id="ea-fx-when" type="datetime-local" required value="2027-01-18T22:20"></div>
+      <div><label for="ea-fx-comp">Competition / division</label><input id="ea-fx-comp" value="Premier"></div>
+      <div><label for="ea-fx-season">Season</label><input id="ea-fx-season" value="VII"></div>
+      <div><label for="ea-fx-round">Matchday</label><input id="ea-fx-round" placeholder="J1"></div>
+      <div><label for="ea-fx-type">EA match type</label><select id="ea-fx-type"><option value="friendlyMatch">Friendly (VPCL league matches)</option><option value="leagueMatch">EA league</option><option value="playoffMatch">EA playoff</option></select></div>
+      <div style="align-self:end;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save fixture</button><button class="btn ghost" type="button" id="ea-sync-now">Sync EA now</button></div>
+    </form>
+    <p class="note" id="ea-admin-status" role="status"></p>
+    <div id="ea-admin-list"></div>
     <h3 class="subhead">Pre-created profiles and club placeholders</h3>
     <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
@@ -3130,6 +3149,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="clubs.js?v=20261224-bracket-lineas" defer></script>
 <script src="player-profile.js?v=20261224-mantenimiento" defer></script>
 <script src="auth.js?v=20261224-mantenimiento" defer></script>
+<script src="ea-live.js?v=20261224-ea-auto" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){

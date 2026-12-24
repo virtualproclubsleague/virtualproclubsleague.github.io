@@ -7,11 +7,17 @@ and ELO can go negative. Output: elo.json with per-season rankings,
 the latest season (VI) as the main ranking and its weekly rises."""
 import json, re, pathlib, unicodedata, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ALIASES = {"black hawks fc": "black hawks", "chile": "chile eu", "troi1a": "troit1a lgf"}
-DISPLAY = {"black hawks": "Black Hawks", "chile eu": "Chile EU"}
+ALIASES = {"black hawks fc": "black hawks", "chile": "chile eu", "troi1a": "troit1a lgf",
+           # Mundillo clasificatoria spellings of the same clubs
+           "doom reapers tv": "doom reapers", "singuerlin cp": "singuerlin cf",
+           "r.c recreativo esports": "rc recreativo h", "canateam esports": "canateam"}
+DISPLAY = {"black hawks": "Black Hawks", "chile eu": "Chile EU", "doom reapers": "Doom Reapers",
+           "singuerlin cf": "SINGUERLIN CF", "rc recreativo h": "RC Recreativo H",
+           "canateam": "Canateam", "ave fenix fc": "AVE FENIX FC"}
 SEASON_ORDER = ["Temporada I","Temporada II","Temporada III","Temporada IV","Temporada V","Temporada VI"]
 def norm(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().strip().lower()
+    n = " ".join(n.split())
     return ALIASES.get(n, n)
 def load(name, html):
     return json.loads(re.search(r"var " + name + r" = (\[.*?\]);\n", html, re.S).group(1))

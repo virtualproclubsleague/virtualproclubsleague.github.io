@@ -218,7 +218,7 @@
      "elo": 56
     },
     {
-     "club": "AVE  FENIX  FC",
+     "club": "AVE FENIX FC",
      "gain": 14,
      "elo": 76
     },
@@ -304,104 +304,104 @@
     {
      "club": "-",
      "gain": 52,
-     "elo": -51
+     "elo": -55
     },
     {
-     "club": "MALAKITO FC",
+     "club": "Malakito FC",
      "gain": 36,
-     "elo": -23
+     "elo": -14
     },
     {
      "club": "Tamaraceite eS",
      "gain": 32,
-     "elo": 173
+     "elo": 170
     },
     {
-     "club": "Bl4ck Arrow",
-     "gain": 30,
-     "elo": 2
+     "club": "BL4CK ARROW",
+     "gain": 29,
+     "elo": 18
     },
     {
      "club": "Verdiblanco FC",
-     "gain": 26,
-     "elo": -2
+     "gain": 28,
+     "elo": 3
     },
     {
-     "club": "Axia Esports",
-     "gain": 23,
-     "elo": 105
+     "club": "Axia eSports",
+     "gain": 22,
+     "elo": 127
     },
     {
-     "club": "AVE  FENIX  FC",
-     "gain": 20,
-     "elo": 118
+     "club": "AVE FENIX FC",
+     "gain": 19,
+     "elo": 134
     },
     {
      "club": "Blacks Owls FC",
      "gain": 18,
-     "elo": 187
+     "elo": 182
     },
     {
-     "club": "Cordoba Legends",
+     "club": "Córdoba Legends",
      "gain": 8,
-     "elo": 76
+     "elo": 89
     },
     {
-     "club": "LEIPZIG eSports",
-     "gain": 7,
-     "elo": 6
+     "club": "Bahia Down",
+     "gain": 6,
+     "elo": 29
     }
    ],
    "fallers": [
     {
      "club": "Juncazo",
      "gain": -46,
-     "elo": 38
+     "elo": 48
     },
     {
      "club": "Blessed Club",
      "gain": -38,
-     "elo": -27
+     "elo": -18
     },
     {
      "club": "Doom Reapers",
-     "gain": -28,
-     "elo": 210
+     "gain": -29,
+     "elo": 232
     },
     {
      "club": "Green Legacy",
      "gain": -25,
-     "elo": 40
+     "elo": 35
     },
     {
      "club": "Outcast eSports",
      "gain": -21,
-     "elo": -148
+     "elo": -134
     },
     {
      "club": "RacingMadrid",
      "gain": -20,
-     "elo": -107
+     "elo": -112
     },
     {
      "club": "LaTribuFC",
      "gain": -20,
-     "elo": 14
+     "elo": 10
     },
     {
      "club": "Real Murcia CFT",
-     "gain": -20,
-     "elo": -45
+     "gain": -19,
+     "elo": -50
     },
     {
      "club": "VPCL Default",
-     "gain": -16,
-     "elo": -357
+     "gain": -14,
+     "elo": -371
     },
     {
      "club": "Diablos FC",
      "gain": -10,
-     "elo": 166
+     "elo": 163
     }
    ]
   },
@@ -508,7 +508,7 @@
      "elo": -147
     },
     {
-     "club": "AVE  FENIX  FC",
+     "club": "AVE FENIX FC",
      "gain": -14,
      "elo": 66
     }
@@ -625,7 +625,7 @@
   }
  },
  "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), moves every match by 40*(score-expected), weighted by rival difficulty, can go negative",
- "matches": 2719,
+ "matches": 2823,
  "season": "Temporada VI",
  "clubs": [
   {
@@ -1366,7 +1366,7 @@
     "played": 24
    },
    {
-    "club": "AVE  FENIX  FC",
+    "club": "AVE FENIX FC",
     "elo": 76,
     "played": 33
    },
@@ -1479,88 +1479,118 @@
   "Temporada IV": [
    {
     "club": "Doom Reapers",
-    "elo": 210,
-    "played": 33
+    "elo": 232,
+    "played": 41
    },
    {
     "club": "Blacks Owls FC",
-    "elo": 187,
+    "elo": 182,
     "played": 29
    },
    {
     "club": "Tamaraceite eS",
-    "elo": 173,
+    "elo": 170,
     "played": 29
    },
    {
     "club": "Diablos FC",
-    "elo": 166,
+    "elo": 163,
     "played": 27
    },
    {
-    "club": "AVE  FENIX  FC",
-    "elo": 118,
-    "played": 29
+    "club": "AVE FENIX FC",
+    "elo": 134,
+    "played": 37
    },
    {
-    "club": "Axia Esports",
-    "elo": 105,
-    "played": 31
+    "club": "Axia eSports",
+    "elo": 127,
+    "played": 39
+   },
+   {
+    "club": "Black Hawks",
+    "elo": 121,
+    "played": 8
    },
    {
     "club": "Kaishin eSports",
-    "elo": 93,
-    "played": 31
+    "elo": 118,
+    "played": 39
    },
    {
-    "club": "Cordoba Legends",
-    "elo": 76,
-    "played": 31
+    "club": "Córdoba Legends",
+    "elo": 89,
+    "played": 39
    },
    {
-    "club": "Green Legacy",
-    "elo": 40,
-    "played": 29
+    "club": "Nox Gaming",
+    "elo": 65,
+    "played": 8
+   },
+   {
+    "club": "Moon Wolf eSports",
+    "elo": 63,
+    "played": 8
+   },
+   {
+    "club": "Canateam",
+    "elo": 61,
+    "played": 8
+   },
+   {
+    "club": "Chile EU",
+    "elo": 60,
+    "played": 9
+   },
+   {
+    "club": "Maldicion Dacci",
+    "elo": 57,
+    "played": 8
    },
    {
     "club": "Juncazo",
-    "elo": 38,
+    "elo": 48,
+    "played": 29
+   },
+   {
+    "club": "Green Legacy",
+    "elo": 35,
     "played": 29
    },
    {
     "club": "Bahia Down",
-    "elo": 33,
+    "elo": 29,
     "played": 29
+   },
+   {
+    "club": "BL4CK ARROW",
+    "elo": 18,
+    "played": 35
    },
    {
     "club": "LaTribuFC",
-    "elo": 14,
+    "elo": 10,
     "played": 29
    },
    {
-    "club": "LEIPZIG eSports",
-    "elo": 6,
-    "played": 27
-   },
-   {
-    "club": "Bl4ck Arrow",
-    "elo": 2,
-    "played": 27
+    "club": "RC Recreativo H",
+    "elo": 9,
+    "played": 8
    },
    {
     "club": "Verdiblanco FC",
-    "elo": -2,
-    "played": 28
+    "elo": 3,
+    "played": 36
+   },
+   {
+    "club": "LEIPZIG eSports",
+    "elo": 3,
+    "played": 27
    },
    {
     "club": "KAFETEROS FC",
-    "elo": -5,
+    "elo": -3,
     "played": 2
-   },
-   {
-    "club": "Inter España",
-    "elo": -9,
-    "played": 27
    },
    {
     "club": "Mariau Fc",
@@ -1568,9 +1598,14 @@
     "played": 2
    },
    {
-    "club": "MSFS eSports",
+    "club": "Inter España",
+    "elo": -13,
+    "played": 27
+   },
+   {
+    "club": "Malakito FC",
     "elo": -14,
-    "played": 1
+    "played": 39
    },
    {
     "club": "Plaza Del Pino ",
@@ -1578,53 +1613,83 @@
     "played": 1
    },
    {
-    "club": "Chile EU",
-    "elo": -22,
-    "played": 1
-   },
-   {
-    "club": "MALAKITO FC",
-    "elo": -23,
-    "played": 31
-   },
-   {
     "club": "Blessed Club",
-    "elo": -27,
+    "elo": -18,
     "played": 28
    },
    {
-    "club": "Real Murcia CFT",
-    "elo": -45,
-    "played": 26
+    "club": "Sneeky eSports",
+    "elo": -27,
+    "played": 8
    },
    {
-    "club": "-",
-    "elo": -51,
-    "played": 26
+    "club": "New Project",
+    "elo": -32,
+    "played": 8
    },
    {
     "club": "SINGUERLIN CF",
+    "elo": -45,
+    "played": 35
+   },
+   {
+    "club": "Real Murcia CFT",
+    "elo": -50,
+    "played": 26
+   },
+   {
+    "club": "Los Borderlines",
+    "elo": -54,
+    "played": 8
+   },
+   {
+    "club": "-",
     "elo": -55,
-    "played": 27
+    "played": 26
+   },
+   {
+    "club": "Real Slayers",
+    "elo": -66,
+    "played": 8
+   },
+   {
+    "club": "DaPeakyBlinders",
+    "elo": -80,
+    "played": 8
+   },
+   {
+    "club": "MSFS eSports",
+    "elo": -92,
+    "played": 6
+   },
+   {
+    "club": "TroiT1A LGF",
+    "elo": -105,
+    "played": 8
    },
    {
     "club": "RacingMadrid",
-    "elo": -107,
+    "elo": -112,
     "played": 28
+   },
+   {
+    "club": "La Perla Turca",
+    "elo": -124,
+    "played": 8
    },
    {
     "club": "Outcast eSports",
-    "elo": -148,
-    "played": 28
+    "elo": -134,
+    "played": 36
    },
    {
     "club": "VPCL Default",
-    "elo": -357,
-    "played": 53
+    "elo": -371,
+    "played": 64
    },
    {
     "club": "Default",
-    "elo": -393,
+    "elo": -396,
     "played": 83
    }
   ],
@@ -1695,7 +1760,7 @@
     "played": 29
    },
    {
-    "club": "AVE  FENIX  FC",
+    "club": "AVE FENIX FC",
     "elo": 66,
     "played": 28
    },

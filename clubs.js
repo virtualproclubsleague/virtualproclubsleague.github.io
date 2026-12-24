@@ -1,9 +1,9 @@
 /* Club profiles: intro/ELO, players with C/MG roles, honours, crest history and progress. */
 (function(){
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
- function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+ function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();}
  function slug(x){return norm(x).replace(/ /g,'-');}
- var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella'};
+ var aliases={'notinghan prisa':'nothingam prisas','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks fc':'black hawks','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cp':'singuerlin cf','r c recreativo esports':'rc recreativo h','canateam esports':'canateam'};
  var canonicalDisplay={'black hawks':'Black Hawks','chile eu':'Chile EU'};
  function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';return name;}
  function canonical(x){var n=norm(x);return aliases[n]||n;}
@@ -202,7 +202,7 @@
      competition, "Supercopa VPCL", so both names count as one title. */
   function compName(comp){return comp==='Supercopa'?'Supercopa VPCL':comp;}
   (window.ARCHIVE||[]).forEach(function(a){
-   if(/^Play-off/.test(a.comp))return; /* promotion is progress, not a trophy */
+   if(/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria')return; /* promotion/qualifying is progress, not a trophy */
    if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:titleSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
   });
   if(club.current&&club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});

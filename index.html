@@ -714,8 +714,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <p class="intro">Cada club con <b>su propio escudo</b>: Temporadas I–V desde <b>TransferPlay</b>,
       la plataforma oficial de esas temporadas, y Temporada VI desde <b>EAFC Stats</b>.
       Dentro de cada división y torneo, al elegir temporada, la clasificación y los partidos
-      muestran el escudo que cada club tenía en esa competición. Si un club no tenía escudo
-      en la plataforma, aparece solo con su nombre, sin inventar ninguno.</p>
+      muestran el escudo que cada club tenía en esa competición.</p>
       <h3 class="subhead">Palmarés · Ganadores de competiciones principales I–VI</h3>
       <p class="intro">Solo las cinco divisiones, la Copa VPCL y la Supercopa VPCL. Solo estos ganadores suman como <b>títulos</b> en el palmarés; ninguna competición más es principal.</p>
       <div class="tablewrap">
@@ -781,12 +780,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <span class="hist-count" id="hist-count"></span>
       </div>
       <div class="histgrid" id="hist-clubs"></div>
-      <p class="note" style="margin-top:16px">Sin escudo verificado en su plataforma, solo nombre:
-      <b>THE EXPEND4BLES</b>, <b>TroiT1 FC</b>, <b>DaPeakyBlinders</b>, <b>ShadON FC</b>,
-      <b>dictaadores cf</b> y <b>Rayo de lucero2</b> en TransferPlay. Fuentes:
+      <p class="note" style="margin-top:16px">Fuentes:
       <a href="https://transferplay.app/en/organizations/vpcl-espana-1" target="_blank" rel="noopener">TransferPlay · VPCL España</a>
-      y <a href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">EAFC Stats · VPCL</a>,
-      escudos revisados el 19 de diciembre de 2026.</p>
+      y <a href="https://eafcstats.es/organizer/vpcl" target="_blank" rel="noopener">EAFC Stats · VPCL</a>.</p>
     </section>
 
     <section class="block">
@@ -3079,7 +3075,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261223-bots-stats" defer></script>
-<script src="clubs.js?v=20261224-tournament-subcompeticion" defer></script>
+<script src="clubs.js?v=20261224-sin-aviso-logos" defer></script>
 <script src="player-profile.js?v=20261224-elo-sin-datos" defer></script>
 <script src="auth.js?v=20261222-auth-movil-fix1" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

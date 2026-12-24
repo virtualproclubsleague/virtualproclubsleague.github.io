@@ -243,6 +243,33 @@
       link: ['#register', 'Open Register / Sign in']
     },
     {
+      id: 'squad-size',
+      q: 'How many players must my squad have?',
+      keys: ['cuantos jugadores plantilla', 'minimo plantilla', 'maximo plantilla',
+        '12 jugadores', '25 jugadores', 'limite plantilla', 'squad size',
+        'how many players', 'quanti giocatori rosa', 'plantilla minimo', 'cuantos jugadores', 'inscritos', 'jugadores debe tener'],
+      a: 'Your registered squad must have a minimum of 12 and a maximum of 25 registered players (normativa v2.1, point 2.2). As manager you are responsible for checking that your squad respects those limits and that every player meets the participation requirements before playing an official match. Count only real registered players of your club for Season VII: historical Season II–VI bots are history and do not count as your registered squad, and only registered players can receive contracts.',
+      source: 'Normativa v2.1, point 2.2',
+      link: ['#profile', 'Open my profile']
+    },
+    {
+      id: 'transfers',
+      q: 'How do signings and departures work?',
+      keys: ['fichajes', 'fichar jugador', 'dar de baja', 'baja jugador', 'cambio club',
+        'cambiar de club', 'mercado', 'signings', 'transfers', 'departure',
+        'leave club', 'lasciare club', 'trasferimento', 'mercado cerrado',
+        'mercado abierto'],
+      a: 'How to sign and release players, step by step:\n' +
+        '1. The player must be registered on this website with their own exact EA ID and meet the eligibility requirements before playing an official match. Keep your registered squad between 12 and 25 players.\n' +
+        '2. To leave one VPCL club and join another, the departure must be processed through the manager or official representative of the club being left, and VPCL España must authorise it first (normativa v2.1, point 2.3). Do not field the player for the new club before that authorisation.\n' +
+        '3. Changing club without that authorisation means one full month without playing official VPCL matches.\n' +
+        '4. Nobody may change club to dodge, reduce or avoid a pending sanction.\n' +
+        '5. Once authorised and registered with the new club, the new manager sends them contracts like any registered player; only an accepted contract for that match lets them play.\n' +
+        'Ask Didac through the official channel to process and authorise each departure before the player plays for the new club.',
+      source: 'Normativa v2.1, points 2.2–2.3',
+      link: ['#profile', 'Open my profile']
+    },
+    {
       id: 'whatsapp',
       q: 'Which WhatsApp group do players join?',
       keys: ['whatsapp', 'grupo whatsapp', 'grupo inscripciones', 'registration group'],
@@ -254,7 +281,7 @@
 
   var FALLBACK = 'I do not have a verified answer for that in the website help, so I will not invent one. ' +
     'I can help with: how to register, player profile, manager profile, sending contracts, ' +
-    'club socials, the 999 contracts, historical bots, and why matches do not need reporting. ' +
+    'club socials, the 999 contracts, historical bots, squad size 12-25, signings and departures, and why matches do not need reporting. ' +
     'For anything else, or a concrete case about your club, ask Didac through the official channel.';
 
   var SANCTION = 'I cannot decide sanctions, claims or concrete cases, and the website never sanctions anyone on its own. ' +
@@ -315,7 +342,7 @@
   function render(box, me) {
     box.hidden = false;
     var faqs = ['register', 'player-profile', 'manager-profile', 'send-contracts',
-                'report-match', 'socials', 'not-in-squad', 'captcha'];
+                'report-match', 'socials', 'squad-size', 'transfers', 'not-in-squad', 'captcha'];
     box.innerHTML =
       '<p class="eyebrow">Manager help chat</p>' +
       '<h2>How does the website work?</h2>' +

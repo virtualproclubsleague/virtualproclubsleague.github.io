@@ -113,6 +113,7 @@
     var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
     document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
     document.querySelectorAll('.auth-logout-btn').forEach(function(out){out.hidden=!session();});
+    if(!isAdmin&&liveTimer){clearInterval(liveTimer);liveTimer=null;}
   }
   /* Per-device session: each phone/computer keeps its OWN Supabase session
      (access + rotating refresh token) in this browser's localStorage, so
@@ -446,7 +447,147 @@
       });
     });
   }
-  var queueCache=[],queueMe=null,queueBound=false;
+  var queueCache=[],queueMe=null,queueBound=false,attemptsCache=[],attemptsError='',liveTimer=null,lastPendingCount=null;
+  function attemptKey(){
+    try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+    return 'att-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+  }
+  /* Log every registration step so Didac sees people TRYING to register,
+     even when captcha/signup/email confirmation stops them before a profile
+     exists. Fire-and-forget: never block or break registration, never send
+     the password. Rows are admin-only readable (RLS). */
+  function logRegistrationAttempt(key,extra,email,status,error){
+    if(!server||!key)return;
+    var row={attempt_key:key,status:status,email:email||null,ea_id:extra.eaId||null,
+      club:extra.club||null,situation:extra.situation||null,country:extra.country||null,
+      positions:extra.positions||[],identity_type:extra.identityType||null,
+      platform:extra.platform||null,platform_id:extra.platformId||null,
+      platform_state:extra.platformState||null,claim_club:!!extra.claimClub,
+      player_bot_id:extra.playerBotId||null,bot_id:extra.botId||null,
+      discord:extra.discord||null,twitter:extra.twitter||null,
+      instagram:extra.instagram||null,phone:extra.phone||null,
+      error:error?String(error).slice(0,500):null,
+      source_url:String(location.href||'').slice(0,500)};
+    sb('/rest/v1/registration_attempts',{method:'POST',noAuth:true,
+      headers:{Prefer:'return=minimal'},body:JSON.stringify(row)}).catch(function(){});
+  }
+  function fmtWhen(x){
+    if(!x)return '—';
+    try{return new Date(x).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+    catch(e){return String(x).slice(0,16).replace('T',' ');}
+  }
+  function renderLiveSummary(){
+    var box=$('adm-live-summary'); if(!box)return;
+    var dayAgo=Date.now()-864e5;
+    var recent=attemptsCache.filter(function(a){return new Date(a.created_at).getTime()>=dayAgo;});
+    var byStatus=function(st){return attemptsCache.filter(function(a){return a.status===st;}).length;};
+    var pending=queueCache.filter(function(p){return p.link_state==='Pending approval';}).length;
+    var unapproved=queueCache.filter(function(p){return !p.email_approved;}).length;
+    box.innerHTML='<b>Live registrations</b> · updated '+esc(fmtWhen(new Date().toISOString()))+
+      '<br>Attempts (24 h): <b>'+recent.length+'</b> · Trying now: <b>'+byStatus('Trying')+'</b>'+
+      ' · Captcha pending: <b>'+byStatus('Captcha pending')+'</b> · Failed: <b>'+byStatus('Failed')+'</b>'+
+      ' · Email confirmation pending: <b>'+byStatus('Email confirmation pending')+'</b>'+
+      '<br>Profiles pending approval: <b>'+pending+'</b> · Registration not approved: <b>'+unapproved+'</b>'+
+      ' · Total profiles: <b>'+queueCache.length+'</b>'+
+      (attemptsError?'<br><span style="color:#ffb3c8">Registration attempts are not active yet in Supabase: run supabase/registration-attempts-2026-12-24.sql in the SQL Editor. Profiles below still work.</span>':'');
+  }
+  function renderAttempts(){
+    var box=$('adm-attempts'); if(!box||!queueMe||queueMe.role!=='admin')return Promise.resolve();
+    return sb('/rest/v1/registration_attempts?select=*&order=created_at.desc&limit=300')
+    .then(function(rows){
+      attemptsError='';attemptsCache=rows||[];
+      /* One card per attempt: latest step wins, full step history shown. */
+      var groups={},order=[];
+      attemptsCache.forEach(function(a){
+        if(!groups[a.attempt_key]){groups[a.attempt_key]={latest:a,steps:[]};order.push(a.attempt_key);}
+        groups[a.attempt_key].steps.push(a);
+      });
+      if(!order.length){box.innerHTML='<p class="note" style="margin:0">No registration attempts yet. When someone starts registering, they will appear here live — even if captcha, signup or email confirmation stops them.</p>';renderLiveSummary();return;}
+      box.innerHTML=order.slice(0,100).map(function(key){
+        var g=groups[key],a=g.latest;
+        var steps=g.steps.slice().reverse().map(function(s){return esc(fmtWhen(s.created_at))+' · '+esc(s.status)+(s.error?' · '+esc(s.error):'');}).join('<br>');
+        return '<article class="qitem" data-attempt="'+esc(a.id)+'"><div class="qitem-head"><b>'+esc(a.ea_id||a.platform_id||a.email||'Registration attempt')+'</b>'+
+        '<span class="statebadge '+(a.status==='Account created'||a.status==='Approved'?'ok':a.status==='Failed'||a.status==='Rejected'?'no':'')+'">'+esc(a.status)+'</span>'+
+        '<span class="note">'+esc(fmtWhen(a.created_at))+'</span></div>'+
+        '<p>'+(a.email?'Email: '+esc(a.email)+' · ':'')+(a.club?'Club: <b style="color:#fff">'+esc(a.club)+'</b>':esc(a.situation||'Looking for a club'))+
+        ((a.positions&&a.positions.length)?'<br>Positions: '+esc(a.positions.join(' · ')):'')+
+        (a.error?'<br><span style="color:#ffb3c8">'+esc(a.error)+'</span>':'')+
+        '<br><span class="note">'+steps+'</span></p>'+
+        '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px">'+
+        field('Status','status',a.status,{options:['Trying','Captcha pending','Submitted','Email confirmation pending','Account created','Failed','Approved','Rejected','Ignored']})+
+        field('Email','email',a.email)+field('EA ID','ea_id',a.ea_id)+field('Club','club',a.club)+
+        field('Situation','situation',a.situation||'Looking for a club',{options:['Looking for a club','I already have a club','Just registering']})+
+        field('Positions (comma separated)','positions',(a.positions||[]).join(', '))+
+        field('Country','country',a.country)+field('Discord','discord',a.discord)+
+        field('Twitter/X','twitter',a.twitter)+field('Instagram','instagram',a.instagram)+
+        field('Phone','phone',a.phone)+
+        field('Identity type','identity_type',a.identity_type||'ea',{options:['ea','platform']})+
+        field('Platform','platform',a.platform||'',{options:['','PSN','Xbox','Steam','Origin','Epic','Nintendo']})+
+        field('Platform ID','platform_id',a.platform_id)+
+        field('Platform state','platform_state',a.platform_state||'Not applicable',{options:['Not applicable','Pending verification','Verified','Rejected']})+
+        field('Claim club','claim_club',a.claim_club?'true':'false',{options:['false','true']})+
+        field('Player pre-created profile','player_bot_id',a.player_bot_id)+
+        field('Club placeholder','bot_id',a.bot_id)+
+        field('Error','error',a.error)+field('Source URL','source_url',a.source_url)+
+        field('Admin notes','admin_notes',a.admin_notes,{textarea:true})+
+        '</div><div class="qactions">'+
+        '<button type="button" data-aact="save">Save all fields</button>'+
+        '<button type="button" class="accept" data-aact="approve">Mark approved</button>'+
+        '<button type="button" class="reject" data-aact="reject">Mark rejected</button>'+
+        '<button type="button" data-aact="ignore">Ignore</button>'+
+        '<button type="button" class="reject" data-aact="delete">Delete attempt</button>'+
+        '</div></article>';
+      }).join('');
+      box.querySelectorAll('[data-attempt]').forEach(function(card){
+        var id=card.dataset.attempt;
+        card.querySelectorAll('[data-aact]').forEach(function(b){
+          b.addEventListener('click',function(){
+            var act=b.dataset.aact;
+            if(act==='delete'){
+              if(!window.confirm('Delete this registration attempt?'))return;
+              sb('/rest/v1/registration_attempts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}})
+                .then(function(){status('Registration attempt deleted.');return renderAttempts();})
+                .catch(function(e){status('Delete failed: '+e.message);});return;
+            }
+            var patch={updated_at:new Date().toISOString()};
+            if(act==='approve')patch.status='Approved';
+            else if(act==='reject')patch.status='Rejected';
+            else if(act==='ignore')patch.status='Ignored';
+            else card.querySelectorAll('[data-f]').forEach(function(inp){
+              var k=inp.dataset.f,v=inp.value.trim();
+              if(k==='positions')patch[k]=v?v.split(',').map(function(x){return x.trim();}).filter(Boolean):[];
+              else if(k==='claim_club')patch[k]=(v==='true');
+              else patch[k]=v||null;
+            });
+            sb('/rest/v1/registration_attempts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)})
+              .then(function(){status('Registration attempt saved.');return renderAttempts();})
+              .catch(function(e){status('Save failed: '+e.message);});
+          });
+        });
+      });
+      renderLiveSummary();
+    }).catch(function(e){
+      attemptsError=e.message||'not active';attemptsCache=[];
+      box.innerHTML='<p class="note" style="margin:0">Registration attempts table is not active yet in Supabase. Run <b>supabase/registration-attempts-2026-12-24.sql</b> in the SQL Editor; then people trying to register will appear here live. Profiles below already work.</p>';
+      renderLiveSummary();
+    });
+  }
+  function startLiveAdmin(){
+    if(liveTimer)clearInterval(liveTimer);
+    liveTimer=setInterval(function(){
+      if(!queueMe||queueMe.role!=='admin'||document.hidden)return;
+      var panel=$('adm-panel'); if(!panel||panel.hidden)return;
+      /* Never overwrite fields Didac is editing. */
+      if(panel.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+      renderAttempts();
+      sb('/rest/v1/profiles?select=id,link_state,email_approved&order=created_at.desc&limit=1000')
+      .then(function(rows){
+        var pending=(rows||[]).filter(function(p){return p.link_state==='Pending approval';}).length;
+        if(lastPendingCount!==null&&pending!==lastPendingCount)renderServerQueue(queueMe);
+        lastPendingCount=pending;
+      }).catch(function(){});
+    },15000);
+  }
   function field(label,name,value,opts){
     opts=opts||{};
     var dis=opts.disabled?' disabled':'';
@@ -469,11 +610,17 @@
       if(filter==='pending'&&pr.link_state!=='Pending approval')return false;
       if(filter==='approved'&&pr.link_state!=='Approved')return false;
       if(filter==='rejected'&&pr.link_state!=='Rejected')return false;
+      if(filter==='unapproved'&&pr.email_approved)return false;
+      if(filter==='platform'&&pr.platform_state!=='Pending verification')return false;
       if(filter==='mods'&&pr.role!=='Mod')return false;
       if(filter==='managers'&&pr.role!=='Manager')return false;
       return !term||JSON.stringify(pr).toLowerCase().indexOf(term)>-1;
     });
     if(!rows.length){q.innerHTML='<p class="note" style="margin:0">No profiles match.</p>';return;}
+    rows=rows.slice().sort(function(a,b){
+      var rank=function(p){return p.link_state==='Pending approval'?0:p.link_state==='Rejected'?2:1;};
+      return rank(a)-rank(b)||String(b.created_at||'').localeCompare(String(a.created_at||''));
+    });
     var shown=rows.slice(0,200);
     q.innerHTML=(rows.length>shown.length?'<p class="note">Showing first '+shown.length+' of '+rows.length+' profiles. Use search/filter to narrow down.</p>':'')+shown.map(function(pr){
       var self=pr.id===queueMe.id, targetAdmin=pr.role==='admin';
@@ -482,11 +629,14 @@
       '<span class="statebadge '+(pr.link_state==='Approved'?'ok':pr.link_state==='Rejected'?'no':'')+'">'+esc(pr.link_state)+'</span>'+
       '<span class="statebadge '+(pr.email_approved?'ok':'')+'">'+(pr.email_approved?'Registration approved':'Registration not approved')+'</span>'+
       '<span class="rolebadge '+(pr.role==='Manager'||pr.role==='Mod'||targetAdmin?'manager':'player')+'">'+esc(targetAdmin?'Admin (only Didac)':pr.role)+'</span></div>'+
-      '<p>'+(isAdmin&&pr.email?'Email: '+esc(pr.email)+' · ':'')+(pr.created_at?' · Registered: '+esc(String(pr.created_at).slice(0,10)):'')+
+      '<p>'+(isAdmin&&pr.email?'Email: '+esc(pr.email)+' · ':'')+(pr.created_at?' · Registered: '+esc(fmtWhen(pr.created_at)):'')+
       (pr.club?'<br>Club: <b style="color:#fff">'+esc(pr.club)+'</b>':'<br>'+esc(pr.situation||'Looking for a club'))+
       ((pr.positions&&pr.positions.length)?'<br>Positions: '+esc(pr.positions.join(' · ')):'')+'</p>'+
       '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px">'+
       (isAdmin?field('Email (profile)','email',pr.email,{disabled:locked}):'')+
+      field('Auth user ID','id',pr.id,{disabled:true})+
+      field('Registration approved','email_approved',pr.email_approved?'true':'false',{options:['false','true'],disabled:locked})+
+      field('Approved at (ISO)','email_approved_at',pr.email_approved_at,{disabled:locked})+
       field('VPCL ID','vpcl_id',pr.vpcl_id,{disabled:!isAdmin||locked})+
       field('EA ID','ea_id',pr.ea_id,{disabled:locked})+
       field('Club','club',pr.club,{disabled:locked})+
@@ -541,6 +691,7 @@
             var k=inp.dataset.f,v=inp.value.trim();
             if(k==='positions')patch[k]=v?v.split(',').map(function(x){return x.trim();}).filter(Boolean):[];
             else if(k==='ea_stats'){try{patch[k]=v?JSON.parse(v):null;}catch(e){patch.__badStats=true;}}
+            else if(k==='email_approved')patch[k]=(v==='true');
             else patch[k]=v||null;
           });
           if(patch.__badStats){status('Statistics must be valid JSON.');return;}
@@ -618,10 +769,10 @@
       var r=$('adm-refresh');if(r)r.addEventListener('click',function(){renderServerQueue(queueMe);});
     }
     return (function fetchAll(off,acc){
-      return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.asc&limit=1000&offset='+off)
+      return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.desc&limit=1000&offset='+off)
         .then(function(rows){acc=acc.concat(rows||[]);
           return (rows&&rows.length===1000&&acc.length<10000)?fetchAll(off+1000,acc):acc;});
-    })(0,[]).then(function(rows){queueCache=rows||[];if(queueMe.role!=='admin'){renderQueueRows();renderPlaceholders();return;}return sb('/rest/v1/rpc/admin_private_data',{method:'POST',body:'{}'}).then(function(priv){var byId={};(priv||[]).forEach(function(x){byId[x.id]=x;});queueCache.forEach(function(pr){Object.assign(pr,byId[pr.id]||{});});}).catch(function(){}).then(function(){renderQueueRows();renderPlaceholders();});}).catch(function(e){status('Could not load profiles: '+e.message);});
+    })(0,[]).then(function(rows){queueCache=rows||[];lastPendingCount=queueCache.filter(function(p){return p.link_state==='Pending approval';}).length;if(queueMe.role!=='admin'){renderQueueRows();renderPlaceholders();return;}renderAttempts();startLiveAdmin();return sb('/rest/v1/rpc/admin_private_data',{method:'POST',body:'{}'}).then(function(priv){var byId={};(priv||[]).forEach(function(x){byId[x.id]=x;});queueCache.forEach(function(pr){Object.assign(pr,byId[pr.id]||{});});}).catch(function(){}).then(function(){renderQueueRows();renderPlaceholders();renderLiveSummary();});}).catch(function(e){status('Could not load profiles: '+e.message);});
   }
   function login(){
     var email=($('auth-email').value||'').trim(),pw=$('auth-pass').value||'';
@@ -712,7 +863,10 @@
         botId:claimClub?(pr.botId||(window.__vpclBotId?window.__vpclBotId(club):null)):null,
         discord:pr.discord||(($('reg-discord')||{}).value||'').trim(),twitter:pr.twitter||(($('reg-twitter')||{}).value||'').trim(),instagram:pr.instagram||(($('reg-instagram')||{}).value||'').trim(),phone:pr.phone||(($('reg-phone')||{}).value||'').trim(),eaStats:club?(pr.eaStats||null):null};
       if(server){
-        if(!requireCaptcha('register'))return;
+        var attKey=attemptKey();
+        logRegistrationAttempt(attKey,extra,email,'Trying','');
+        if(!requireCaptcha('register')){logRegistrationAttempt(attKey,extra,email,'Captcha pending','Captcha not completed');return;}
+        logRegistrationAttempt(attKey,extra,email,'Submitted','');
         var sbody=JSON.stringify(Object.assign({email:email,password:pw},
           captchaBody({},'register')));
         resetCaptcha('register');
@@ -721,14 +875,15 @@
           var user=j.user||j,token=j.access_token;
           if(!token){
             try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
+            logRegistrationAttempt(attKey,extra,email,'Email confirmation pending','');
             status('Account created. Confirm your email, then sign in above: your VPCL ID and EA link request will be saved then.');
             return null;
           }
           setSession({id:user.id,email:email,access_token:token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});
           try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
           return serverProfile({id:user.id,email:email,access_token:token});
-        }).then(function(s){if(s){setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
-        .catch(function(e){status('Server account failed: '+e.message+'. Check your details and try again.');});
+        }).then(function(s){if(s){logRegistrationAttempt(attKey,extra,email,'Account created','');setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
+        .catch(function(e){logRegistrationAttempt(attKey,extra,email,'Failed',e.message);status('Server account failed: '+e.message+'. Check your details and try again.');});
       }else{status('Accounts server required. Private account data is never stored on this device.');}
     },50);
   });

@@ -588,12 +588,210 @@
       }).catch(function(){});
     },15000);
   }
+  /* Club autocomplete for every admin card (profiles, registration
+     attempts and placeholders): as Didac types letters in the Club field,
+     the VPCL clubs containing those letters load underneath and tapping
+     one fills the exact club name. Current Season VI clubs come first,
+     then historical clubs; matching ignores accents and case, so "fenix"
+     finds Ave Fénix and "aguilas" finds Águilas Doradas. Free text is
+     still allowed: nothing forces picking from the list. */
+  var clubSuggestCache=null,clubSuggestSig='',clubSuggestPicking=false;
+  function clubSuggestNorm(x){
+    return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  function clubSuggestNames(){
+    var sig=[(window.DIVISIONS||[]).length,(window.ARCHIVE||[]).length,
+      (window.TOURNAMENTS||[]).length,
+      (document.getElementById('vpcl-clubs')||{options:[]}).options.length].join('/');
+    if(clubSuggestCache&&sig===clubSuggestSig)return clubSuggestCache;
+    var seen={},out=[];
+    function add(name,current){
+      name=String(name==null?'':name).trim();
+      var key=clubSuggestNorm(name);
+      if(!name||name==='—'||name==='-'||key==='default'||key==='vpcl default'||key==='vpcl defualt')return;
+      /* Old spellings Didac merged away never come back as suggestions:
+         typing the old name finds the canonical club instead. */
+      var canonical={'aurum gold':'Ave Fénix','notinghan prisa':'Nothingan Prisa',
+        'nothingam prisas':'Nothingan Prisa','golden lions':'Golden Lions FC','golden lions fc fc':'Golden Lions FC',
+        'black hawks':'Black Hawks FC','black owls':'Black Owls FC',
+        'blacks owls fc':'Black Owls FC','singuerlin':'Singuerlin CP',
+        'singuerlin cf':'Singuerlin CP','troit1':'TroiT1A LGF',
+        'troit1 fc':'TroiT1A LGF','troit1a':'TroiT1A LGF',
+        'moon wolf':'Moon Wolf eSports','canateam':'Canateam Esports',
+        'canateam esports esports':'Canateam Esports',
+        'axia esports':'Axia Esports','drakotitans':'Drakotitans CF',
+        'malakito':'Malakito FC','venus':'Venus Esports',
+        'vozka juniors':'Vozka Juniors CF','vozka junior cf':'Vozka Juniors CF',
+        'chile':'Chile EU'}[key];
+      var alias=key;
+      if(canonical)name=canonical;
+      key=clubSuggestNorm(name);
+      if(seen[key]){
+        if(current)seen[key].current=true;
+        if(seen[key].keys.indexOf(alias)<0)seen[key].keys.push(alias);
+        return;
+      }
+      var row={name:name,current:!!current,key:key,keys:[key]};
+      if(alias!==key)row.keys.push(alias);
+      seen[key]=row;out.push(row);
+    }
+    (window.DIVISIONS||[]).forEach(function(d){
+      (d.table||[]).forEach(function(r){add(r&&r[0],true);});
+    });
+    var dl=document.getElementById('vpcl-clubs');
+    if(dl)Array.prototype.forEach.call(dl.options||[],function(o){add(o.value,true);});
+    (window.ARCHIVE||[]).forEach(function(a){
+      (a.teams||[]).forEach(function(t){add(t,false);});
+      (a.tables||[]).forEach(function(t){(t||[]).forEach(function(r){add(r&&r[1],false);});});
+      add(a.champion,false);
+    });
+    (window.TOURNAMENTS||[]).forEach(function(t){
+      (t.seasons||[]).forEach(function(se){
+        (se.teams||[]).forEach(function(x){add(typeof x==='string'?x:x&&x.name,!!se.current);});
+        (se.tables||[]).forEach(function(tb){(tb||[]).forEach(function(r){
+          add(Array.isArray(r)?r[1]:(r&&(r.club||r.name)),!!se.current);});});
+        add(se.champion,!!se.current);
+      });
+    });
+    /* Seed old-name aliases even when the source data already carries
+       only the canonical name (Aurum Gold -> Ave Fénix, etc.). */
+    [['aurum gold','Ave Fénix'],['notinghan prisa','Nothingan Prisa'],
+     ['nothingam prisas','Nothingan Prisa'],['golden lions','Golden Lions FC'],
+     ['black hawks','Black Hawks FC'],['singuerlin','Singuerlin CP'],
+     ['troit1','TroiT1A LGF'],['moon wolf','Moon Wolf eSports'],
+     ['canateam','Canateam Esports'],['chile','Chile EU']].forEach(function(pair){
+      var row=seen[clubSuggestNorm(pair[1])];
+      if(row&&row.keys.indexOf(pair[0])<0)row.keys.push(pair[0]);
+    });
+    clubSuggestCache=out;clubSuggestSig=sig;
+    return out;
+  }
+  function clubSuggestMatches(query){
+    var q=clubSuggestNorm(query);
+    if(!q)return [];
+    return clubSuggestNames().map(function(c){
+      var best=null;
+      (c.keys||[c.key]).forEach(function(k){
+        var at=k.indexOf(q);
+        if(at<0)return;
+        var rank=at===0?0:(k.charAt(at-1)===' '?1:2);
+        if(!best||rank<best.rank||(rank===best.rank&&at<best.at))best={rank:rank,at:at};
+      });
+      if(!best)return null;
+      return {name:c.name,current:c.current,rank:best.rank,at:best.at};
+    }).filter(Boolean).sort(function(a,b){
+      return a.rank-b.rank||(b.current-a.current)||a.at-b.at||
+        a.name.localeCompare(b.name,'es');
+    });
+  }
+  function closeClubSuggest(input){
+    var box=input&&input.parentNode&&input.parentNode.querySelector('.club-suggest');
+    if(box)box.remove();
+    if(input)input.setAttribute('aria-expanded','false');
+  }
+  function showClubSuggest(input){
+    if(!input||input.disabled)return;
+    var label=input.closest('label');if(!label)return;
+    closeClubSuggest(input);
+    var q=input.value.trim();
+    if(!q)return;
+    var matches=clubSuggestMatches(q);
+    var box=document.createElement('div');
+    box.className='club-suggest notranslate';box.setAttribute('translate','no');
+    box.setAttribute('role','listbox');
+    box.style.cssText='position:absolute;left:0;right:0;top:100%;z-index:60;'+
+      'margin-top:4px;max-height:264px;overflow:auto;border:1px solid #ff005f;'+
+      'border-radius:12px;background:#14141d;box-shadow:0 14px 34px rgba(0,0,0,.55);padding:6px';
+    if(!matches.length){
+      box.innerHTML='<div style="padding:9px 10px;color:#c9c9d4;font-size:14px">'+
+        'No VPCL club with “'+esc(q)+'” — you can still save it as written.</div>';
+    }else{
+      box.innerHTML=matches.slice(0,12).map(function(m,i){
+        return '<button type="button" role="option" aria-selected="'+(i===0?'true':'false')+'" '+
+          'data-club-suggest="'+esc(m.name)+'" style="display:flex;justify-content:space-between;'+
+          'gap:10px;width:100%;text-align:left;padding:10px;border:0;border-radius:9px;'+
+          'background:'+(i===0?'rgba(255,0,95,.16)':'transparent')+';color:#fff;font:inherit;cursor:pointer">'+
+          '<span>'+esc(m.name)+'</span>'+
+          (m.current?'<small style="color:#ff7aa8;white-space:nowrap">Season VI</small>':'')+
+          '</button>';
+      }).join('')+(matches.length>12?
+        '<div style="padding:7px 10px;color:#9a9aad;font-size:13px">'+matches.length+
+        ' clubs match — keep typing to narrow it down.</div>':'');
+    }
+    label.appendChild(box);
+    input.setAttribute('aria-expanded','true');
+    box.querySelectorAll('[data-club-suggest]').forEach(function(btn){
+      var pick=function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        input.value=btn.dataset.clubSuggest;
+        closeClubSuggest(input);
+        clubSuggestPicking=true;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        clubSuggestPicking=false;
+        input.focus();
+      };
+      btn.addEventListener('pointerdown',pick);
+      btn.addEventListener('click',pick);
+    });
+  }
+  document.addEventListener('input',function(e){
+    var input=e.target;
+    if(!clubSuggestPicking&&input&&input.matches&&input.matches('input[data-f="club"]'))showClubSuggest(input);
+  });
+  document.addEventListener('focusin',function(e){
+    var input=e.target;
+    if(input&&input.matches&&input.matches('input[data-f="club"]')&&input.value.trim())
+      showClubSuggest(input);
+  });
+  document.addEventListener('keydown',function(e){
+    var input=e.target;
+    if(!input||!input.matches||!input.matches('input[data-f="club"]'))return;
+    var label=input.closest('label');
+    var btns=label?Array.prototype.slice.call(label.querySelectorAll('[data-club-suggest]')):[];
+    if(e.key==='Escape'){closeClubSuggest(input);return;}
+    if(!btns.length)return;
+    var active=btns.filter(function(b){return b.getAttribute('aria-selected')==='true';})[0]||btns[0];
+    var idx=btns.indexOf(active);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      idx=(idx+(e.key==='ArrowDown'?1:-1)+btns.length)%btns.length;
+      btns.forEach(function(b,i){
+        b.setAttribute('aria-selected',i===idx?'true':'false');
+        b.style.background=i===idx?'rgba(255,0,95,.16)':'transparent';
+      });
+      btns[idx].scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'){
+      e.preventDefault();
+      input.value=active.dataset.clubSuggest;
+      closeClubSuggest(input);
+      clubSuggestPicking=true;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      clubSuggestPicking=false;
+    }
+  });
+  document.addEventListener('pointerdown',function(e){
+    document.querySelectorAll('.club-suggest').forEach(function(box){
+      var label=box.closest('label');
+      if(label&&!label.contains(e.target)){
+        var input=label.querySelector('input[data-f="club"]');
+        closeClubSuggest(input);
+      }
+    });
+  },true);
   function field(label,name,value,opts){
     opts=opts||{};
     var dis=opts.disabled?' disabled':'';
     if(opts.options)return '<label>'+esc(label)+'<select data-f="'+name+'"'+dis+'>'+opts.options.map(function(o){
       return '<option value="'+esc(o)+'"'+(String(value||'')===o?' selected':'')+'>'+esc(o||'—')+'</option>';}).join('')+'</select></label>';
     if(opts.textarea)return '<label style="grid-column:1/-1">'+esc(label)+'<textarea data-f="'+name+'" rows="3"'+dis+'>'+esc(value||'')+'</textarea></label>';
+    if(name==='club')return '<label style="position:relative;display:block">'+esc(label)+
+      '<input data-f="club" class="notranslate" translate="no" value="'+esc(value||'')+'"'+dis+
+      ' autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox"'+
+      ' aria-autocomplete="list" aria-expanded="false"'+
+      ' placeholder="Start typing: VPCL clubs appear"></label>';
     return '<label>'+esc(label)+'<input data-f="'+name+'" value="'+esc(value||'')+'"'+dis+'></label>';
   }
   function patchProfile(id,patch,msg){

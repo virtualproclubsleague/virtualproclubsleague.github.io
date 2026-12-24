@@ -257,7 +257,10 @@
     '4-4-2':[['POR'],['LI','DFC','DFC','LD'],['MI','MC','MC','MD'],['DC','DC']]};
   function renderManagerClub(s){
     var box=$('manager-club'); if(!box)return;
-    if(!s||!s.club){box.hidden=true;box.innerHTML='';return;}
+    /* Squad/lineup block is the manager's only. A Player with a club
+       must not see or edit it (club_lineups RLS already blocked saving
+       on the server; the block itself is now hidden too). */
+    if(!s||!s.club||s.role!=='Manager'){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
     box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
     var clubQ=encodeURIComponent(s.club);

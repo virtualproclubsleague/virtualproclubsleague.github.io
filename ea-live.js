@@ -1,7 +1,10 @@
 /* VPCL automatic EA results. Public list reads Supabase vpcl_results +
    vpcl_ea_match_players (filled by the ea-sync Edge Function reading EA
    directly). Admin block (inside #adm-panel, only visible to Didac) creates
-   fixtures, triggers sync and corrects scores; corrections win over EA. */
+   VPCL fixtures only (always EA friendlyMatch, only VPCL matches),
+   triggers sync and enters or changes any result by hand -- draws
+   included, even when EA never reports the match. The manual result is
+   stored on the fixture, wins over EA and sync never overwrites it. */
 (function () {
   'use strict';
   var cfg = window.VPCL_SUPABASE || {};
@@ -54,7 +57,8 @@
         box.innerHTML = rows.map(function (r) {
           var played = r.home_score != null && r.away_score != null;
           var score = played ? r.home_score + '–' + r.away_score : 'vs';
-          var corrected = r.manual_locked || (r.ea_home_score != null &&
+          var manual = !!r.is_manual_result;
+          var corrected = manual || r.manual_locked || (r.ea_home_score != null &&
             (r.home_score !== r.ea_home_score || r.away_score !== r.ea_away_score));
           return '<article class="step" style="margin-bottom:10px">' +
             '<p style="margin:0"><b class="notranslate">' + esc(r.home_club) + '</b> ' +
@@ -62,7 +66,8 @@
             '<b class="notranslate">' + esc(r.away_club) + '</b></p>' +
             '<p class="note" style="margin:4px 0 0">' + esc(r.competition) +
             (r.matchday ? ' · ' + esc(r.matchday) : '') + ' · ' + esc(when(r.scheduled_at)) +
-            ' · ' + esc(r.status) + (corrected ? ' · corrected by admin' : '') +
+            ' · ' + esc(r.status) +
+            (manual ? ' · manual result by admin' : corrected ? ' · corrected by admin' : '') +
             (r.ea_match_id ? ' · EA match ' + esc(r.ea_match_id) : '') + '</p>' +
             (r.ea_match_id
               ? '<button class="btn ghost small" type="button" data-ea-stats="' +
@@ -124,49 +129,118 @@
     sb('/rest/v1/vpcl_results?order=scheduled_at.desc&limit=60&select=*')
       .then(function (rows) {
         list.innerHTML = (rows || []).map(function (r) {
+          var played = r.home_score != null && r.away_score != null;
+          var manual = !!r.is_manual_result;
+          var homeVal = r.manual_home_score != null ? r.manual_home_score
+            : (r.home_score != null ? r.home_score : '');
+          var awayVal = r.manual_away_score != null ? r.manual_away_score
+            : (r.away_score != null ? r.away_score : '');
+          var statusVal = r.manual_status ||
+            (['reported', 'confirmed', 'corrected', 'void', 'default'].indexOf(r.status) > -1
+              ? r.status : 'reported');
           return '<article class="step" style="margin-bottom:10px">' +
-            '<p style="margin:0"><b class="notranslate">' + esc(r.home_club) + '</b> vs ' +
+            '<p style="margin:0"><b class="notranslate">' + esc(r.home_club) + '</b> ' +
+            '<b style="color:var(--pink2)">' +
+            esc(played ? r.home_score + '–' + r.away_score : 'vs') + '</b> ' +
             '<b class="notranslate">' + esc(r.away_club) + '</b> · ' + esc(when(r.scheduled_at)) +
-            ' · ' + esc(r.status) + (r.ea_match_id ? ' · EA ' + esc(r.ea_home_score) + '–' +
-              esc(r.ea_away_score) + ' (match ' + esc(r.ea_match_id) + ')' : ' · no EA match yet') + '</p>' +
-            (r.ea_match_id
-              ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">' +
-                '<label>Home<input type="number" min="0" style="width:70px" data-ov-home value="' +
-                esc(r.home_score == null ? '' : r.home_score) + '"></label>' +
-                '<label>Away<input type="number" min="0" style="width:70px" data-ov-away value="' +
-                esc(r.away_score == null ? '' : r.away_score) + '"></label>' +
-                '<label>Status<select data-ov-status>' +
-                ['reported', 'confirmed', 'corrected', 'void', 'default'].map(function (s) {
-                  return '<option' + (r.status === s ? ' selected' : '') + '>' + s + '</option>';
-                }).join('') + '</select></label>' +
-                '<label>Note<input data-ov-note value="' + esc(r.admin_note || '') + '"></label>' +
-                '<button class="btn small" type="button" data-ov-save="' + esc(r.ea_match_id) +
-                '">Save correction</button></div>'
-              : '') + '</article>';
+            ' · ' + esc(r.status) +
+            (manual ? ' · manual result' : '') +
+            (r.ea_match_id ? ' · EA ' + esc(r.ea_home_score) + '–' +
+              esc(r.ea_away_score) + ' (match ' + esc(r.ea_match_id) + ')'
+              : ' · no EA match yet') + '</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">' +
+            '<label>Home<input type="number" min="0" step="1" inputmode="numeric" ' +
+            'style="width:70px" data-manual-home value="' + esc(homeVal) + '"></label>' +
+            '<label>Away<input type="number" min="0" step="1" inputmode="numeric" ' +
+            'style="width:70px" data-manual-away value="' + esc(awayVal) + '"></label>' +
+            '<label>Status<select data-manual-status>' +
+            ['reported', 'confirmed', 'corrected', 'void', 'default'].map(function (st) {
+              return '<option' + (statusVal === st ? ' selected' : '') + '>' + st + '</option>';
+            }).join('') + '</select></label>' +
+            '<label>Note<input data-manual-note value="' +
+            esc(r.manual_note || r.admin_note || '') + '"></label>' +
+            '<button class="btn small" type="button" data-manual-save="' + esc(r.fixture_id) +
+            '">Save manual result</button>' +
+            '<button class="btn ghost small" type="button" data-manual-clear="' +
+            esc(r.fixture_id) + '"' + (manual ? '' : ' disabled') +
+            '>Clear manual result</button></div>' +
+            '<p class="note" data-manual-msg role="status" style="margin:6px 0 0">' +
+            (manual
+              ? 'Manual result saved: it wins over EA and sync will not overwrite it. ' +
+                'Clear it to go back to the EA result (or no result).'
+              : 'You can enter or change this result by hand, draw included ' +
+                '(2–2, 0–0…), even if EA never reports the match.') +
+            '</p></article>';
         }).join('') || '<p class="note">No fixtures yet. Add the first one above.</p>';
-        list.querySelectorAll('[data-ov-save]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var card = btn.closest('article');
-            var patch = {
-              override_home_score: parseInt(card.querySelector('[data-ov-home]').value, 10),
-              override_away_score: parseInt(card.querySelector('[data-ov-away]').value, 10),
-              override_status: card.querySelector('[data-ov-status]').value,
-              admin_note: card.querySelector('[data-ov-note]').value || null,
-              manual_locked: true
-            };
-            sb('/rest/v1/vpcl_ea_matches?ea_match_id=eq.' + encodeURIComponent(btn.dataset.ovSave), {
-              method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch)
-            }).then(function () {
-              adminStatus('Correction saved. It wins over EA and sync will not overwrite it.');
-              renderAdmin(); renderPublic();
-            }).catch(function (e) { adminStatus('Save failed: ' + e.message); });
-          });
+        list.querySelectorAll('[data-manual-save]').forEach(function (btn) {
+          btn.addEventListener('click', function () { saveManual(btn, false); });
+        });
+        list.querySelectorAll('[data-manual-clear]').forEach(function (btn) {
+          btn.addEventListener('click', function () { saveManual(btn, true); });
         });
       })
       .catch(function (e) {
         list.innerHTML = '<p class="note">EA tables not active yet (' + esc(e.message) +
           '). Run supabase/ea-auto-matches-2026-12-24.sql in Supabase first.</p>';
       });
+  }
+  function saveManual(btn, clear) {
+    var card = btn.closest('article');
+    var msg = card.querySelector('[data-manual-msg]');
+    function say(t) { if (msg) msg.textContent = t; adminStatus(t); }
+    var fixtureId = clear ? btn.dataset.manualClear : btn.dataset.manualSave;
+    var patch;
+    if (clear) {
+      if (!window.confirm('Clear the manual result? The EA result (or no result) ' +
+          'will be shown again.')) return;
+      patch = {
+        manual_home_score: null, manual_away_score: null, manual_status: null,
+        manual_note: null, manual_locked: false,
+        manual_updated_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+    } else {
+      var homeRaw = card.querySelector('[data-manual-home]').value.trim();
+      var awayRaw = card.querySelector('[data-manual-away]').value.trim();
+      if (!homeRaw || !awayRaw) {
+        say('Enter both scores to save a manual result — a draw counts too ' +
+          '(2–2, 0–0). One score on its own is not saved.');
+        return;
+      }
+      if (!/^\d+$/.test(homeRaw) || !/^\d+$/.test(awayRaw)) {
+        say('Scores must be whole numbers, 0 or more. Nothing was saved.');
+        return;
+      }
+      patch = {
+        manual_home_score: parseInt(homeRaw, 10),
+        manual_away_score: parseInt(awayRaw, 10),
+        manual_status: card.querySelector('[data-manual-status]').value,
+        manual_note: card.querySelector('[data-manual-note]').value.trim() || null,
+        manual_locked: true,
+        manual_updated_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+    }
+    btn.disabled = true;
+    sb('/rest/v1/vpcl_fixtures?id=eq.' + encodeURIComponent(fixtureId), {
+      method: 'PATCH', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(patch)
+    }).then(function (rows) {
+      if (!rows || !rows.length) {
+        throw new Error('no fixture was updated (check you are signed in as admin)');
+      }
+      say(clear
+        ? 'Manual result cleared. The EA result (or no result) is shown again.'
+        : 'Manual result saved: ' + patch.manual_home_score + '–' +
+          patch.manual_away_score + '. It wins over EA and sync will not overwrite it.');
+      renderAdmin(); renderPublic();
+    }).catch(function (e) {
+      btn.disabled = false;
+      say(/manual_/.test(e.message)
+        ? 'Manual results are not active in the database yet: run ' +
+          'supabase/manual-results-2026-12-25.sql in Supabase first. (' + e.message + ')'
+        : 'Save failed: ' + e.message);
+    });
   }
   function bindAdmin() {
     var form = document.getElementById('ea-fixture-form');
@@ -196,7 +270,8 @@
           scheduled_at: whenLocal.toISOString(),
           home_club: v('ea-fx-home'), away_club: v('ea-fx-away'),
           home_ea_club_id: v('ea-fx-home-id'), away_ea_club_id: v('ea-fx-away-id'),
-          ea_match_type: v('ea-fx-type') || 'friendlyMatch'
+          // VPCL matches only: always EA friendlyMatch, only VPCL matches.
+          ea_match_type: 'friendlyMatch'
         })
       }).then(function () {
         adminStatus('Fixture saved. EA sync will report it automatically in its window.');

@@ -43,6 +43,48 @@
     return null;
   }
   function rowLine(r) { return lineOf(r.ea_position) || lineOf(r.contract_position); }
+  var POS_ALIAS = { GK: 'POR', GOALKEEPER: 'POR', LB: 'LI', LWB: 'LI',
+    RB: 'LD', RWB: 'LD', CB: 'DFC', LCB: 'DFC', RCB: 'DFC',
+    CDM: 'MCD', LDM: 'MCD', RDM: 'MCD', CM: 'MC', LCM: 'MC', RCM: 'MC',
+    LM: 'MI', RM: 'MD', CAM: 'MCO', LAM: 'MCO', RAM: 'MCO',
+    LW: 'EI', LF: 'EI', RW: 'ED', RF: 'ED', ST: 'DC', CF: 'DC',
+    LS: 'DC', RS: 'DC' };
+  function exactPosition(r) {
+    var raw = String(r.ea_position || r.contract_position || '')
+      .trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return POS_ALIAS[raw] || raw || null;
+  }
+  /* Per player AND exact position: Didac's TOTW criterion is the best
+     ratings over the 3 matches played in the SAME position that week.
+     1 match wide + 2 in midfield does not compete as a winger. */
+  function positionAggregate(rows) {
+    var by = {};
+    (rows || []).forEach(function (r) {
+      var pos = exactPosition(r);
+      if (!pos || !r.ea_id) return;
+      var k = String(r.ea_id).toLowerCase() + '|' + pos;
+      var a = by[k] || (by[k] = {
+        ea_id: r.ea_id, vpcl_id: r.vpcl_id || null, club: r.club,
+        position: pos, matches: 0, rating_sum: 0, ratings: [],
+        goals: 0, assists: 0, red_cards: 0, saves: 0,
+        clean_sheets: 0, gk_matches: pos === 'POR' ? 0 : 0, mvps: 0,
+        last_at: ''
+      });
+      a.matches++; a.rating_sum += num(r.rating); a.ratings.push(num(r.rating));
+      a.goals += num(r.goals); a.assists += num(r.assists);
+      a.red_cards += num(r.red_cards); a.saves += num(r.saves);
+      if (pos === 'POR') { a.gk_matches++; if (r.clean_sheet) a.clean_sheets++; }
+      if (String(r.scheduled_at || '') >= a.last_at) {
+        a.last_at = String(r.scheduled_at || ''); a.club = r.club;
+      }
+    });
+    return Object.keys(by).map(function (k) {
+      var a = by[k];
+      a.avg_rating = a.matches ? a.rating_sum / a.matches : 0;
+      a.main_line = lineOf(a.position);
+      return a;
+    });
+  }
   function num(x) { var n = Number(x); return isFinite(n) ? n : 0; }
 
   /* Match MVP order: rating, EA man of the match, goals, assists,
@@ -111,32 +153,27 @@
     { pos: 'EI', line: 'FWD' }, { pos: 'DC', line: 'FWD' },
     { pos: 'ED', line: 'FWD' }
   ];
-  var NEAREST = { GK: [], DEF: ['MID', 'FWD'], MID: ['DEF', 'FWD'], FWD: ['MID', 'DEF'] };
-  /* Best XI (4-3-3) by line from aggregated players. A missing line
-     is filled from the nearest line and marked filled=true; with no
-     player left the slot stays empty. Nobody is invented. */
-  function pickTeam(aggs, minMatches) {
-    var pool = (aggs || []).filter(function (a) {
-      return a.matches >= (minMatches || 1);
+  /* Best XI (4-3-3), Didac's exact criterion: a player only enters
+     a slot if they played at least minMatches (3 for TOTW) in that
+     SAME exact position in the period, ordered by their average
+     rating in those matches. 1 match wide + 2 in midfield never
+     competes as a winger against 3 matches wide. If nobody meets
+     the criterion in a position the slot stays empty and says so;
+     it is never filled by lowering the criterion. The admin can
+     correct it by hand. */
+  function pickTeam(rows, minMatches) {
+    var need = minMatches || 3;
+    var pool = positionAggregate(rows).filter(function (a) {
+      return a.matches >= need;
     }).sort(compareAgg);
     var used = {};
     return SLOTS.map(function (slot, i) {
-      var pick = null, filled = false;
-      var tries = [slot.line].concat(NEAREST[slot.line]);
-      for (var t = 0; t < tries.length && !pick; t++) {
-        pick = pool.filter(function (a) {
-          return !used[a.ea_id.toLowerCase()] && a.main_line === tries[t];
-        })[0] || null;
-        if (pick && tries[t] !== slot.line) filled = true;
-      }
-      if (!pick && slot.line !== 'GK') {
-        pick = pool.filter(function (a) {
-          return !used[a.ea_id.toLowerCase()] && a.main_line !== 'GK';
-        })[0] || null;
-        if (pick) filled = true;
-      }
+      var pick = pool.filter(function (a) {
+        return !used[a.ea_id.toLowerCase()] && a.position === slot.pos;
+      })[0] || null;
       if (pick) used[pick.ea_id.toLowerCase()] = 1;
-      return { slot: i, pos: slot.pos, line: slot.line, player: pick, filled: filled };
+      return { slot: i, pos: slot.pos, line: slot.line, player: pick,
+        filled: false, need: need };
     });
   }
   function potmMinimum(matchdaysInMonth) {
@@ -177,7 +214,8 @@
   var api = {
     lineOf: lineOf, rowLine: rowLine, compareMatchRow: compareMatchRow,
     mvpOf: mvpOf, aggregate: aggregate, compareAgg: compareAgg,
-    pickTeam: pickTeam, potmMinimum: potmMinimum,
+    pickTeam: pickTeam, positionAggregate: positionAggregate,
+    exactPosition: exactPosition, potmMinimum: potmMinimum,
     totsMinimum: totsMinimum, leaders: leaders, SLOTS: SLOTS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -304,13 +342,17 @@
           var p = corrected(keyPrefix + ':' + s.slot, s.player, scopeAggs);
           if (p && p.club) counts[p.club] = (counts[p.club] || 0) + 1;
           return '<div class="aw-slot" role="listitem"><small>' + esc(s.pos) +
-            (s.filled && p ? ' · filled from nearest line' : '') + '</small>' +
+            '' + '</small>' +
             (p ? crest(p.club) + '<b class="notranslate">' + esc(p.ea_id) + '</b>' +
               '<span class="notranslate">' + esc(p.club || '') + '</span>' +
               '<span>' + (p.avg_rating != null && p.matches
-                ? fmt(p.avg_rating) + ' avg · ' + p.matches + ' match(es)' : 'corrected') +
+                ? fmt(p.avg_rating) + ' avg · ' + p.matches + ' match(es)' +
+                  (p.ratings && p.ratings.length
+                    ? ' · ratings ' + p.ratings.map(fmt).join(' / ') : '')
+                : 'corrected') +
               (p.corrected ? ' · corrected by admin' : '') + '</span>'
-              : '<b>Empty</b><span>No eligible player in this line yet</span>') +
+              : '<b>Empty</b><span>No player with ' + (s.need || 3) +
+              ' match(es) in this exact position</span>') +
             '</div>';
         }).join('') + '</div>';
       }).join('') + '</div>';
@@ -341,12 +383,19 @@
       '<p class="note"><b>TOTW, POTW, POTM, TOTS and match MVP</b> are VPCL sporting ' +
       'criteria approved by Didac; the normativa does not mention them. Match MVP: ' +
       'highest EA rating; ties broken by EA man of the match, goals, assists, fewer ' +
-      'red cards, then EA ID A–Z. TOTW: best XI (4-3-3) by line on average rating ' +
-      'that matchday; a missing line is filled from the nearest line and marked, ' +
-      'never invented. POTW: best average rating that matchday. POTM: best average ' +
-      'rating in the calendar month (Europe/Madrid) with a minimum of matches ' +
-      'shown on the page. TOTS: best XI by line over the season with the minimum ' +
-      'shown on the page. Period ties: goals, assists, fewer red cards, EA ID A–Z.</p>' +
+      'red cards, then EA ID A–Z. TOTW (Didac criterion): the best ratings over ' +
+      'the 3 matches of the week played in the SAME position. To enter the TOTW ' +
+      'in a position a player must have played the 3 matches that week in that ' +
+      'exact position, ordered by the average of those 3 ratings (all 3 shown). ' +
+      'Whoever played 1 match wide and 2 in midfield does not compete as a winger ' +
+      'against whoever played 3 wide. If nobody has 3 matches in a position, that ' +
+      'slot says so and stays empty; the criterion is never lowered silently and ' +
+      'the admin can correct it by hand. POTW: best average rating playing the 3 ' +
+      'matches of the week. POTM: best average rating in the calendar month ' +
+      '(Europe/Madrid) in one same position, with the proportional minimum shown ' +
+      'on the page. TOTS: best XI over the season, each slot with the proportional ' +
+      'minimum of matches in that exact position, shown on the page. Period ties: ' +
+      'goals, assists, fewer red cards, EA ID A–Z.</p>' +
       '<p class="note"><b>Best goalkeeper</b> (normativa point 10): most clean ' +
       'sheets as goalkeeper (EA clean-sheet stat, or the opponent scoring 0 in the ' +
       'effective result), then most saves, then average rating. Top scorer: goals, ' +
@@ -356,6 +405,25 @@
       '</section>';
   }
 
+  function mondayKey(iso) {
+    try {
+      var d = new Date(iso);
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit',
+        day: '2-digit', weekday: 'short'
+      }).formatToParts(d);
+      var y, m, day, wd;
+      parts.forEach(function (p) {
+        if (p.type === 'year') y = +p.value;
+        if (p.type === 'month') m = +p.value;
+        if (p.type === 'day') day = +p.value;
+        if (p.type === 'weekday') wd = p.value;
+      });
+      var idx = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(wd);
+      var base = Date.UTC(y, m - 1, day) - (idx < 0 ? 0 : idx) * 864e5;
+      return new Date(base).toISOString().slice(0, 10);
+    } catch (e) { return String(iso || '').slice(0, 10); }
+  }
   function render() {
     var box = document.getElementById('awards-app');
     if (!box) return;
@@ -398,6 +466,20 @@
     var compSlug = slug(state.competition);
     var mdRows = compRows.filter(function (r) { return r.matchday === state.matchday; });
     var mdAggs = aggregate(mdRows);
+    /* TOTW/POTW week: Monday-Sunday (Europe/Madrid) containing the
+       selected matchday -- the 3 league matches Mon-Wed. */
+    var weekKey = mdRows.length ? mondayKey(mdRows[0].scheduled_at) : '';
+    var weekRows = compRows.filter(function (r) {
+      return mondayKey(r.scheduled_at) === weekKey;
+    });
+    var weekMatchdays = [];
+    weekRows.forEach(function (r) {
+      if (r.matchday && weekMatchdays.indexOf(r.matchday) < 0) {
+        weekMatchdays.push(r.matchday);
+      }
+    });
+    weekMatchdays.sort();
+    var weekAggs = aggregate(weekRows);
     var monthRows = compRows.filter(function (r) {
       return monthKey(r.scheduled_at) === state.month;
     });
@@ -409,7 +491,9 @@
     });
     var potmMin = potmMinimum(monthMatchdays.length);
     var monthAggs = aggregate(monthRows);
-    var potmPool = monthAggs.filter(function (a) { return a.matches >= potmMin; })
+    /* POTM: same-position principle, proportional minimum. */
+    var potmPool = positionAggregate(monthRows)
+      .filter(function (a) { return a.matches >= potmMin; })
       .sort(compareAgg);
     var seasonAggs = aggregate(compRows);
     /* MVP count per player over the season, for Most MVP. */
@@ -427,7 +511,8 @@
     var allMatchdays = matchdays.length;
     var totsMin = totsMinimum(allMatchdays);
     var lead = leaders(seasonAggs);
-    var potw = mdAggs.slice().sort(compareAgg)[0] || null;
+    var potw = weekAggs.filter(function (a) { return a.matches >= 3; })
+      .sort(compareAgg)[0] || null;
     var potm = potmPool[0] || null;
 
     var fixtures = [];
@@ -465,13 +550,21 @@
           'EA player stats and accepted contracts. No winners are invented.</p>'
         : '') +
       '<section class="block"><h3 class="subhead">TOTW · Team of the Week · ' +
-      esc(state.competition) + (state.matchday ? ' · ' + esc(state.matchday) : '') +
-      '</h3>' + teamHTML(pickTeam(mdAggs, 1),
-        'totw:' + compSlug + ':' + slug(state.matchday), mdAggs) +
+      esc(state.competition) + (weekMatchdays.length
+        ? ' · ' + esc(weekMatchdays.join(' · ')) : '') +
+      '</h3><p class="note">Didac criterion: best ratings over the 3 matches ' +
+      'of the week played in the same exact position (average of the 3, all 3 ' +
+      'shown). 1 match wide and 2 in midfield does not compete as a winger ' +
+      'against 3 matches wide. A position with nobody on 3 matches stays empty.</p>' +
+      teamHTML(pickTeam(weekRows, 3),
+        'totw:' + compSlug + ':' + slug(weekKey), weekAggs) +
       '<h3 class="subhead">POTW · Player of the Week</h3>' +
-      playerLine(corrected('potw:' + compSlug + ':' + slug(state.matchday),
-        potw, mdAggs), aggDetail(corrected('potw:' + compSlug + ':' +
-        slug(state.matchday), potw, mdAggs))) + '</section>' +
+      '<p class="note">Best average rating playing the 3 matches of the week.' +
+      (potw ? '' : ' Nobody has played 3 matches this week yet, so there is no POTW.') +
+      '</p>' +
+      playerLine(corrected('potw:' + compSlug + ':' + slug(weekKey),
+        potw, weekAggs), aggDetail(corrected('potw:' + compSlug + ':' +
+        slug(weekKey), potw, weekAggs))) + '</section>' +
       '<section class="block"><h3 class="subhead">Match MVP · ' +
       esc(state.matchday || 'matchday') + '</h3>' +
       (fixtures.length ? fixtures.map(function (f) {
@@ -493,17 +586,17 @@
       '</section>' +
       '<section class="block"><h3 class="subhead">POTM · Player of the Month · ' +
       esc(state.month || '') + '</h3><p class="note">Minimum ' + potmMin +
-      ' match(es) this month (' + monthMatchdays.length +
+      ' match(es) in one same position this month (' + monthMatchdays.length +
       ' matchday(s) with EA stats; minimum is 4, or half the matchdays if fewer).' +
-      (potm ? '' : ' Nobody reaches the minimum yet, so there is no POTM.') + '</p>' +
+      (potm ? ' Position: ' + potm.position + '.' : ' Nobody reaches the minimum in one position yet, so there is no POTM.') + '</p>' +
       playerLine(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs),
         aggDetail(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs))) +
       '</section>' +
       '<section class="block"><h3 class="subhead">TOTS · Team of the Season · ' +
       esc(state.competition) + '</h3><p class="note">Minimum ' + totsMin +
-      ' match(es) (10, or a third of the ' + allMatchdays +
+      ' match(es) in that exact position (10, or a third of the ' + allMatchdays +
       ' matchday(s) played, whichever is smaller). Provisional until the season ends.</p>' +
-      teamHTML(pickTeam(seasonAggs, totsMin), 'tots:' + compSlug + ':vii', seasonAggs) +
+      teamHTML(pickTeam(compRows, totsMin), 'tots:' + compSlug + ':vii', seasonAggs) +
       '</section>' +
       '<section class="block"><h3 class="subhead">Season leaders · ' +
       esc(state.competition) + ' · provisional</h3>' +
@@ -570,9 +663,12 @@
           months[monthKey(r.scheduled_at)] = 1;
           keys.push('mvp:' + r.fixture_id);
         });
-      Object.keys(mds).forEach(function (md) {
-        keys.push('potw:' + cs + ':' + slug(md));
-        for (var i = 0; i < 11; i++) keys.push('totw:' + cs + ':' + slug(md) + ':' + i);
+      var weeks = {};
+      state.rows.filter(function (r) { return r.competition === comp; })
+        .forEach(function (r) { weeks[mondayKey(r.scheduled_at)] = 1; });
+      Object.keys(weeks).forEach(function (wk) {
+        keys.push('potw:' + cs + ':' + slug(wk));
+        for (var i = 0; i < 11; i++) keys.push('totw:' + cs + ':' + slug(wk) + ':' + i);
       });
       Object.keys(months).forEach(function (m) {
         keys.push('potm:' + cs + ':' + m);
@@ -598,7 +694,7 @@
       'grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">' +
       '<div><label for="aw-corr-key">Award key</label>' +
       '<input id="aw-corr-key" list="aw-corr-keys" required ' +
-      'placeholder="potw:premier:j1"><datalist id="aw-corr-keys">' +
+      'placeholder="potw:premier:2027-01-18"><datalist id="aw-corr-keys">' +
       keys.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') +
       '</datalist></div>' +
       '<div><label for="aw-corr-ea">Winner EA ID</label>' +

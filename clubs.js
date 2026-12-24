@@ -366,7 +366,7 @@
   }
   var entries=[];
   if(club.current){
-   entries.push({order:6,priority:1,knockout:false,
+   entries.push({order:6,priority:1,knockout:false,season:'Temporada VI',comp:club.division.name,
     title:compEn(club.division.name)+' · Season VI',
     finish:ordinal(club.pos),
     rows:(club.division.table||[]).map(function(r,i){
@@ -379,7 +379,7 @@
     a.tables.forEach(function(table,gi){
      var mine=table.filter(function(r){return sameClub(r[1],club.name);})[0];
      if(!mine)return;
-     entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:false,
+     entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:false,season:season,comp:a.comp,
       title:compEn(a.comp)+' · '+seasonEn(titleSeasonLabel(a))+(a.tables.length>1?' · Group '+'ABCD'[gi]:''),
       finish:ordinal(mine[0])+(a.comp==='VPCL Tournament'?' in group':''),
       rows:table.map(function(r){
@@ -424,7 +424,7 @@
       mine:sameClub(home,club.name)||sameClub(away,club.name)};
     })};
    }).filter(function(r){return r.matches.length;});
-   entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:true,
+   entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:true,season:season,comp:a.comp,
     title:compEn(a.comp)+' · '+seasonEn(titleSeasonLabel(a)),
     finish:myRow?myRow.finish:'',rows:rows,bracket:bracket});
   });
@@ -452,7 +452,7 @@
    return '<div class="club-bracket-team'+(won?' winner':'')+'"><span>'+(window.crestImg?window.crestImg(name):'')+
     '<a href="#club/'+slug(name)+'">'+esc(name)+'</a></span><b>'+esc(goals)+'</b></div>';
   }
-  return '<h4 class="subhead">Competition bracket</h4>'+
+  return '<h5 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h5>'+
    '<div class="club-bracket" tabindex="0" aria-label="Competition bracket, swipe sideways">'+
    entry.bracket.map(function(round){
     return '<section class="club-bracket-round"><h5>'+esc(round.stage)+'</h5>'+
@@ -562,31 +562,39 @@
    '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
 
   var standings=standingsFor(club);
-  /* Progress: the final standings of each competition the club played
-     (one table at a time, chosen above it), with the club's own final
-     position highlighted, then only the matches of the chosen season
-     below. No finish cards and no all-seasons match dump. */
+  /* Progress, by season, all managed by ONE season dropdown (no selector
+     when the club only played one season): table 1 is the final
+     classification of that season with the club's row highlighted,
+     table 2 is the Copa VPCL bracket of that season (Supercopa/play-off
+     brackets of the same season follow it), and below them only the
+     matches of that same season. Changing the season changes all three
+     together. */
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2>'+
-   '<h3 class="subhead">Final standings</h3>'+
-   (standings.length>1?'<div class="toolbar club-season-picker"><label>Competition <select data-club-standings-select aria-label="Choose competition">'+
-     standings.map(function(entry,i){return '<option value="'+i+'">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</option>';}).join('')+
-     '</select></label></div>':'')+
-   standings.map(function(entry,i){
-    return '<section data-club-standings-panel="'+i+'"'+(i?' hidden':'')+'>'+
-     '<h4 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h4>'+
-     standingsTableHTML(entry)+
-     '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p>'+
-     bracketHTML(entry,club)+'</section>';
-   }).join('')+
-   '<h3 class="subhead">Matches by season</h3>'+
+   '<p class="note">One season at a time: the <b>final standings</b>, the <b>Copa VPCL bracket</b> and the <b>matches</b> below all belong to the season chosen in the dropdown.</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+
    seasonSquads.map(function(group,groupIndex){
+    var seasonEntries=standings.filter(function(e){return e.season===group.season;});
+    var classification=seasonEntries.filter(function(e){return !e.knockout;});
+    var copa=seasonEntries.filter(function(e){return e.knockout&&e.comp==='Copa VPCL';});
+    var otherKnockouts=seasonEntries.filter(function(e){return e.knockout&&e.comp!=='Copa VPCL';});
     var seasonGroups=allMatches.filter(function(g){return g.season===group.season;});
     var seasonTotal=seasonGroups.reduce(function(n,g){return n+g.matches.length;},0);
     return '<section data-club-season-panel="progress" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'>'+
-     '<h4 class="subhead">'+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
+     '<h3 class="subhead">'+esc(seasonEn(group.season))+'</h3>'+
+     '<h4 class="subhead">Final standings · '+esc(seasonEn(group.season))+'</h4>'+
+     (classification.length?classification.map(function(entry){
+       return '<h5 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h5>'+
+        standingsTableHTML(entry)+
+        '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p>';
+      }).join('')
+      :'<p class="note">No league standings are recorded for this club in '+esc(seasonEn(group.season))+'; none are invented.</p>')+
+     '<h4 class="subhead">Copa VPCL bracket · '+esc(seasonEn(group.season))+'</h4>'+
+     (copa.length?copa.map(function(entry){return bracketHTML(entry,club);}).join('')
+      :'<p class="note">No Copa VPCL bracket is recorded for this club in '+esc(seasonEn(group.season))+'.</p>')+
+     otherKnockouts.map(function(entry){return bracketHTML(entry,club);}).join('')+
+     '<h4 class="subhead">Matches · '+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
      (seasonGroups.length?seasonGroups.map(function(g){
-       return '<h4 class="subhead">'+esc(compEn(g.comp))+' · '+g.matches.length+(g.matches.length===1?' match':' matches')+'</h4><div class="matches-grid">'+
+       return '<h5 class="subhead">'+esc(compEn(g.comp))+' · '+g.matches.length+(g.matches.length===1?' match':' matches')+'</h5><div class="matches-grid">'+
         g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';
       }).join('')
       :'<p class="note">No matches are recorded for this club in '+esc(seasonEn(group.season))+'; none are invented.</p>')+
@@ -615,13 +623,6 @@
    button.addEventListener('click',function(){
     root.querySelectorAll('[data-club-tab]').forEach(function(b){var on=b===button;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
     root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});if(button.dataset.clubTab==='honours')loadTrophies(root);
-   });
-  });
-  root.querySelectorAll('[data-club-standings-select]').forEach(function(select){
-   select.addEventListener('change',function(){
-    root.querySelectorAll('[data-club-standings-panel]').forEach(function(panel){
-     panel.hidden=panel.dataset.clubStandingsPanel!==select.value;
-    });
    });
   });
   root.querySelectorAll('[data-club-season-select]').forEach(function(select){

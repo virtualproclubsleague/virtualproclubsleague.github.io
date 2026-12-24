@@ -215,23 +215,24 @@
   var groups={},order=[];
   titles.forEach(function(t){
    var g=groups[t.comp];
-   if(!g){g=groups[t.comp]={comp:t.comp,seasons:[],order:t.order};order.push(g);}
+   if(!g){g=groups[t.comp]={comp:t.comp,seasons:[],order:t.order,kind:t.kind||''};order.push(g);}
    if(g.seasons.indexOf(t.season)<0)g.seasons.push(t.season);
   });
   return order;
  }
 
  function promotionsFor(club){
-  /* Won promotion play-offs are highlighted in the honours, separately
-     from titles: they are an ascent, not a championship trophy. */
+  /* Sub-competitions (promotion play-offs and the qualifying league) are
+     highlighted in the honours, separately from main-competition titles:
+     they give promotion/qualification, not a championship trophy. */
   var wins=[];
   (window.ARCHIVE||[]).forEach(function(a){
-   if(/^Play-off/.test(a.comp)&&a.champion&&sameClub(a.champion,club.name))
-    wins.push({comp:a.comp,season:archiveSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
+   if((/^Play-off/.test(a.comp)||a.comp==='Liga clasificatoria')&&a.champion&&sameClub(a.champion,club.name))
+    wins.push({comp:a.comp,season:archiveSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a)),kind:a.comp==='Liga clasificatoria'?'clasificatoria':'playoff'});
   });
   var vi={'Nastel':'Play-off a Primera','NYTO':'Play-off a Championship','Rovella':'Play-off a One','Zenithf FCB':'Play-off a VPCL Two'};
   Object.keys(vi).forEach(function(name){
-   if(sameClub(club.name,name))wins.push({comp:vi[name],season:'Temporada VI',order:6});
+   if(sameClub(club.name,name))wins.push({comp:vi[name],season:'Temporada VI',order:6,kind:'playoff'});
   });
   return wins.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
  }
@@ -407,13 +408,15 @@
   playersHTML+='</section>';
 
   var promotions=promotionsFor(club);
-  var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">Palmarés VPCL</p><h2 class="title">'+titles.length+(titles.length===1?' título':' títulos')+'</h2>'+
-   ((titles.length||promotions.length)?'<div class="club-honours">'+
+  var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">Palmarés VPCL · España</p><h2 class="title">'+titles.length+(titles.length===1?' título':' títulos')+'</h2>'+
+   (titles.length?'<h3 class="subhead">Competiciones principales</h3><div class="club-honours">'+
      groupedTitles(titles).map(function(t,i){return '<article class="club-card club-honour-card">'+trophyImg(t.comp,false)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Campeón · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
-     groupedTitles(promotions).map(function(t,i){return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">⬆ Ascenso ganado</span>'+trophyImg(t.comp,true)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Play-off de ascenso ganado · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
-    '</div>'
-    :'<p class="note">Este club todavía no tiene títulos ni play-offs de ascenso VPCL registrados.</p>')+
-   (promotions.length?'<p class="note">El play-off de ascenso ganado se remarca en verde; no suma como título.</p>':'')+'</section>';
+    '</div>':'')+
+   (promotions.length?'<h3 class="subhead">Subcompeticiones</h3><div class="club-honours">'+
+     groupedTitles(promotions).map(function(t,i){var clas=t.kind==='clasificatoria';return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">'+(clas?'Primer clasificado':'⬆ Ascenso ganado')+'</span>'+trophyImg(t.comp,!clas)+'<b>'+esc(t.comp)+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>'+(clas?'Liga clasificatoria · primer clasificado':'Play-off de ascenso ganado')+' · '+esc(t.seasons.join(' · '))+'</span></article>';}).join('')+
+    '</div>':'')+
+   ((!titles.length&&!promotions.length)?'<p class="note">Este club todavía no tiene títulos ni subcompeticiones ganadas en VPCL España.</p>':'')+
+   (promotions.length?'<p class="note">Las subcompeticiones (play-offs de ascenso y liga clasificatoria) se remarcan en verde; no suman como título de competición principal.</p>':'')+'</section>';
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Historial de escudos</p><h2 class="title">Escudos en VPCL</h2>'+
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="Escudo de '+esc(club.name)+' · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'

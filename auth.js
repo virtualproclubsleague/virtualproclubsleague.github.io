@@ -72,6 +72,17 @@
     return false;
   }
   function status(t){var e=$('auth-status');if(e)e.textContent=t;}
+  /* Email links (confirm / password reset) must land back on the page the
+     player registered from, whatever the current domain is. Supabase only
+     honours redirect_to values on its Auth allow-list, so the current
+     domain also has to be added there (Site URL + Redirect URLs). */
+  function authRedirect(){
+    try{return location.origin+location.pathname;}catch(e){return '';}
+  }
+  function authPath(path){
+    var r=authRedirect();
+    return r?path+'?redirect_to='+encodeURIComponent(r):path;
+  }
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   /* Registration WhatsApp groups, by country (Didac, 24 Dec 2026):
      Spain gets the España inscription group, Italy the Italia one. */
@@ -643,7 +654,7 @@
     if(!requireCaptcha('login'))return;
     var rbody=JSON.stringify(captchaBody({email:email},'login'));
     resetCaptcha('login');
-    sb('/auth/v1/recover',{method:'POST',body:rbody,noAuth:true})
+    sb(authPath('/auth/v1/recover'),{method:'POST',body:rbody,noAuth:true})
       .then(function(){status('If that email has a VPCL account, a password reset link is on its way. Open it and set a new password here.');})
       .catch(function(e){status('Reset failed: '+e.message);});
   });
@@ -705,7 +716,7 @@
         var sbody=JSON.stringify(Object.assign({email:email,password:pw},
           captchaBody({},'register')));
         resetCaptcha('register');
-        sb('/auth/v1/signup',{method:'POST',body:sbody,noAuth:true})
+        sb(authPath('/auth/v1/signup'),{method:'POST',body:sbody,noAuth:true})
         .then(function(j){
           var user=j.user||j,token=j.access_token;
           if(!token){

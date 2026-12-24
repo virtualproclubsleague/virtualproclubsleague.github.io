@@ -1,4 +1,8 @@
-/* VPCL automatic awards: TOTW, POTW, match MVP, POTM, TOTS and
+/* VPCL automatic awards, ADMIN ONLY (Didac, 2026-12-25): every
+   award is made and managed in the admin panel (#admin) and is
+   visible only to the admin role. No public awards section, menu
+   or data: the RPC and corrections table only answer the admin
+   in the database too. Awards: TOTW, POTW, match MVP, POTM, TOTS and
    derived leaders (top scorer, top assistant, best goalkeeper, most
    MVP), per division and Copa VPCL, from EA player ratings.
 
@@ -18,7 +22,8 @@
    private. A match without EA stats scores nothing; nothing is
    invented. Admin corrections (vpcl_award_corrections, public read,
    admin write) win over the automatic calculation and are marked
-   "corrected by admin"; clearing one returns to automatic. */
+   "corrected by admin"; clearing one returns to automatic.
+   Nothing is published publicly from here. */
 (function () {
   'use strict';
 
@@ -444,7 +449,7 @@
     } catch (e) { return String(iso || '').slice(0, 10); }
   }
   function render() {
-    var box = document.getElementById('awards-app');
+    var box = document.getElementById('admin-awards-app');
     if (!box) return;
     if (state.rows === null) {
       box.innerHTML = '<p class="note"><b>No EA award data yet.</b> Awards generate ' +
@@ -708,7 +713,7 @@
     box.innerHTML =
       '<p class="note">Correct any automatic award: pick its key, enter the ' +
       'EA ID that should win (and club/note), and save. The correction wins over ' +
-      'the automatic calculation and is marked “corrected by admin” in public. ' +
+      'the automatic calculation and is marked “corrected by admin”. ' +
       'Clear it to go back to automatic. TOTW/TOTS slots are numbered 0–10 ' +
       '(0 goalkeeper, 1–4 defence, 5–7 midfield, 8–10 attack).</p>' +
       '<form id="aw-corr-form" class="reg" style="display:grid;' +
@@ -782,16 +787,22 @@
     });
   }
 
+  var started = false;
   function init() {
-    var box = document.getElementById('awards-app');
-    if (box) box.innerHTML = '<p class="note">Loading automatic awards…</p>';
-    load().then(render);
+    /* Admin only: do not even ask the server for award data until
+       the admin panel is open (server also refuses non-admins). */
     var panel = document.getElementById('adm-panel');
-    if (panel) {
-      new MutationObserver(function () {
-        if (!panel.hidden) renderAdmin();
-      }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
-    }
+    if (!panel) return;
+    var start = function () {
+      if (panel.hidden || started) return;
+      started = true;
+      var box = document.getElementById('admin-awards-app');
+      if (box) box.innerHTML = '<p class="note">Loading automatic awards…</p>';
+      load().then(render);
+    };
+    new MutationObserver(start).observe(panel,
+      { attributes: true, attributeFilter: ['hidden'] });
+    start();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

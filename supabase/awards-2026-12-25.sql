@@ -19,11 +19,12 @@
 -- improper player can appear in any award. If a match has no EA
 -- player stats, it scores nothing: ratings are never invented.
 --
--- Privacy: contracts are not public. The public website never reads
--- vpcl_callup_contracts; it only calls vpcl_award_player_stats(),
--- which returns award stats of eligible players only (EA ID, club,
--- position and match stats -- the same stats already public in
--- vpcl_ea_match_players), never anyone's contract status.
+-- Privacy / visibility (Didac, 2026-12-25): awards are made and
+-- managed ONLY in the admin panel and are visible ONLY to the admin
+-- role. No public awards section or menu, and in the database too:
+-- vpcl_award_player_stats() refuses anyone who is not admin and
+-- vpcl_award_corrections can only be read by the admin (anon and
+-- non-admin authenticated get nothing). Contracts stay private.
 --
 -- Run once in Supabase SQL Editor (project vpcl). Idempotent.
 -- Depends on: vpcl_fixtures, vpcl_ea_matches, vpcl_ea_match_players,
@@ -47,15 +48,15 @@ create table if not exists public.vpcl_award_corrections (
 alter table public.vpcl_award_corrections enable row level security;
 
 drop policy if exists "award corrections public read" on public.vpcl_award_corrections;
-create policy "award corrections public read" on public.vpcl_award_corrections
-  for select using (true);
+drop policy if exists "award corrections admin read" on public.vpcl_award_corrections;
+create policy "award corrections admin read" on public.vpcl_award_corrections
+  for select using (public.is_admin());
 drop policy if exists "award corrections admin write" on public.vpcl_award_corrections;
 create policy "award corrections admin write" on public.vpcl_award_corrections
   for all using (public.is_admin()) with check (public.is_admin());
 
 revoke all on public.vpcl_award_corrections from anon, authenticated;
-grant select on public.vpcl_award_corrections to anon, authenticated;
-grant insert, update, delete on public.vpcl_award_corrections to authenticated;
+grant select, insert, update, delete on public.vpcl_award_corrections to authenticated;
 grant select, insert, update, delete on public.vpcl_award_corrections to service_role;
 
 -- Eligible per-match player stats for awards. A row exists only when
@@ -81,6 +82,9 @@ returns table (
 )
 language plpgsql stable security definer set search_path = public as $$
 begin
+  if not public.is_admin() then
+    raise exception 'Awards are visible only to the admin';
+  end if;
   return query
   select f.id, f.season, f.competition, f.matchday, f.scheduled_at,
          f.home_club, f.away_club,
@@ -116,11 +120,11 @@ begin
 end;
 $$;
 revoke all on function public.vpcl_award_player_stats() from public;
-grant execute on function public.vpcl_award_player_stats() to anon, authenticated, service_role;
+grant execute on function public.vpcl_award_player_stats() to authenticated, service_role;
 
 comment on table public.vpcl_award_corrections is
   'Admin correction of an automatic award (award_key -> EA ID). Wins over the automatic calculation, marked corrected by admin, removable to return to automatic. Normativa v2.1 point 10: prizes only modified by express justified VPCL resolution.';
 comment on function public.vpcl_award_player_stats() is
-  'Award-eligible Season VII player stats: registered real player + accepted contract for that match + EA rating present. Contracts themselves stay private; only eligible award stats are exposed.';
+  'ADMIN ONLY award-eligible Season VII player stats: registered real player + accepted contract for that match + EA rating present. Refuses non-admin callers; contracts stay private.';
 
 notify pgrst, 'reload schema';

@@ -161,13 +161,6 @@
   }
   return groups.sort(function(a,b){return b.order-a.order||a.comp.localeCompare(b.comp,'es');});
  }
- function matchesFor(club){
-  var out=[]; if(!club.current)return out;
-  (club.division.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
-   if(sameClub(m[0],club.name)||sameClub(m[2],club.name))out.push({round:r.n,date:r.date||'',m:m});
-  });});
-  return out.reverse();
- }
  function seasonOrder(label){
   var m=/(VI|IV|V|III|II|I)\s*$/.exec(label||'');
   return {I:1,II:2,III:3,IV:4,V:5,VI:6}[m&&m[1]]||0;
@@ -394,13 +387,6 @@
   });
   return cards.sort(function(a,b){return b.order-a.order||a.priority-b.priority||a.title.localeCompare(b.title,'es');});
  }
- function standingsHTML(club){
-  return '<div class="tablewrap"><table class="standings"><thead><tr><th>#</th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Pts</th></tr></thead><tbody>'+
-   club.division.table.map(function(r,i){
-    var current=sameClub(r[0],club.name);
-    return '<tr'+(current?' class="club-current-row"':'')+'><td>'+(i+1)+'</td><td class="l teamname"><a href="#club/'+slug(r[0])+'">'+(window.crestImg?window.crestImg(r[0]):'')+' '+esc(r[0])+'</a></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td><b>'+r[7]+'</b></td></tr>';
-   }).join('')+'</tbody></table></div>';
- }
  function ensureStyles(){
   if(document.getElementById('club-profile-styles'))return;
   var style=document.createElement('style');style.id='club-profile-styles';
@@ -449,14 +435,14 @@
   var root=document.getElementById('club-root'); if(!root)return false;
   var club=findClub(key);
   if(!club){root.innerHTML='<section class="block"><h1>Club not found</h1><p><a href="#rankings">View clubs</a></p></section>';return true;}
-  var r=club.row,squad=squadFor(club),matches=matchesFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
+  var r=club.row,squad=squadFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
   var eaClubId=squad.length?squad[0].eaClubId:'';
   var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);
   var assignedRoles=squad.reduce(function(n,b){return n+rolesFor(club,b).length;},0);
 
   var seasonSquads=seasonSquadsFor(club,squad,progress);
   var playersHTML='<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Squad by season</p><h2 class="title">Players</h2>'+
-   '<p class="note">Player statistics only, one season at a time, with a maximum of <b>25 players per club</b>. Players from one season are not mixed with another; club statistics are under Progress.</p>'+
+   '<p class="note">Player statistics only, one season at a time, with a maximum of <b>25 players per club</b>. Players from one season are not mixed with another; the club\'s matches by season are under Progress.</p>'+
    '<p class="note"><span class="club-role club-role-c">C</span> <b>Captain</b>, in charge of the team · <span class="club-role club-role-mg">MG</span> <b>Manager</b>, runs the team.'+
    (assignedRoles?'':' This club\'s C/MG assignment is not in the verified data yet; the badge will appear next to their ID once assigned.')+'</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="players" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'');
@@ -474,7 +460,7 @@
    }else if(group.season==='Temporada VI'){
     playersHTML+=isDefaultClub(club)?'<p class="note"><b>Default club in Season VI.</b> It has no squad or bot accounts pending; no players or individual statistics are assigned to it.</p>':'<p class="note"><b>Squad still to load.</b> This club has no verified EA Clubs players on the website yet because of the EA limit; no players, captains, managers or statistics are invented.</p>';
    }else{
-    playersHTML+='<p class="note"><b>Squad and individual statistics for '+esc(seasonEn(group.season))+' are not available in the verified public source.</b> TransferPlay does not expose a reliable season-by-season squad for this club (its general player list mixes spells/clubs and full statistics sit behind the app/login), so no names are invented and no players are borrowed from another season. The club statistics, matches and season ELO are recorded under Progress.</p>';
+    playersHTML+='<p class="note"><b>Squad and individual statistics for '+esc(seasonEn(group.season))+' are not available in the verified public source.</b> TransferPlay does not expose a reliable season-by-season squad for this club (its general player list mixes spells/clubs and full statistics sit behind the app/login), so no names are invented and no players are borrowed from another season. The club\'s matches by season and its season ELO are recorded under Progress.</p>';
    }
    playersHTML+='</section>';
   });
@@ -496,28 +482,28 @@
    '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
 
   var finishes=competitionFinishesFor(club,progress);
-  var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey, standings and matches</h2>'+
+  /* Progress: sliding finish cards, then only the matches of the chosen
+     season below. No one-row club-statistics table (the cards already
+     carry that record) and no all-seasons match dump. */
+  var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2>'+
    '<h3 class="subhead">How it finished in each competition</h3>'+
    '<div class="club-finish-scroll" tabindex="0" aria-label="How it finished in each competition, swipe sideways">'+
    finishes.map(function(x){return '<article class="club-card club-finish-card"><b>'+esc(x.title)+'</b><span>'+esc(x.meta)+'</span><span>'+esc(x.stats)+'</span></article>';}).join('')+
    '</div>'+
-   '<h3 class="subhead">Club statistics</h3>'+
+   '<h3 class="subhead">Matches by season</h3>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+
    seasonSquads.map(function(group,groupIndex){
+    var seasonGroups=allMatches.filter(function(g){return g.season===group.season;});
+    var seasonTotal=seasonGroups.reduce(function(n,g){return n+g.matches.length;},0);
     return '<section data-club-season-panel="progress" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'>'+
-     '<h4 class="subhead">'+esc(seasonEn(group.season))+'</h4>'+
-     ((group.stats&&group.stats.length)?'<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Competition</th><th>Pos.</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Pts</th></tr></thead><tbody>'+
-      group.stats.map(function(x){return '<tr><td class="l">'+esc(compEn(x.comp))+'</td><td>'+esc(x.pos)+'</td><td>'+esc(x.played)+'</td><td>'+esc(x.won)+'</td><td>'+esc(x.drawn)+'</td><td>'+esc(x.lost)+'</td><td>'+esc(x.gf)+'</td><td>'+esc(x.ga)+'</td><td><b>'+esc(x.points)+'</b></td></tr>';}).join('')+
-      '</tbody></table></div>':'<p class="note">No club statistics table is recorded for this season.</p>')+
+     '<h4 class="subhead">'+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
+     (seasonGroups.length?seasonGroups.map(function(g){
+       return '<h4 class="subhead">'+esc(compEn(g.comp))+' · '+g.matches.length+(g.matches.length===1?' match':' matches')+'</h4><div class="matches-grid">'+
+        g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';
+      }).join('')
+      :'<p class="note">No matches are recorded for this club in '+esc(seasonEn(group.season))+'; none are invented.</p>')+
      '</section>';
    }).join('')+
-   (club.current?'<h3 class="subhead">Standings · '+esc(club.division.name)+' · Season VI</h3>'+standingsHTML(club)+
-   '<h3 class="subhead">Matches · Season VI</h3><div class="matches-grid">'+
-   matches.map(function(x){var m=x.m;return '<div class="match"><span class="mround">J'+x.round+(x.date?' · '+esc(x.date):'')+'</span><span>'+(window.crestImg?window.crestImg(m[0]):'')+' '+esc(m[0])+'</span><b>'+esc(m[1])+'–'+esc(m[3])+'</b><span>'+esc(m[2])+' '+(window.crestImg?window.crestImg(m[2]):'')+'</span></div>';}).join('')+
-   '</div>':'')+
-   '<h3 class="subhead">All VPCL matches · '+allMatches.reduce(function(n,g){return n+g.matches.length;},0)+'</h3>'+
-   allMatches.map(function(g){return '<h4 class="subhead">'+esc(compEn(g.comp))+' · '+esc(seasonEn(g.season))+' · '+g.matches.length+' matches</h4><div class="matches-grid">'+
-    g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';}).join('')+
    '</section>';
 
   root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL Spain</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / History')+' / '+esc(club.name)+'</p>'+

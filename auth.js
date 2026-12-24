@@ -89,7 +89,7 @@
   function mode(){
     var e=$('auth-mode'); if(!e)return;
     e.textContent=server?'Accounts server connected: your account, VPCL ID and EA link request are saved on the server.'
-      :'Accounts server not connected yet: your account is saved on this device only, so you can sign in here. It will move to the server once Didac connects it (see ACTIVAR-CUENTAS.md).';
+      :'Accounts server not connected yet: your account is saved on this device only, so you can sign in here.';
   }
   function updateAuthNav(hasProfile){
     document.documentElement.classList.toggle('auth-has-profile',!!hasProfile);
@@ -299,21 +299,6 @@
        page load. A cached/local session can never open it. */
     gateAdmin(server&&s.verified===true?s.role:'');
     if(server&&s.verified===true&&s.role==='admin')renderServerQueue(s);
-  }
-  function hash(pw,salt){
-    var data=new TextEncoder().encode(salt+':'+pw);
-    return crypto.subtle.digest('SHA-256',data).then(function(buf){
-      return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-    });
-  }
-  function localAccounts(){try{return JSON.parse(localStorage.getItem('vpcl_accounts')||'{}');}catch(e){return {};}}
-  function saveLocal(email,pw,extra){
-    var acc=localAccounts(),salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
-    return hash(pw,salt).then(function(h){
-      acc[email.toLowerCase()]=Object.assign({email:email,salt:salt,hash:h,role:'Player',linkState:'Pending approval'},extra||{});
-      localStorage.setItem('vpcl_accounts',JSON.stringify(acc));
-      return acc[email.toLowerCase()];
-    });
   }
   function sb(path,opts){
     opts=opts||{};opts.headers=Object.assign({'apikey':cfg.anonKey,'Content-Type':'application/json'},opts.headers||{});

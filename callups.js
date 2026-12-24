@@ -78,12 +78,15 @@
     var s = session();
     if (!s || !s.id) return Promise.resolve(null);
     return sb('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) +
-      '&select=id,ea_id,vpcl_id,club,role,link_state,player_bot_id')
+      '&select=id,ea_id,club,role,link_state,player_bot_id')
       .then(function (rows) { me = (rows && rows[0]) || null; return me; })
       .catch(function () { return null; });
   }
 
   /* ---------------- player: my contracts ---------------- */
+  /* Players are identified by EA ID (the name in letters) in every
+     contract/call-up view. The VPCL ID is private: it is not selected,
+     sent or shown here, in the manager view or in the admin list. */
   function renderPlayerContracts() {
     var box = document.getElementById('player-contracts');
     if (!box || !me) return;
@@ -110,7 +113,8 @@
           function card(c, answerable) {
             var f = c.vpcl_callups ? fx[c.vpcl_callups.fixture_id] : null;
             return '<article class="step" style="margin-bottom:10px">' +
-              '<p style="margin:0"><b class="notranslate">' + esc(c.club) + '</b> contract · ' +
+              '<p style="margin:0"><b class="notranslate">' + esc(c.ea_id) + '</b> · ' +
+              '<b class="notranslate">' + esc(c.club) + '</b> contract · ' +
               esc(c.squad_role === 'starter' ? 'Starter' : 'Substitute') + ' · ' + esc(c.position) +
               (c.vpcl_callups ? ' · formation ' + esc(c.vpcl_callups.formation) : '') + '</p>' +
               '<p class="note" style="margin:4px 0 0">' +
@@ -253,7 +257,7 @@
         if (!mgr.callup) { drawEditor(); return; }
         return sb('/rest/v1/vpcl_callup_contracts?callup_id=eq.' +
           encodeURIComponent(mgr.callup.id) + '&status=neq.cancelled&order=slot.asc' +
-          '&select=id,ea_id,vpcl_id,profile_id,position,squad_role,slot,status')
+          '&select=id,ea_id,profile_id,position,squad_role,slot,status')
           .then(function (contracts) { mgr.contracts = contracts || []; drawEditor(); });
       })
       .catch(function (e) {
@@ -420,7 +424,7 @@
           method: 'POST', headers: { Prefer: 'return=minimal' },
           body: JSON.stringify({
             callup_id: callup.id, fixture_id: mgr.fixture.fixture_id, club: me.club,
-            ea_id: p.player.ea_id, vpcl_id: p.player.vpcl_id || null,
+            ea_id: p.player.ea_id,
             profile_id: p.player.profile_id || null,
             position: p.position, squad_role: p.squad_role, slot: p.slot,
             status: 'pending'

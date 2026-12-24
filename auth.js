@@ -510,8 +510,8 @@
     bindSocialsEditor('mgr',function(){return s.club;});
     loadClubSocials('mgr',s.club);
     var clubQ=encodeURIComponent(s.club);
-    var reqs=[sb('/rest/v1/player_placeholders?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,claimed_at&order=ea_id.asc').catch(function(){return[];}),
-      sb('/rest/v1/profiles?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,role,link_state&order=ea_id.asc').catch(function(){return[];})];
+    var reqs=[sb('/rest/v1/player_placeholders?club=eq.'+clubQ+'&select=ea_id,positions,claimed_at&order=ea_id.asc').catch(function(){return[];}),
+      sb('/rest/v1/profiles?club=eq.'+clubQ+'&select=ea_id,positions,role,link_state&order=ea_id.asc').catch(function(){return[];})];
     Promise.all(reqs).then(function(res){
       var seen={},players=[];
       (res[1]||[]).concat(res[0]||[]).forEach(function(x){if(!x.ea_id||seen[normId(x.ea_id)])return;seen[normId(x.ea_id)]=1;players.push(x);});

@@ -198,22 +198,22 @@
       var hit=resolveDivisionClub(club);
       if(hit){
         var d=hit.division,r=hit.row;
-        cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL España · Temporada VI</small>'+
+        cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL Spain · Season VI</small>'+
           crest(hit.name)+'<b>'+esc(d.name)+' · '+esc(d.tier)+'</b>'+
           esc(hit.name)+' · '+hit.position+'.º · '+r[7]+' pts · '+r[1]+' PJ</a>');
         (window.TOURNAMENTS||[]).forEach(function(t){
           var season=(t.seasons||[]).filter(function(x){return x.current&&!x.cancelled;})[0];
           if(season&&(season.teams||[]).some(function(name){return clubKey(name)===clubKey(hit.name);}))
-            cards.push('<a class="mycomp" href="#torneo/'+esc(t.id)+'/vi"><small>VPCL España · Temporada VI</small>'+
+            cards.push('<a class="mycomp" href="#torneo/'+esc(t.id)+'/vi"><small>VPCL Spain · Season VI</small>'+
               crest(hit.name)+'<b>'+esc(t.name)+'</b>'+esc(hit.name)+'</a>');
         });
       }else if(/ital/i.test(s.country||'')){
-        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italia · Stagione 1</small>'+crest(club)+
+        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italy · Season 1</small>'+crest(club)+
           '<b>Premier</b>'+esc(club)+' · 25 gennaio 2027 · eProClubs</a>');
-        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italia · Stagione 1</small>'+crest(club)+
+        cards.push('<a class="mycomp" href="#italy"><small>VPCL Italy · Season 1</small>'+crest(club)+
           '<b>Coppa VPCL Italia</b>'+esc(club)+'</a>');
       }else{
-        cards.push('<a class="mycomp" href="#spain"><small>VPCL España · Temporada VII</small>'+crest(club)+
+        cards.push('<a class="mycomp" href="#spain"><small>VPCL Spain · Season VII</small>'+crest(club)+
           '<b>Competition assignment pending</b>'+esc(club)+' · starts 18 January 2027</a>');
       }
     }

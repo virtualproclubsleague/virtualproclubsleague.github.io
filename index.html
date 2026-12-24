@@ -502,7 +502,29 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .qactions button.reject{background:#5b1a1a;border-color:#5b1a1a}
 .qactions button.manager{background:var(--pink);border-color:var(--pink)}
 
-.managerclub{margin-top:22px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:20px}.managerclub h2{margin:0 0 6px}.squadgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:16px 0}.squadplayer{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px}.squadplayer b{color:#fff}.pitch{background:linear-gradient(180deg,#14532d,#052e16);border:2px solid #3ddc84;border-radius:16px;padding:18px;display:grid;gap:14px}.pitchrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.slot{background:rgba(0,0,0,.55);border:1px solid #3ddc84;border-radius:12px;padding:10px;min-width:150px}.slot label{display:block;color:#bbf7d0;font:700 12px system-ui;margin-bottom:6px}.slot select,.managerclub select{width:100%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}.sanction{color:#ff6b6b!important;font-weight:800;white-space:nowrap}.sanction-note{border-left:3px solid #ff6b6b;padding:8px 12px;color:var(--muted);line-height:1.6}
+.managerclub{margin-top:22px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:20px;overflow-wrap:anywhere}.managerclub h2{margin:0 0 6px}
+.squadsection{margin:20px 0}.squadsection>h3{margin:0 0 6px}.squadsection .squadnote{color:var(--muted);line-height:1.55;margin:0 0 10px}
+.squadgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;margin:12px 0 16px}
+.squadplayer{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;min-width:0}
+.squadplayer b{color:#fff;display:block;overflow-wrap:anywhere}
+.squadplayer .squadmeta{display:block;color:var(--muted);line-height:1.55;font-size:13.5px;margin-top:5px;overflow-wrap:anywhere}
+.squadplayer .squadtag{display:inline-block;margin-top:8px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:#cfd2ff;font-size:12px;line-height:1.4}
+.club-socials-editor{border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0;background:var(--panel2)}
+.club-socials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:12px 0}
+.club-socials-grid label{display:block;color:var(--muted);font-size:13.5px}
+.club-socials-grid input{width:100%;box-sizing:border-box;margin-top:5px;background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}
+.pitch{background:linear-gradient(180deg,#14532d,#052e16);border:2px solid #3ddc84;border-radius:16px;padding:18px;display:grid;gap:14px}
+/* Lineup/call-up pitches hold form controls, unlike the registration
+   position picker (.pitch with aspect-ratio + overflow hidden). They must
+   grow to fit every row: no fixed aspect ratio, no clipping, no inner scroll. */
+#mgr-pitch,#callup-pitch,#callup-subs{aspect-ratio:auto;overflow:visible;max-width:none;width:100%;box-sizing:border-box;height:auto;max-height:none}
+#mgr-pitch::before,#callup-pitch::before,#callup-subs::before{display:none}
+.pitchrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;width:100%;box-sizing:border-box}
+.slot{background:rgba(0,0,0,.55);border:1px solid #3ddc84;border-radius:12px;padding:10px;flex:1 1 150px;min-width:min(150px,100%);max-width:240px;box-sizing:border-box}
+.slot label{display:block;color:#bbf7d0;font:700 12px system-ui;margin-bottom:6px}
+.slot select,.managerclub select{width:100%;min-width:0;box-sizing:border-box;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}
+.slot .slot-status{display:block;color:#bbf7d0;font-size:12.5px;line-height:1.45;margin-top:7px}
+@media(max-width:560px){.managerclub{padding:14px}.pitch{padding:12px}.slot{flex-basis:128px;min-width:min(128px,100%)}}.sanction{color:#ff6b6b!important;font-weight:800;white-space:nowrap}.sanction-note{border-left:3px solid #ff6b6b;padding:8px 12px;color:var(--muted);line-height:1.6}
 /* histórico VPCL con escudos */
 .palmares .champcell{display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.3}
 .palmares .crest{width:40px;height:40px;border-radius:10px}
@@ -1474,6 +1496,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <div id="admin-awards-app"><p class="note">Loading automatic awards…</p></div>
     <h4>Correct an award by hand</h4>
     <div id="admin-awards"><p class="note">Loading award corrections…</p></div>
+    <h3 class="subhead">Club socials · Twitch, YouTube, TikTok, Instagram, X</h3>
+    <p class="note">Each club manager edits their own club socials in their profile; you, the admin, can load, correct or delete any club here. Leave a field empty to remove that network. Full official URL or @handle both work. Saved socials appear on the public club profile; clubs without socials show nothing.</p>
+    <div id="adm-club-socials"><p class="note">Loading club socials editor…</p></div>
     <h3 class="subhead">Pre-created profiles and club placeholders</h3>
     <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
@@ -3184,11 +3209,11 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261223-bots-stats" defer></script>
-<script src="clubs.js?v=20261224-bracket-lineas" defer></script>
+<script src="clubs.js?v=20261225-club-socials" defer></script>
 <script src="player-profile.js?v=20261224-mantenimiento" defer></script>
-<script src="auth.js?v=20261225-manager-only-club" defer></script>
+<script src="auth.js?v=20261225-manager-view-socials" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>
-<script src="callups.js?v=20261225-match-callups-vii-registered" defer></script>
+<script src="callups.js?v=20261225-callup-pitch-visible" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

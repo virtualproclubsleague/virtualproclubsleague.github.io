@@ -162,7 +162,41 @@
     if(!e.newValue){showProfile(null);status('Signed out.');}
     else location.reload();
   });
-  function statsText(s){var st=s.eaStats;if(!st)return 'No VPCL match statistics recorded yet';if(typeof st==='string')return st;var parts=[];['gamesPlayed','goals','assists','ratingAve','proOverall','winRate','manOfTheMatch','cleanSheetsDef','cleanSheetsGK','passesMade','passSuccessRate','tacklesMade','tackleSuccessRate','redCards','matches','played','rating','elo','wins','draws','losses'].forEach(function(k){if(st[k]!=null)parts.push(k+': '+st[k]);});return parts.length?parts.join(' · '):JSON.stringify(st);}
+  function statsText(s){
+    var st=s.eaStats;
+    if(!st)return 'No VPCL match statistics recorded yet';
+    if(typeof st==='string')return st;
+    /* Plain-English labels (translatable base text); technical EA keys
+       never reach the profile. Aliases of the same figure show once. */
+    var labels=[['gamesPlayed','Matches'],['matches','Matches'],['played','Matches'],
+      ['goals','Goals'],['assists','Assists'],['ratingAve','Average rating'],
+      ['rating','Average rating'],['proOverall','Overall'],['winRate','Win rate'],
+      ['manOfTheMatch','MVP'],['cleanSheetsDef','Clean sheets'],
+      ['cleanSheetsGK','Clean sheets (goalkeeper)'],['passesMade','Passes'],
+      ['passSuccessRate','Pass success'],['tacklesMade','Tackles'],
+      ['tackleSuccessRate','Tackle success'],['redCards','Red cards'],
+      ['wins','Wins'],['draws','Draws'],['losses','Losses'],['elo','ELO']];
+    var seen={},parts=[];
+    function fmt(label,v){
+      var n=Number(v);
+      if(/rate|success/i.test(label)&&isFinite(n))return (n<=1?Math.round(n*1000)/10:n)+'%';
+      return String(v);
+    }
+    labels.forEach(function(pair){
+      if(st[pair[0]]==null||seen[pair[1]])return;
+      seen[pair[1]]=1;parts.push(pair[1]+': '+fmt(pair[1],st[pair[0]]));
+    });
+    /* Any other scalar stat: humanise the key, never dump raw JSON. */
+    Object.keys(st).forEach(function(k){
+      if(labels.some(function(pair){return pair[0]===k;}))return;
+      var v=st[k];
+      if(v==null||typeof v==='object')return;
+      var label=k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ')
+        .replace(/^./,function(c){return c.toUpperCase();});
+      if(seen[label])return;seen[label]=1;parts.push(label+': '+v);
+    });
+    return parts.length?parts.join(' · '):'No VPCL match statistics recorded yet';
+  }
 
   function clubKey(x){
     return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -210,13 +244,21 @@
       var hit=resolveDivisionClub(club);
       if(hit){
         var d=hit.division,r=hit.row;
-        cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL Spain · Season VI</small>'+
+        /* Season VI is history now. It is labelled as such and Season VII
+           is only claimed once a VII fixture for this club exists in the
+           database (loadSeasonVIICompetitions below replaces these cards);
+           no VII division is invented before that. */
+        cards.push('<a class="mycomp" href="#spain"><small>VPCL Spain · Season VII</small>'+
+          crest(hit.name)+'<b>Competition assignment pending</b>'+
+          esc(club)+' · starts 18 January 2027 · your division will appear here '+
+          'when the admin creates your Season VII fixtures</a>');
+        cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL Spain · Season VI · history</small>'+
           crest(hit.name)+'<b>'+esc(d.name)+' · '+esc(d.tier)+'</b>'+
           esc(hit.name)+' · '+hit.position+'.º · '+r[7]+' pts · '+r[1]+' PJ</a>');
         (window.TOURNAMENTS||[]).forEach(function(t){
           var season=(t.seasons||[]).filter(function(x){return x.current&&!x.cancelled;})[0];
           if(season&&(season.teams||[]).some(function(name){return clubKey(name)===clubKey(hit.name);}))
-            cards.push('<a class="mycomp" href="#torneo/'+esc(t.id)+'/vi"><small>VPCL Spain · Season VI</small>'+
+            cards.push('<a class="mycomp" href="#torneo/'+esc(t.id)+'/vi"><small>VPCL Spain · Season VI · history</small>'+
               crest(hit.name)+'<b>'+esc(t.name)+'</b>'+esc(hit.name)+'</a>');
         });
       }else if(/ital/i.test(s.country||'')){
@@ -230,9 +272,42 @@
       }
     }
     if(!cards.length)
-      return '<section class="mycomps"><h3>My competitions</h3><p class="note">No club assigned yet, so no competition is linked to your ID. When your club is assigned, your division and tournaments will appear here.</p>'+
+      return '<section class="mycomps" id="my-comps"><h3>My competitions</h3><p class="note">No club assigned yet, so no competition is linked to your ID. When your club is assigned, your division and tournaments will appear here.</p>'+
         '<a class="btn ghost small" href="#competitions">View competitions</a></section>';
-    return '<section class="mycomps"><h3>My competitions</h3><div class="mycompgrid">'+cards.join('')+'</div></section>';
+    return '<section class="mycomps" id="my-comps" data-club="'+esc(club)+'"><h3>My competitions</h3><div class="mycompgrid">'+cards.join('')+'</div></section>';
+  }
+  /* If the admin has already created Season VII fixtures for this club,
+     those competitions are the current ones and replace the pending card. */
+  function loadSeasonVIICompetitions(s){
+    var club=profileClub(s);
+    if(!club||/ital/i.test(s.country||''))return;
+    sb('/rest/v1/vpcl_results?season=eq.VII&order=scheduled_at.asc&limit=500'+
+       '&select=season,competition,matchday,scheduled_at,home_club,away_club')
+      .then(function(rows){
+        var mine=(rows||[]).filter(function(r){
+          return clubKey(r.home_club)===clubKey(club)||clubKey(r.away_club)===clubKey(club);
+        });
+        if(!mine.length)return;
+        var box=$('my-comps');
+        if(!box||box.dataset.club!==club)return;
+        var crest=function(name){return window.crestImg?window.crestImg(name):'';};
+        var comps=[],byComp={};
+        mine.forEach(function(r){
+          var key=r.competition||'VPCL Spain';
+          if(!byComp[key]){byComp[key]=r;comps.push(key);}
+        });
+        box.innerHTML='<h3>My competitions</h3><div class="mycompgrid">'+comps.map(function(comp){
+          var first=byComp[comp];
+          var when='';
+          try{when=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',
+            day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
+            .format(new Date(first.scheduled_at));}catch(e){}
+          return '<a class="mycomp" href="#calendar"><small>VPCL Spain · Season VII</small>'+
+            crest(club)+'<b>'+esc(comp)+'</b>'+esc(club)+
+            (first.matchday?' · '+esc(first.matchday):'')+
+            (when?' · first fixture '+esc(when)+' (Madrid)':'')+'</a>';
+        }).join('')+'</div>';
+      }).catch(function(){});
   }
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
@@ -250,11 +325,180 @@
       myCompetitionsHTML(s)+whatsappHTML(s.country)+
       '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
       '</p>';
+    loadSeasonVIICompetitions(s);
   }
   var FORMATIONS={'4-3-3':[['POR'],['LI','DFC','DFC','LD'],['MC','MCD','MC'],['EI','DC','ED']],
     '4-2-3-1':[['POR'],['LI','DFC','DFC','LD'],['MCD','MCD'],['MI','MCO','MD'],['DC']],
     '3-5-2':[['POR'],['DFC','DFC','DFC'],['MI','MC','MCD','MC','MD'],['DC','DC']],
     '4-4-2':[['POR'],['LI','DFC','DFC','LD'],['MI','MC','MC','MD'],['DC','DC']]};
+
+  /* ---------- Club socials: Twitch, YouTube, TikTok, Instagram, X ----------
+     The club manager edits their own club in #profile; the admin can
+     correct any club in #admin. Public read on the club profile.
+     Server RLS (supabase/club-socials-2026-12-25.sql) is the real gate:
+     write = admin or approved Manager of that exact club. */
+  var CLUB_SOCIALS=[
+    {key:'twitch',label:'Twitch',hosts:['twitch.tv','www.twitch.tv','m.twitch.tv'],
+     handle:/^[A-Za-z0-9_]{4,25}$/,url:function(h){return 'https://www.twitch.tv/'+h;},
+     hint:'@yourchannel or twitch.tv/yourchannel'},
+    {key:'youtube',label:'YouTube',hosts:['youtube.com','www.youtube.com','m.youtube.com'],
+     handle:/^[A-Za-z0-9._-]{3,30}$/,url:function(h){return 'https://www.youtube.com/@'+h;},
+     hint:'@yourchannel or youtube.com/@yourchannel'},
+    {key:'tiktok',label:'TikTok',hosts:['tiktok.com','www.tiktok.com'],
+     handle:/^[A-Za-z0-9._]{2,24}$/,url:function(h){return 'https://www.tiktok.com/@'+h;},
+     hint:'@yourclub or tiktok.com/@yourclub'},
+    {key:'instagram',label:'Instagram',hosts:['instagram.com','www.instagram.com'],
+     handle:/^[A-Za-z0-9._]{1,30}$/,url:function(h){return 'https://www.instagram.com/'+h;},
+     hint:'@yourclub or instagram.com/yourclub'},
+    {key:'x',label:'X',hosts:['x.com','www.x.com','twitter.com','www.twitter.com'],
+     handle:/^[A-Za-z0-9_]{1,15}$/,url:function(h){return 'https://x.com/'+h;},
+     hint:'@yourclub or x.com/yourclub'}
+  ];
+  /* Accept a full official URL or an @handle; return the official URL,
+     '' for an empty field (removes the network) or null when invalid. */
+  function normalizeSocial(net,value){
+    var v=String(value||'').trim();
+    if(!v)return '';
+    if(/\s/.test(v))return null;
+    var handle=v.replace(/^@+/,'');
+    if(v.charAt(0)!=='@'&&/^(https?:\/\/)?[^\/]+\.[a-z]{2,}(\/|$)/i.test(v)){
+      var raw=/^https?:\/\//i.test(v)?v:'https://'+v,url;
+      try{url=new URL(raw);}catch(e){return null;}
+      if(net.hosts.indexOf(url.hostname.toLowerCase())<0)return null;
+      var parts=url.pathname.split('/').filter(Boolean).map(function(x){
+        try{return decodeURIComponent(x);}catch(e){return x;}
+      });
+      if(!parts.length)return null;
+      if(net.key==='youtube'&&parts[0]==='channel'&&parts[1]&&
+         /^[A-Za-z0-9_-]{10,40}$/.test(parts[1]))
+        return 'https://www.youtube.com/channel/'+parts[1];
+      if(net.key==='youtube'&&(parts[0]==='c'||parts[0]==='user')&&parts[1]&&
+         net.handle.test(parts[1].replace(/^@+/,'')))
+        return 'https://www.youtube.com/'+parts[0]+'/'+parts[1].replace(/^@+/,'');
+      handle=parts[0].replace(/^@+/,'');
+      if(parts.length>1&&net.key!=='youtube')return null;
+    }
+    handle=handle.replace(/\/+$/,'');
+    if(net.key==='youtube'&&/^UC[A-Za-z0-9_-]{10,}$/.test(handle))
+      return 'https://www.youtube.com/channel/'+handle;
+    if(!net.handle.test(handle))return null;
+    if(/^\.|\.$|\.\./.test(handle))return null;
+    return net.url(handle);
+  }
+  function socialsEditorHTML(prefix,club){
+    return '<div class="club-socials-editor" id="'+prefix+'-socials">'+
+      '<h3>Club socials</h3>'+
+      '<p class="note">Twitch, YouTube, TikTok, Instagram and X for '+
+      '<b class="notranslate">'+esc(club)+'</b>. Paste the full official link or just '+
+      'the @handle; it is saved as the official link and shown on the public club '+
+      'profile. Leave a field empty to remove that network.</p>'+
+      '<div class="club-socials-grid">'+CLUB_SOCIALS.map(function(net){
+        return '<div><label for="'+prefix+'-social-'+net.key+'">'+net.label+'</label>'+
+          '<input id="'+prefix+'-social-'+net.key+'" autocomplete="off" '+
+          'placeholder="'+esc(net.hint)+'"></div>';
+      }).join('')+'</div>'+
+      '<button class="btn small" type="button" id="'+prefix+'-socials-save">Save club socials</button>'+
+      '<p class="note" id="'+prefix+'-socials-status" role="status" style="margin:10px 0 0">Loading current socials…</p></div>';
+  }
+  function fillSocials(prefix,row){
+    CLUB_SOCIALS.forEach(function(net){
+      var el=$(prefix+'-social-'+net.key);
+      if(el)el.value=(row&&row[net.key])||'';
+    });
+  }
+  function loadClubSocials(prefix,club){
+    var status=$(prefix+'-socials-status');
+    return sb('/rest/v1/club_socials?club=eq.'+encodeURIComponent(club)+
+       '&select=club,twitch,youtube,tiktok,instagram,x,updated_at')
+      .then(function(rows){
+        fillSocials(prefix,rows&&rows[0]);
+        if(status)status.textContent=(rows&&rows[0])
+          ?'Current socials loaded. Change any field and save; empty removes that network.'
+          :'No socials saved for this club yet. Add any of the five and save.';
+        return rows&&rows[0];
+      }).catch(function(e){
+        if(status)status.textContent='Club socials are being activated in the database '+
+          '(run supabase/club-socials-2026-12-25.sql). Nothing was loaded: '+e.message;
+        return null;
+      });
+  }
+  function saveClubSocials(prefix,club){
+    var status=$(prefix+'-socials-status'),payload={club:club},bad=[];
+    CLUB_SOCIALS.forEach(function(net){
+      var el=$(prefix+'-social-'+net.key);
+      var normalized=normalizeSocial(net,el?el.value:'');
+      if(normalized===null)bad.push(net.label);
+      else payload[net.key]=normalized||null;
+    });
+    if(bad.length){
+      if(status)status.textContent='Not saved: check '+bad.join(', ')+
+        '. Use the full official link or the @handle only, with no spaces or other websites.';
+      return Promise.resolve(false);
+    }
+    if(status)status.textContent='Saving…';
+    return sb('/rest/v1/club_socials?on_conflict=club',{method:'POST',
+      headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+      body:JSON.stringify(payload)})
+      .then(function(rows){
+        var row=rows&&rows[0];
+        if(!row||row.club!==club)throw new Error('the server did not return the saved row');
+        fillSocials(prefix,row);
+        var saved=CLUB_SOCIALS.filter(function(net){return !!row[net.key];})
+          .map(function(net){return net.label;});
+        if(status)status.textContent='Saved on the server for '+club+': '+
+          (saved.length?saved.join(', ')+' now show on the public club profile.'
+                       :'no socials, so the public club profile shows none.');
+        return true;
+      }).catch(function(e){
+        if(status)status.textContent='Not saved: '+e.message+
+          (/club_socials|schema cache|Could not find/i.test(e.message)
+            ?' Club socials are being activated in the database (run supabase/club-socials-2026-12-25.sql).'
+            :' Only the admin or the approved manager of this exact club can save its socials.');
+        return false;
+      });
+  }
+  function bindSocialsEditor(prefix,getClub){
+    var btn=$(prefix+'-socials-save');
+    if(btn)btn.addEventListener('click',function(){
+      var club=getClub();
+      if(!club){var st=$(prefix+'-socials-status');
+        if(st)st.textContent='Write the club name first, then load or save its socials.';return;}
+      saveClubSocials(prefix,club);
+    });
+  }
+  /* Admin: load/correct/delete any club's socials, inside #adm-panel. */
+  var adminSocialsBound=false;
+  function renderAdminClubSocials(){
+    var host=$('adm-club-socials'); if(!host)return;
+    if(!adminSocialsBound){
+      adminSocialsBound=true;
+      host.innerHTML='<div class="reg" style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end">'+
+        '<div><label for="adm-social-club">Club</label>'+
+        '<input id="adm-social-club" list="vpcl-clubs" autocomplete="off" placeholder="Start typing the club name"></div>'+
+        '<button class="btn ghost" type="button" id="adm-social-load">Load socials</button>'+
+        '<button class="btn ghost" type="button" id="adm-social-delete">Delete all socials</button></div>'+
+        '<div id="adm-social-editor"></div>';
+      $('adm-social-load').addEventListener('click',function(){
+        var club=$('adm-social-club').value.trim();
+        var editor=$('adm-social-editor');
+        if(!club){editor.innerHTML='<p class="note">Write the club name first.</p>';return;}
+        editor.innerHTML=socialsEditorHTML('adm',club);
+        bindSocialsEditor('adm',function(){return $('adm-social-club').value.trim();});
+        loadClubSocials('adm',club);
+      });
+      $('adm-social-delete').addEventListener('click',function(){
+        var club=$('adm-social-club').value.trim();
+        var editor=$('adm-social-editor');
+        if(!club){editor.innerHTML='<p class="note">Write the club name first.</p>';return;}
+        if(!window.confirm('Delete every saved social for '+club+'?'))return;
+        sb('/rest/v1/club_socials?club=eq.'+encodeURIComponent(club),{method:'DELETE'})
+          .then(function(){editor.innerHTML='<p class="note">All socials deleted for '+
+            esc(club)+'. The public club profile now shows none.</p>';})
+          .catch(function(e){editor.innerHTML='<p class="note">Delete failed: '+esc(e.message)+'</p>';});
+      });
+    }
+  }
+
   function renderManagerClub(s){
     var box=$('manager-club'); if(!box)return;
     /* Squad/lineup block is the manager's only. A Player with a club
@@ -262,7 +506,9 @@
        on the server; the block itself is now hidden too). */
     if(!s||!s.club||s.role!=='Manager'){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
-    box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked. Season VII: only registered real players can be called up and contracted. Player bots below are historical Season II–VI squad only, never contractable in Season VII. You always have <b>999 match contracts</b>; that fixed balance never goes down. The Manager role is granted only by the admin.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
+    box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked. Season VII: only registered real players can be called up and contracted. Player bots below are historical Season II–VI squad only, never contractable in Season VII. You always have <b>999 match contracts</b>; that fixed balance never goes down. The Manager role is granted only by the admin.</p>'+socialsEditorHTML('mgr',s.club)+'<div id="mgr-squad"><p class="note">Loading squad…</p></div>';
+    bindSocialsEditor('mgr',function(){return s.club;});
+    loadClubSocials('mgr',s.club);
     var clubQ=encodeURIComponent(s.club);
     var reqs=[sb('/rest/v1/player_placeholders?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,claimed_at&order=ea_id.asc').catch(function(){return[];}),
       sb('/rest/v1/profiles?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,role,link_state&order=ea_id.asc').catch(function(){return[];})];
@@ -270,14 +516,43 @@
       var seen={},players=[];
       (res[1]||[]).concat(res[0]||[]).forEach(function(x){if(!x.ea_id||seen[normId(x.ea_id)])return;seen[normId(x.ea_id)]=1;players.push(x);});
       players.sort(function(a,b){return a.ea_id.localeCompare(b.ea_id);});
+      /* Season VII registered players first (the only contractable ones);
+         historical Season II-VI bots afterwards, in their own section. */
+      var registered=players.filter(function(x){return !!(x.role||x.link_state||x.claimed_at);});
+      var historical=players.filter(function(x){return !(x.role||x.link_state||x.claimed_at);});
+      function squadCard(x,isHistorical){
+        var meta=esc((x.positions||[]).join(' · ')||'Position not set')+
+          (x.role?' · '+esc(x.role):'')+
+          (x.link_state?' · '+esc(x.link_state)
+            :x.claimed_at?' · registered (replaced historical bot)':'');
+        return '<div class="squadplayer"><b class="notranslate">'+esc(x.ea_id)+'</b>'+
+          '<span class="squadmeta">'+meta+'</span>'+
+          (isHistorical?'<span class="squadtag">Historical bot · Season II–VI only · not contractable in Season VII</span>'
+                       :'<span class="squadtag">Registered · can be called up in Season VII</span>')+
+          '</div>';
+      }
+      function squadSection(title,note,list,isHistorical){
+        return '<section class="squadsection"><h3>'+title+' ('+list.length+')</h3>'+
+          '<p class="squadnote">'+note+'</p>'+
+          (list.length?'<div class="squadgrid">'+list.map(function(x){
+            return squadCard(x,isHistorical);}).join('')+'</div>'
+            :'<p class="note">None yet.</p>')+'</section>';
+      }
       var key='vpcl_lineup_'+normId(s.club),saved={formation:'4-3-3',slots:{}};
       try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
       var host=$('mgr-squad'); if(!host)return;
-      host.innerHTML='<h3>Squad ('+players.length+')</h3>'+(players.length?'<div class="squadgrid">'+players.map(function(x){return '<div class="squadplayer"><b>'+esc(x.ea_id)+'</b><br><span class="note">'+esc((x.positions||[]).join(' · ')||'Position not set')+(x.role?' · '+esc(x.role):'')+(x.link_state?' · '+esc(x.link_state):x.claimed_at?' · registered (replaced historical bot)':' · historical bot, Season II–VI only, not contractable in Season VII')+'</span></div>';}).join('')+'</div>':'<p class="note">No players are linked to this club yet. They will appear here when their profile or pre-created profile is assigned to '+esc(s.club)+'.</p>')+
+      host.innerHTML=(players.length
+        ? squadSection('Registered for Season VII',
+            'Real registered players of this club. Only these can be called up and contracted in Season VII.',
+            registered,false)+
+          squadSection('Historical squad · Season II–VI',
+            'Player bots from the historical squads. They stay as history and cannot be contracted in Season VII; if a player registers with that EA ID, the bot is replaced by the real person.',
+            historical,true)
+        : '<p class="note">No players are linked to this club yet. They will appear here when their profile or pre-created profile is assigned to '+esc(s.club)+'.</p>')+
       '<h3>Starting lineup</h3><label>Formation <select id="mgr-formation">'+Object.keys(FORMATIONS).map(function(f){return '<option'+(f===saved.formation?' selected':'')+'>'+f+'</option>';}).join('')+'</select></label><div class="pitch" id="mgr-pitch" style="margin-top:14px"></div><p class="note" id="mgr-status" role="status"></p><button class="btn small" type="button" id="mgr-save">Save lineup</button>';
       function draw(){
         var f=$('mgr-formation').value,idx=0;
-        $('mgr-pitch').innerHTML=FORMATIONS[f].map(function(row){return '<div class="pitchrow">'+row.map(function(pos){var i=idx++;return '<div class="slot"><label>'+pos+'</label><select data-slot="'+i+'" data-pos="'+pos+'"><option value="">— Empty —</option>'+players.filter(function(x){return x.role||x.link_state||x.claimed_at;}).map(function(x){return '<option value="'+esc(x.ea_id)+'"'+(saved.slots[i]===x.ea_id?' selected':'')+'>'+esc(x.ea_id)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>';}).join('');
+        $('mgr-pitch').innerHTML=FORMATIONS[f].map(function(row){return '<div class="pitchrow">'+row.map(function(pos){var i=idx++;return '<div class="slot"><label>'+pos+'</label><select data-slot="'+i+'" data-pos="'+pos+'"><option value="">— Empty —</option>'+registered.map(function(x){return '<option value="'+esc(x.ea_id)+'"'+(saved.slots[i]===x.ea_id?' selected':'')+'>'+esc(x.ea_id)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>';}).join('');
         box.querySelectorAll('[data-slot]').forEach(function(sel){sel.addEventListener('change',function(){
           if(sel.value)box.querySelectorAll('[data-slot]').forEach(function(o){if(o!==sel&&o.value===sel.value)o.value='';});
         });});
@@ -1005,6 +1280,7 @@
     if(me)queueMe=me;
     var q=$('adm-queue'); if(!q||!queueMe)return Promise.resolve();
     var title=$('adm-panel-title'); if(title)title.textContent=queueMe.role==='admin'?'Admin panel · Didac (only admin)':'Mod panel · limited';
+    if(queueMe.role==='admin')renderAdminClubSocials();
     var note=$('adm-role-note'); if(note)note.textContent=queueMe.role==='admin'
       ?'You can approve/reject registrations and edit or delete every profile and placeholder. Roles available: Player, Manager and Mod. Admin cannot be granted to anyone else.'
       :'You can approve/reject registrations and edit ordinary profile data. You cannot change roles, VPCL IDs, emails, placeholders, delete profiles, or edit Didac.';

@@ -576,6 +576,7 @@
    '.club-road-closing-club{display:flex;align-items:center;gap:10px;color:#fff}.club-road-closing-club .crest,.club-road-closing-club .crest-fallback{width:44px;height:44px}.club-road-closing-club strong{font-size:16px;text-align:left}'+
    '.club-road-final.out{border-color:#ff4040;box-shadow:0 0 24px rgba(255,64,64,.45),inset 0 0 24px rgba(255,64,64,.12)}.club-road-final.out .club-road-pill{background:#ff4040;color:#fff;box-shadow:0 0 14px rgba(255,64,64,.7)}'+
    '.club-road-final.champion{border-color:#ffd21f;box-shadow:0 0 30px rgba(255,210,31,.55),inset 0 0 30px rgba(255,210,31,.16)}.club-road-final.champion b{color:#ffd21f}'+
+   '.club-socials{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.club-socials a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;background:var(--panel2)}.club-socials a:hover{border-color:var(--pink)}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
  }
@@ -593,6 +594,30 @@
   }).catch(function(){value.textContent='—';if(meta)meta.textContent='ELO not available right now';});
  }
  window.vpclClubHref=function(name){return '#club/'+slug(name);};
+ /* Club socials saved by the club manager (or admin): Twitch, YouTube,
+    TikTok, Instagram, X. Public read; only networks that exist are shown,
+    nothing is invented for clubs without socials. */
+ function loadClubSocials(club){
+  var box=document.getElementById('club-socials');
+  var cfg=window.VPCL_SUPABASE||{};
+  if(!box||!cfg.url||!window.fetch)return;
+  fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/club_socials?select=club,twitch,youtube,tiktok,instagram,x&limit=500',
+    {headers:{apikey:cfg.anonKey}})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+   .then(function(rows){
+    var row=(rows||[]).filter(function(x){return sameClub(x.club,club.name);})[0];
+    if(!row)return;
+    var nets=[['twitch','Twitch'],['youtube','YouTube'],['tiktok','TikTok'],
+              ['instagram','Instagram'],['x','X']];
+    var links=nets.filter(function(n){return !!row[n[0]];}).map(function(n){
+     return '<a href="'+esc(row[n[0]])+'" target="_blank" rel="noopener noreferrer">'+
+       esc(n[1])+' <span aria-hidden="true">↗</span></a>';
+    });
+    if(!links.length)return;
+    box.innerHTML=links.join('');
+    box.hidden=false;
+   }).catch(function(){});
+ }
  window.renderClubProfile=function(key){
   ensureStyles();
   var root=document.getElementById('club-root'); if(!root)return false;
@@ -699,7 +724,7 @@
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
    (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
-   '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p></div>'+
+   '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p><div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
    '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isDefaultClub(club)?'<p class="note">Default club in Season VI: no squad or bots pending.</p>':'<p class="note">EA Clubs squad still to load.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Matches',r[1]],['Wins',r[2]],['Draws',r[3]],['Losses',r[4]],['GF',r[5]],['GA',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Season VI':esc(seasonEn(club.latestSeason||'history')))+'</span></div>';}).join('')+'</div>'+
@@ -724,6 +749,7 @@
    });
   });
   loadElo(club);
+  loadClubSocials(club);
   if(window.requestIdleCallback)requestIdleCallback(function(){loadTrophies(root);},{timeout:2500});else setTimeout(function(){loadTrophies(root);},800);
   document.title=club.name+' — VPCL';
   return true;

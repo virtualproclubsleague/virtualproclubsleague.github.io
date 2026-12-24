@@ -289,7 +289,7 @@
             '<select data-callup-slot="' + i + '" data-pos="' + pos + '"' +
             (closed ? ' disabled' : '') + '>' +
             playerOptions(c ? c.ea_id : '') + '</select>' +
-            (c ? '<span class="note">' + esc(statusLabel(c.status)) + '</span>' : '') +
+            (c ? '<span class="slot-status">' + esc(statusLabel(c.status)) + '</span>' : '') +
             '</div>';
         }).join('') + '</div>';
       }).join('');
@@ -302,7 +302,7 @@
         out += '<div class="slot"><label>Substitute ' + (k + 1) + '</label>' +
           '<select data-callup-slot="' + slot + '" data-pos="SUB"' +
           (closed ? ' disabled' : '') + '>' + playerOptions(c ? c.ea_id : '') + '</select>' +
-          (c ? '<span class="note">' + esc(statusLabel(c.status)) + '</span>' : '') + '</div>';
+          (c ? '<span class="slot-status">' + esc(statusLabel(c.status)) + '</span>' : '') + '</div>';
       }
       return '<div class="pitchrow">' + out + '</div>';
     }

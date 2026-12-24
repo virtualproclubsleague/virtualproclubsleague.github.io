@@ -715,12 +715,17 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       la plataforma oficial de esas temporadas, y Temporada VI desde <b>EAFC Stats</b>.
       Dentro de cada división y torneo, al elegir temporada, la clasificación y los partidos
       muestran el escudo que cada club tenía en esa competición.</p>
-      <h3 class="subhead">Palmarés · Ganadores de competiciones principales I–VI</h3>
-      <p class="intro">Solo las cinco divisiones, la Copa VPCL y la Supercopa VPCL. Solo estos ganadores suman como <b>títulos</b> en el palmarés; ninguna competición más es principal.</p>
+      <h3 class="subhead">Palmarés · Ganadores I–VI</h3>
+      <div class="tabs" role="group" aria-label="Competiciones o subcompeticiones" style="margin-bottom:14px">
+        <button class="tabbtn on" type="button" data-palmares="main" aria-pressed="true">Competiciones</button>
+        <button class="tabbtn" type="button" data-palmares="sub" aria-pressed="false">Subcompeticiones</button>
+      </div>
+      <p class="intro" id="palmares-intro-main">Solo las cinco divisiones, la Copa VPCL y la Supercopa VPCL. Solo estos ganadores suman como <b>títulos</b> en el palmarés; ninguna competición más es principal.</p>
+      <p class="intro" id="palmares-intro-sub" hidden>Play-offs de ascenso, liga clasificatoria y VPCL Tournament —torneo colaborativo con Heaver League, liga italiana—. Se remarcan aparte: <b>no suman como título</b> de competición principal.</p>
       <div class="tablewrap">
         <table class="palmares">
           <thead><tr><th scope="col" class="l">Competición</th><th scope="col">Temp. I</th><th scope="col">Temp. II</th><th scope="col">Temp. III</th><th scope="col">Temp. IV</th><th scope="col">Temp. V</th><th scope="col">Temp. VI</th></tr></thead>
-          <tbody>
+          <tbody id="palmares-main">
             <tr><td class="l teamname">Premier</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-419fa09c4b0d1d47.png" data-asset-frag="" alt=""><span>KADY CITY</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-215bc7ab1d8a7a52.png" data-asset-frag="" alt=""><span>Black Hawks FC</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-bb7fd03bb8ec4948.png" data-asset-frag="" alt=""><span>Black Hawks</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-c2ba09a6fafeefc7.png" data-asset-frag="" alt=""><span>Doom Reapers</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-c2ba09a6fafeefc7.png" data-asset-frag="" alt=""><span>Doom Reapers</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/doom-reapers.png" data-asset-frag="" alt=""><span>Doom Reapers</span></span></td></tr>
             <tr><td class="l teamname">Championship</td><td>—</td><td><span class="champcell"><span>TroiT1 FC</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-3e25b247db3df1c8.png" data-asset-frag="" alt=""><span>Ryux Clan</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-3aa6b68692092607.png" data-asset-frag="" alt=""><span>Blacks Owls FC</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-27c394add76b1105.png" data-asset-frag="" alt=""><span>Jwalkers eSport</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/js-elcano.png" data-asset-frag="" alt=""><span>JS ELCANO</span></span></td></tr>
             <tr><td class="l teamname">One</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-2a75bd4c7cd5942e.png" data-asset-frag="" alt=""><span>Quovadis</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/rikisimo-splash.png" data-asset-frag="" alt=""><span>Rikisimo Splash</span></span></td></tr>
@@ -729,27 +734,20 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
             <tr><td class="l teamname">Copa VPCL</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-215bc7ab1d8a7a52.png" data-asset-frag="" alt=""><span>Black Hawks FC</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-74cdf19908bb37f7.png" data-asset-frag="" alt=""><span>Bl4ck Arrow</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-3e25b247db3df1c8.png" data-asset-frag="" alt=""><span>Ryux Clan</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-b4d0c6efc3695fb1.png" data-asset-frag="" alt=""><span>MALAKITO FC</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-39ca3f899658c8df.png" data-asset-frag="" alt=""><span>TROIT1A LGF</span></span></td><td>—</td></tr>
             <tr><td class="l teamname">Supercopa</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-bb7fd03bb8ec4948.png" data-asset-frag="" alt=""><span>Black Hawks (Ed. I)</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-c2ba09a6fafeefc7.png" data-asset-frag="" alt=""><span>Doom Reapers (Ed. II)</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-c2ba09a6fafeefc7.png" data-asset-frag="" alt=""><span>Doom Reapers (Ed. III)</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/doom-reapers.png" data-asset-frag="" alt=""><span>Doom Reapers (Ed. V)</span></span></td></tr>
           </tbody>
-        </table>
-      </div>
-      <p class="note">Los más laureados I–VI: <b>Doom Reapers</b>, 6 títulos (Premier IV, V y VI y Supercopa II, III y V); <b>Black Hawks</b>, 4;
-      <b>Ryux Clan</b> (Championship y Copa III), 2.
-      Subcampeones de Premier: I Nazgul Nation · II Virus Gaming · III Doom Reapers · IV Kaishin eSports · V Outcast eSports.</p>
-      <h3 class="subhead">Subcompeticiones · Ganadores I–VI</h3>
-      <p class="intro">Play-offs de ascenso, liga clasificatoria y VPCL Tournament —torneo colaborativo con Heaver League, liga italiana—. Se remarcan aparte: <b>no suman como título</b> de competición principal.</p>
-      <div class="tablewrap">
-        <table class="palmares">
-          <thead><tr><th scope="col" class="l">Competición</th><th scope="col">Temp. I</th><th scope="col">Temp. II</th><th scope="col">Temp. III</th><th scope="col">Temp. IV</th><th scope="col">Temp. V</th><th scope="col">Temp. VI</th></tr></thead>
-          <tbody>
+          <tbody id="palmares-sub" hidden>
             <tr><td class="l teamname">Play-off a Primera</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-dcac4f0ec4b71341.png" data-asset-frag="" alt=""><span>Blessed Club</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-c685ed184f6d341f.png" data-asset-frag="" alt=""><span>Tamaraceite eS</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-64987445547f58a9.png" data-asset-frag="" alt=""><span>Defqon Esports</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/nastel-fc.png" data-asset-frag="" alt=""><span>Nastel FC</span></span></td></tr>
             <tr><td class="l teamname">Play-off a Segunda</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-f9a5b86d8d1a0b11.png" data-asset-frag="" alt=""><span>LOS SAYANS</span></span></td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/nyto-esports.png" data-asset-frag="" alt=""><span>NYTO eSports</span></span></td></tr>
             <tr><td class="l teamname">Play-off a Tercera (One)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/rovella-esports.png" data-asset-frag="" alt=""><span>Rovella eSports</span></span></td></tr>
             <tr><td class="l teamname">Play-off a Cuarta (VPCL Two)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos/zenithf-fcb.png" data-asset-frag="" alt=""><span>Zenithf FCB</span></span></td></tr>
             <tr><td class="l teamname">Liga clasificatoria</td><td>—</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-bb7fd03bb8ec4948.png" data-asset-frag="" alt=""><span>Black Hawks · primer clasificado</span></span></td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><td class="l teamname">VPCL Tournament · con Heaver League</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-75e4bc84ba47cf78.png" data-asset-frag="" alt=""><span>KADY CITY · Edición 1 (abr–may 2025)</span></span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td class="l teamname">VPCL Tournament</td><td>—</td><td><span class="champcell"><img class="crest" loading="lazy" decoding="async" src="data:," data-asset="assets/logos-historico/tp-75e4bc84ba47cf78.png" data-asset-frag="" alt=""><span>KADY CITY · Edición 1 (abr–may 2025)</span></span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">El detalle completo —clasificación final y los <b>2.004 partidos</b> de las 24 competiciones I–V, incluida la liga clasificatoria de Mundillo Fútbol Torneos—
+      <p class="note" id="palmares-note-main">Los más laureados I–VI: <b>Doom Reapers</b>, 6 títulos (Premier IV, V y VI y Supercopa II, III y V); <b>Black Hawks</b>, 4;
+      <b>Ryux Clan</b> (Championship y Copa III), 2.
+      Subcampeones de Premier: I Nazgul Nation · II Virus Gaming · III Doom Reapers · IV Kaishin eSports · V Outcast eSports.</p>
+      <p class="note" id="palmares-note-sub" hidden>El detalle completo —clasificación final y los <b>2.004 partidos</b> de las 24 competiciones I–V, incluida la liga clasificatoria de Mundillo Fútbol Torneos—
       está dentro de cada división y cada torneo, eligiendo la temporada.</p>
       <h3 class="subhead">Temporada VI · EAFC Stats · Clasificaciones finales</h3>
       <p class="intro">Campeones de cada división y de los torneos de la VI, con el escudo
@@ -2483,6 +2481,27 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   if(search)search.addEventListener('input',function(){query=norm(search.value.trim());draw();});
   draw();
   document.addEventListener('vpcl-historico-loaded',draw);
+})();
+
+/* Palmarés España: una sola tabla, selector Competiciones/Subcompeticiones */
+(function(){
+  var btns=document.querySelectorAll('[data-palmares]');
+  if(!btns.length)return;
+  function show(kind){
+    btns.forEach(function(b){
+      var on=b.dataset.palmares===kind;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    ['main','sub'].forEach(function(k){
+      var on=k===kind;
+      ['palmares-'+k,'palmares-intro-'+k,'palmares-note-'+k].forEach(function(id){
+        var el=document.getElementById(id);if(el)el.hidden=!on;
+      });
+    });
+    if(window.__vpclLoadHistorico)window.__vpclLoadHistorico();
+    if(window.__vpclHydrateLogos)window.__vpclHydrateLogos();
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.palmares);});});
 })();
 
 /* Calendar + rankings + register (EN) */

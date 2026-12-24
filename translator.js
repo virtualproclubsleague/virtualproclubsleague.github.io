@@ -58,11 +58,102 @@ function cookie(l){var v='/'+BASE+'/'+gt(l);var hosts=['',location.hostname,'.'+
      cookie is what mixes languages (e.g. Catalan text under English). */
   hosts.forEach(function(h){document.cookie='googtrans=;path=/;max-age=0;SameSite=Lax'+(h?';domain='+h:'');});
   document.cookie='googtrans='+v+';path=/;max-age=31536000;SameSite=Lax';}
-/* Proper names are not loose words to translate: club names and EA IDs
-   stay exactly as they are in every language. */
-function protect(){document.querySelectorAll(
-  '.teamname,.ea-id,.clubchip,.langsel,a[href^="#club/"],a[href^="#player/"]'
-  ).forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});}
+/* Team names are never translated: everything else on the page is.
+   Club names appear in tables, brackets, calendars, search results,
+   profiles and plain sentences, so protecting a few CSS classes is not
+   enough. Harvest every club name from the site's own data (divisions,
+   archive, tournaments, player bots) and wrap each occurrence in a
+   notranslate span, wherever it appears. EA IDs stay untranslated too:
+   they are identifiers, and translating one would break the profile. */
+var teamNames=null,teamRe=null,teamSig='';
+function addName(set,n){n=String(n==null?'':n).trim();
+  if(n.length>=3&&n!=='—'&&n!=='-'&&n!=='Default')set[n]=1;}
+function harvest(){
+  var sig=[(window.DIVISIONS||[]).length,(window.ARCHIVE||[]).length,
+    (window.TOURNAMENTS||[]).length,(window.VPCL_PLAYER_BOTS||[]).length].join('/');
+  if(teamRe&&sig===teamSig)return;
+  var set={};
+  (window.DIVISIONS||[]).forEach(function(d){
+    (d.table||[]).forEach(function(r){addName(set,r[0]);});
+    addName(set,d.leader);});
+  (window.ARCHIVE||[]).forEach(function(a){
+    addName(set,a.champion);
+    (a.teams||[]).forEach(function(t){addName(set,t);});
+    (a.tables||[]).forEach(function(t){(t||[]).forEach(function(r){addName(set,r[1]);});});});
+  (window.TOURNAMENTS||[]).forEach(function(t){
+    addName(set,t.champion);
+    (t.teams||[]).forEach(function(x){addName(set,typeof x==='string'?x:x&&x.name);});
+    (t.table||[]).forEach(function(r){addName(set,Array.isArray(r)?r[0]:r&&r.club);});});
+  (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){addName(set,b.club);});
+  document.querySelectorAll('.clubchip,a[href^="#club/"]').forEach(function(el){
+    addName(set,el.textContent);});
+  teamNames=Object.keys(set).sort(function(a,b){return b.length-a.length;});
+  teamSig=sig;
+  if(!teamNames.length){teamRe=null;return;}
+  var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
+  /* Whole-name match only: not glued to other letters/digits, so a club
+     name inside a longer word is left alone. */
+  teamRe=new RegExp('(?<![\\p{L}\\p{N}])('+teamNames.map(esc).join('|')+')(?![\\p{L}\\p{N}])','gu');
+}
+function wrapNames(root){
+  if(!teamRe||!root)return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+    var p=node.parentElement;
+    if(!p||!node.nodeValue||!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    if(p.closest('.notranslate,script,style,textarea,select,option,.langsel,#google_translate_element'))
+      return NodeFilter.FILTER_REJECT;
+    teamRe.lastIndex=0;
+    return teamRe.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(node){
+    var text=node.nodeValue,frag=document.createDocumentFragment(),last=0,m;
+    teamRe.lastIndex=0;
+    while((m=teamRe.exec(text))){
+      if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+      var span=document.createElement('span');
+      span.className='notranslate vpcl-teamname';span.setAttribute('translate','no');
+      span.textContent=m[1];frag.appendChild(span);
+      last=m.index+m[1].length;
+      if(teamRe.lastIndex===m.index)teamRe.lastIndex++;}
+    if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag,node);});
+  /* Club names inside <select> options cannot hold a span; mark the
+     option itself so the translator leaves it alone. */
+  document.querySelectorAll('option').forEach(function(o){
+    if(teamNames.indexOf(o.textContent.trim())>=0){
+      o.classList.add('notranslate');o.setAttribute('translate','no');}});
+}
+var protecting=false;
+function protect(){if(protecting)return;protecting=true;
+  try{
+    document.querySelectorAll(
+      '.ea-id,.clubchip,.langsel,a[href^="#club/"],a[href^="#player/"]'
+      ).forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});
+    /* .teamname is also reused for division labels (Premier, Copa VPCL…),
+       which must translate like everything else; only a team cell (crest
+       or club link inside) is protected whole, as a safety net for club
+       names not yet in the harvested list. */
+    document.querySelectorAll('.teamname').forEach(function(el){
+      if(el.querySelector('img.crest,a[href^="#club/"]')){
+        el.classList.add('notranslate');el.setAttribute('translate','no');}});
+    harvest();wrapNames(document.body);
+  }finally{protecting=false;}}
+/* Views render after navigation (club/player/search/calendar/ELO):
+   re-protect team names in new content before the translator touches it.
+   Google Translate's own <font> mutations are ignored to avoid loops. */
+var protectTimer=null;
+if(window.MutationObserver&&document.body){
+  new MutationObserver(function(muts){
+    if(protecting)return;
+    var relevant=muts.some(function(mu){
+      return Array.prototype.some.call(mu.addedNodes,function(node){
+        return node.nodeType===1&&node.tagName!=='FONT'&&
+          !(node.classList&&node.classList.contains('notranslate'))&&
+          !(node.closest&&node.closest('.notranslate'));});});
+    if(!relevant)return;
+    clearTimeout(protectTimer);protectTimer=setTimeout(protect,120);
+  }).observe(document.body,{childList:true,subtree:true});
+}
 function apply(l,tries){var combo=document.querySelector('.goog-te-combo');
   if(combo){combo.value=(l===BASE)?'':gt(l);combo.dispatchEvent(new Event('change'));return;}
   if(tries>0)setTimeout(function(){apply(l,tries-1);},300);}

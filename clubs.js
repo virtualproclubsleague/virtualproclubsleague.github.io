@@ -496,12 +496,16 @@
    return '<section class="club-road-round'+state+'">'+
     '<span class="club-road-pill">'+esc(shortStage[round.stage]||round.stage)+'</span>'+
     '<h5>'+esc(round.stage)+'</h5>'+
+    '<span class="club-road-phase">Phase '+(i+1)+' of '+road.length+'</span>'+
+    '<span class="club-road-rail" aria-hidden="true">'+road.map(function(_,j){
+      return '<i class="'+(j<i?'done':(j===i?'now':''))+'"></i>';
+     }).join('')+'</span>'+
     round.matches.map(function(m){
      return '<article class="club-road-match">'+team(m.home,m.hg,m.ag)+team(m.away,m.ag,m.hg)+
       (m.date?'<small>'+esc(m.date)+'</small>':'')+'</article>';
     }).join('')+
     '<span class="club-road-state">'+(last?(champion?'★ Champion':'✕ Out here'):'✓ Through')+'</span>'+
-    '</section>'+(last?'':'<span class="club-road-link" aria-hidden="true"></span>');
+    '</section>'+(last?'':'<span class="club-road-link through" aria-hidden="true"><i></i></span>');
   }).join('');
   var trophy=trophyImg(entry.comp,false);
   return '<h5 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h5>'+
@@ -510,10 +514,13 @@
    '<span class="club-road-title">BRACKET</span>'+
    '<span class="club-road-sub">Road of <b>'+esc(club.name)+'</b> · reached <b>'+esc(entry.finish)+'</b></span></div>'+
    '<div class="club-road-track">'+columns+
-   '<span class="club-road-link" aria-hidden="true"></span>'+
-   '<section class="club-road-final'+(champion?' champion':'')+'">'+
-    (trophy||(window.crestImg?window.crestImg(club.name):''))+
-    '<b>'+esc(entry.finish)+'</b><span>'+(champion?'Champions':'This is where the road ended')+'</span>'+
+   '<span class="club-road-link closing '+(champion?'champion':'out')+'" aria-hidden="true"><i></i></span>'+
+   '<section class="club-road-final'+(champion?' champion':' out')+'">'+
+    '<span class="club-road-pill">'+(champion?'★':'✕')+'</span>'+
+    (trophy||'')+
+    '<span class="club-road-closing-club">'+(window.crestImg?window.crestImg(club.name):'')+
+    '<strong>'+esc(club.name)+'</strong></span>'+
+    '<b>'+esc(entry.finish)+'</b><span>'+(champion?'Champions · road complete':'This is where the road ended')+'</span>'+
    '</section></div></div>'+
    '<p class="note">Bracket up to where <b>'+esc(club.name)+'</b> reached: only its own ties, round by round, ending at <b>'+esc(entry.finish)+'</b>.</p>';
  }
@@ -553,8 +560,21 @@
    '.club-road-team{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;color:#aab0e8}.club-road-team span{display:flex;align-items:center;gap:9px;min-width:0}.club-road-team .crest,.club-road-team .crest-fallback{width:34px;height:34px}.club-road-team a{color:inherit;text-decoration:none}.club-road-team.mine{color:#fff;font-weight:800}.club-road-team.winner b{color:#35d46a}.club-road-team b{font-size:18px}'+
    '.club-road-match small{display:block;color:#8f96d8;margin-top:4px;text-align:center}'+
    '.club-road-state{margin-top:auto;text-align:center;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#35d46a}.club-road-round.out .club-road-state{color:#ff7070}.club-road-round.champion .club-road-state{color:#ffd21f}'+
-   '.club-road-link{flex:0 0 34px;align-self:center;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff005f,#ffd21f);box-shadow:0 0 12px rgba(255,0,95,.8);position:relative}.club-road-link:after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:9px solid #ffd21f;border-top:6px solid transparent;border-bottom:6px solid transparent}'+
-   '.club-road-final{flex:0 0 min(210px,64vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(5,6,38,.72);padding:16px 12px}.club-road-final .club-trophy{height:118px;margin:0}.club-road-final .crest,.club-road-final .crest-fallback{width:72px;height:72px}.club-road-final b{font-size:21px;font-style:italic;text-transform:uppercase}.club-road-final span{color:#cfd2ff;font-size:13px}'+
+   '.club-road-phase{align-self:center;color:#8f96d8;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;margin:-4px 0 8px}'+
+   '.club-road-rail{display:flex;align-items:center;gap:6px;margin:0 auto 12px}.club-road-rail i{width:22px;height:4px;border-radius:4px;background:rgba(255,255,255,.18)}.club-road-rail i.done{background:#35d46a;box-shadow:0 0 8px rgba(53,212,106,.7)}.club-road-rail i.now{background:#ffd21f;box-shadow:0 0 10px rgba(255,210,31,.85)}.club-road-round.out .club-road-rail i.now{background:#ff4040;box-shadow:0 0 10px rgba(255,64,64,.85)}'+
+   /* Neon elbow connectors between phases: vertical drop, horizontal run
+      and arrow head, coloured by what happened next (through green,
+      closing gold for champions, red where the road ended). */
+   '.club-road-link{flex:0 0 44px;align-self:stretch;position:relative;margin:0 -2px}'+
+   '.club-road-link:before{content:"";position:absolute;left:0;right:12px;top:50%;height:3px;transform:translateY(-50%);border-radius:3px;background:linear-gradient(90deg,#ff005f,#ffd21f);box-shadow:0 0 12px rgba(255,0,95,.8)}'+
+   '.club-road-link i{position:absolute;left:0;top:calc(50% - 34px);width:3px;height:68px;border-radius:3px;background:linear-gradient(180deg,transparent,#ff005f 35%,#ffd21f 65%,transparent);box-shadow:0 0 10px rgba(255,0,95,.65)}'+
+   '.club-road-link:after{content:"";position:absolute;right:2px;top:50%;transform:translateY(-50%);border-left:11px solid #ffd21f;border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(0 0 6px rgba(255,210,31,.8))}'+
+   '.club-road-link.through:before{background:linear-gradient(90deg,#35d46a,#ffd21f);box-shadow:0 0 12px rgba(53,212,106,.75)}'+
+   '.club-road-link.champion:before{background:linear-gradient(90deg,#ffd21f,#fff3b0);box-shadow:0 0 16px rgba(255,210,31,.9)}'+
+   '.club-road-link.out:before{background:linear-gradient(90deg,#ff4040,#ff005f);box-shadow:0 0 12px rgba(255,64,64,.8)}.club-road-link.out:after{border-left-color:#ff4040}'+
+   '.club-road-final{flex:0 0 min(220px,68vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px solid rgba(255,255,255,.35);border-radius:16px;background:radial-gradient(240px 180px at 50% 0%,rgba(255,0,95,.30),transparent 70%),rgba(5,6,38,.78);padding:16px 12px}.club-road-final .club-trophy{height:118px;margin:0}.club-road-final b{font-size:21px;font-style:italic;text-transform:uppercase}.club-road-final span{color:#cfd2ff;font-size:13px}'+
+   '.club-road-closing-club{display:flex;align-items:center;gap:10px;color:#fff}.club-road-closing-club .crest,.club-road-closing-club .crest-fallback{width:44px;height:44px}.club-road-closing-club strong{font-size:16px;text-align:left}'+
+   '.club-road-final.out{border-color:#ff4040;box-shadow:0 0 24px rgba(255,64,64,.45),inset 0 0 24px rgba(255,64,64,.12)}.club-road-final.out .club-road-pill{background:#ff4040;color:#fff;box-shadow:0 0 14px rgba(255,64,64,.7)}'+
    '.club-road-final.champion{border-color:#ffd21f;box-shadow:0 0 30px rgba(255,210,31,.55),inset 0 0 30px rgba(255,210,31,.16)}.club-road-final.champion b{color:#ffd21f}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);

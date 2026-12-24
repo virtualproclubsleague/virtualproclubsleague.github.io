@@ -745,8 +745,6 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       </div>
       <p class="note">El detalle completo —clasificación final y los <b>2.004 partidos</b> de las 24 competiciones I–V, incluida la liga clasificatoria de Mundillo Fútbol Torneos—
       está dentro de cada división y cada torneo, eligiendo la temporada.</p>
-      <h3 class="subhead">Sanciones de puntos · TransferPlay</h3>
-      <p class="sanction-note">Sanciones reflejadas en las clasificaciones finales de TransferPlay (verificadas el 21 de diciembre de 2026). En la tabla de cada división aparecen junto a los puntos como <b class="sanction">Sanción −X pts</b>. <b>Premier V:</b> Tamaraceite eS −3, Cordoba Legends −3, Kaishin eSports −3, Bl4ck Arrow −3 y SINGUERLIN CF 0 pts con la anotación −70 de TransferPlay. <b>Championship V:</b> TROIT1A LGF −3, Hispan Academy −9, LEIPZIG eSports −9 y Locopringa −6. En el resto de clasificaciones I–V de TransferPlay no consta deducción entre paréntesis.</p>
       <h3 class="subhead">Temporada VI · EAFC Stats · Clasificaciones finales</h3>
       <p class="intro">Campeones de cada división y de los torneos de la VI, con el escudo
       de cada club en EAFC Stats.</p>
@@ -2226,6 +2224,20 @@ function archiveTablesHTML(s){
   });
   return html;
 }
+function pointSanctionsHTML(comp,s){
+  /* Solo Temporada V: es la única con sanciones de puntos reflejadas en
+     TransferPlay, y solo en Premier y Championship. */
+  if(!s||s.roman!=='V')return '';
+  var sanctions={
+    premier:'Tamaraceite eS −3, Cordoba Legends −3, Kaishin eSports −3, Bl4ck Arrow −3 y SINGUERLIN CF 0 pts con la anotación −70 de TransferPlay.',
+    championship:'TROIT1A LGF −3, Hispan Academy −9, LEIPZIG eSports −9 y Locopringa −6.'
+  }[comp.id];
+  if(!sanctions)return '';
+  return '<h3 class="subhead">Sanciones de puntos</h3>'+
+    '<p class="sanction-note">Sanciones reflejadas en la clasificación final de TransferPlay '+
+    '(verificadas el 21 de diciembre de 2026) y marcadas en la tabla como '+
+    '<b class="sanction">Sanción −X pts</b>: '+sanctions+'</p>';
+}
 function renderCompetition(kind,comp,seasonKey){
   var seasons=kind==='division'?divisionSeasons(comp):comp.seasons;
   var s=seasons.filter(function(x){return x.key===seasonKey;})[0]||seasons[0];
@@ -2293,7 +2305,7 @@ function renderCompetition(kind,comp,seasonKey){
     if(s.isLeague){
       html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
         '<p class="eyebrow">Clasificación final · '+esc(s.label)+'</p><h2 class="title">Tabla</h2>'+
-        archiveTablesHTML(s)+
+        archiveTablesHTML(s)+pointSanctionsHTML(comp,s)+
         ''+
         '</section></aside>'+roundsSection+'</div>';
     }else{

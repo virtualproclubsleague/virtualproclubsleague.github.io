@@ -295,7 +295,12 @@
    if((r.matches||[]).some(function(x){return sameClub(x[0],club.name)||sameClub(x[2],club.name);}))viDates.push('2026-'+months[m[1]]);
   });
   viDates.sort();
-  if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
+  if(club.current&&canonical(club.name)==='ave fenix'){
+   /* Didac confirmed 2026-12-24: Aurum Gold name/crest only in Season VI;
+      Ave Fénix is back to its first crest from December 2026. */
+   add('Temporada VI',window.crestSrc?window.crestSrc('Aurum Gold'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
+   add('',window.crestSrc?window.crestSrc('Ave Fénix'):'','2026-12','',true);
+  }else if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
   var names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function monthYear(ym){
    var p=/^(\d{4})-(\d{2})$/.exec(ym||'');
@@ -305,6 +310,10 @@
    v.seasons.sort(function(a,b){return seasonOrder(a)-seasonOrder(b);});
    var from=monthYear(v.start),to=v.current?'present':monthYear(v.end);
    v.period=from&&to&&from!==to?from+' – '+to:(from||to||v.seasons.join(' · '));
+  });
+  if(canonical(club.name)==='ave fenix')order.forEach(function(v){
+   if(v.current)v.period=(v.start&&v.start<'2026-12'?monthYear(v.start)+' – '+monthYear(v.end)+' · ':'')+'Dec 2026 – present';
+   else if(v.seasons.indexOf('Temporada VI')>=0)v.period='Oct 2026 – Dec 2026';
   });
   /* Current crest first, then older crests going down. */
   return order.sort(function(a,b){
@@ -444,7 +453,7 @@
    '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" title="Default club in Season VI">DEFAULT</span>':'')+'</h1>'+
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
-   (canonical(club.name)==='ave fenix'?'<p class="sub">Known as Aurum Gold in Season VI; back to Ave Fénix from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
+   (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p></div>'+
    '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isDefaultClub(club)?'<p class="note">Default club in Season VI: no squad or bots pending.</p>':'<p class="note">EA Clubs squad still to load.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+

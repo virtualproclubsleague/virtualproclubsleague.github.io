@@ -42,7 +42,8 @@
   ];
  }
  function eloOf(b,attrs,club){
-  var s=b.eaStats||{},avg=attrs.reduce(function(a,x){return a+x.v;},0)/attrs.length;
+  var s=b.eaStats||{}; if(!num(s.gamesPlayed))return null;
+  var avg=attrs.reduce(function(a,x){return a+x.v;},0)/attrs.length;
   var g=Math.max(1,num(s.gamesPlayed));
   var confidence=clamp(g/60,0.25,1);
   /* Negative ELO weighs low rating, failed passes/tackles and goals
@@ -108,7 +109,7 @@
   var s=b.eaStats||{},club=clubOf(b),attrs=attributes(b),elo=eloOf(b,attrs,club),traj=trajectory(b,club),matches=clubMatches(club);
   var crest=club&&window.crestImg?window.crestImg(club.name):'';
   var head='<div class="pp-head"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
-   '<div class="pp-shield"><small>ELO VPCL</small>'+elo+'</div>'+
+   '<div class="pp-shield"><small>ELO VPCL</small>'+(elo===null?'Sin datos':elo)+'</div>'+
    '<div class="pp-topstats">'+
    [['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Empates VPCL',club?club.row[3]:'—'],['Derrotas VPCL',club?club.row[4]:'—'],['GF VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div><b>'+esc(x[1]==null?'—':x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>'+
@@ -118,7 +119,7 @@
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
-   '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+elo+'</div>'+
+   '<div class="pp-elo"><h3>Índice ELO del jugador</h3><div class="big">'+(elo===null?'Sin datos':elo)+'</div>'+
    '<p>Parte de <b>0</b> y sube o baja según rendimiento; puede quedar en negativo. Se mide por: rating medio (referencia 6,5), % de victorias (referencia 50 %), ataque (goles/asistencias por partido), pase (% éxito y pases/partido), defensa (% entradas y porterías a cero), impacto; en negativo restan más rating bajo, pases fallados, entradas falladas y goles encajados que las rojas, amortiguado con pocos partidos y entero desde 60. Índice provisional calculado con su rendimiento verificado en EA Clubs hasta que conste su historial de partidos VPCL; las estadísticas mostradas abajo son solo de partidos VPCL de su club.</p></div>'+
    '<div class="pp-boxes">'+[['Partidos VPCL club',club?club.row[1]:'—'],['Victorias VPCL',club?club.row[2]:'—'],['Goles a favor VPCL',club?club.row[5]:'—'],['Puntos VPCL',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+

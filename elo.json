@@ -54,7 +54,575 @@
     "gain": 34,
     "elo": 159
    }
+  ],
+  "fallers": [
+   {
+    "club": "Biota FC",
+    "gain": -63,
+    "elo": 3
+   },
+   {
+    "club": "Exile Reapers",
+    "gain": -53,
+    "elo": 182
+   },
+   {
+    "club": "Nothingam Prisas",
+    "gain": -51,
+    "elo": -106
+   },
+   {
+    "club": "FERA eSports",
+    "gain": -46,
+    "elo": -42
+   },
+   {
+    "club": "Nórdika eSports",
+    "gain": -44,
+    "elo": -23
+   },
+   {
+    "club": "TH Original FC",
+    "gain": -36,
+    "elo": -177
+   },
+   {
+    "club": "Pibes Locos",
+    "gain": -36,
+    "elo": -133
+   },
+   {
+    "club": "Athletic Vortex",
+    "gain": -35,
+    "elo": -168
+   },
+   {
+    "club": "Inter España",
+    "gain": -32,
+    "elo": -156
+   },
+   {
+    "club": "Xerez CD eSports",
+    "gain": -31,
+    "elo": -150
+   }
   ]
+ },
+ "weeklyBySeason": {
+  "Temporada I": {
+   "season": "Temporada I",
+   "from": "2024-12-13",
+   "to": "2024-12-19",
+   "clubs": [
+    {
+     "club": "Black Hawks",
+     "gain": 16,
+     "elo": 159
+    },
+    {
+     "club": "Troit1 FC",
+     "gain": -16,
+     "elo": 48
+    }
+   ],
+   "fallers": [
+    {
+     "club": "Troit1 FC",
+     "gain": -16,
+     "elo": 48
+    },
+    {
+     "club": "Black Hawks",
+     "gain": 16,
+     "elo": 159
+    }
+   ]
+  },
+  "Temporada II": {
+   "season": "Temporada II",
+   "from": "2025-05-09",
+   "to": "2025-05-15",
+   "clubs": [
+    {
+     "club": "KADY CITY",
+     "gain": 30,
+     "elo": 138
+    },
+    {
+     "club": "AEC Manlleu ",
+     "gain": 8,
+     "elo": 134
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": -11,
+     "elo": 50
+    },
+    {
+     "club": "Virus Gaming",
+     "gain": -27,
+     "elo": 215
+    }
+   ],
+   "fallers": [
+    {
+     "club": "Virus Gaming",
+     "gain": -27,
+     "elo": 215
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": -11,
+     "elo": 50
+    },
+    {
+     "club": "AEC Manlleu ",
+     "gain": 8,
+     "elo": 134
+    },
+    {
+     "club": "KADY CITY",
+     "gain": 30,
+     "elo": 138
+    }
+   ]
+  },
+  "Temporada III": {
+   "season": "Temporada III",
+   "from": "2025-12-17",
+   "to": "2025-12-23",
+   "clubs": [
+    {
+     "club": "Outcast eSports",
+     "gain": 28,
+     "elo": 85
+    },
+    {
+     "club": "RC Recreativo H",
+     "gain": 26,
+     "elo": 15
+    },
+    {
+     "club": "Black Hawks",
+     "gain": 22,
+     "elo": 243
+    },
+    {
+     "club": "Chile EU",
+     "gain": 18,
+     "elo": -72
+    },
+    {
+     "club": "MALAKITO FC",
+     "gain": 16,
+     "elo": 56
+    },
+    {
+     "club": "AVE  FENIX  FC",
+     "gain": 14,
+     "elo": 76
+    },
+    {
+     "club": "Blacks Owls FC",
+     "gain": 9,
+     "elo": -86
+    },
+    {
+     "club": "Axia Esports",
+     "gain": 6,
+     "elo": 105
+    },
+    {
+     "club": "Cordoba Legends",
+     "gain": 4,
+     "elo": 123
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": 0,
+     "elo": 186
+    }
+   ],
+   "fallers": [
+    {
+     "club": "SINGUERLIN CF",
+     "gain": -50,
+     "elo": -84
+    },
+    {
+     "club": "Kaishin eSports",
+     "gain": -27,
+     "elo": -73
+    },
+    {
+     "club": "VPCL Default",
+     "gain": -24,
+     "elo": -183
+    },
+    {
+     "club": "Canateam",
+     "gain": -22,
+     "elo": -259
+    },
+    {
+     "club": "Bl4ck Arrow",
+     "gain": -13,
+     "elo": 7
+    },
+    {
+     "club": "MSFS eSports",
+     "gain": -6,
+     "elo": -12
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": 0,
+     "elo": 186
+    },
+    {
+     "club": "Cordoba Legends",
+     "gain": 4,
+     "elo": 123
+    },
+    {
+     "club": "Axia Esports",
+     "gain": 6,
+     "elo": 105
+    },
+    {
+     "club": "Blacks Owls FC",
+     "gain": 9,
+     "elo": -86
+    }
+   ]
+  },
+  "Temporada IV": {
+   "season": "Temporada IV",
+   "from": "2026-03-12",
+   "to": "2026-03-18",
+   "clubs": [
+    {
+     "club": "-",
+     "gain": 52,
+     "elo": -51
+    },
+    {
+     "club": "MALAKITO FC",
+     "gain": 36,
+     "elo": -23
+    },
+    {
+     "club": "Tamaraceite eS",
+     "gain": 32,
+     "elo": 173
+    },
+    {
+     "club": "Bl4ck Arrow",
+     "gain": 30,
+     "elo": 2
+    },
+    {
+     "club": "Verdiblanco FC",
+     "gain": 26,
+     "elo": -2
+    },
+    {
+     "club": "Axia Esports",
+     "gain": 23,
+     "elo": 105
+    },
+    {
+     "club": "AVE  FENIX  FC",
+     "gain": 20,
+     "elo": 118
+    },
+    {
+     "club": "Blacks Owls FC",
+     "gain": 18,
+     "elo": 187
+    },
+    {
+     "club": "Cordoba Legends",
+     "gain": 8,
+     "elo": 76
+    },
+    {
+     "club": "LEIPZIG eSports",
+     "gain": 7,
+     "elo": 6
+    }
+   ],
+   "fallers": [
+    {
+     "club": "Juncazo",
+     "gain": -46,
+     "elo": 38
+    },
+    {
+     "club": "Blessed Club",
+     "gain": -38,
+     "elo": -27
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": -28,
+     "elo": 210
+    },
+    {
+     "club": "Green Legacy",
+     "gain": -25,
+     "elo": 40
+    },
+    {
+     "club": "Outcast eSports",
+     "gain": -21,
+     "elo": -148
+    },
+    {
+     "club": "RacingMadrid",
+     "gain": -20,
+     "elo": -107
+    },
+    {
+     "club": "LaTribuFC",
+     "gain": -20,
+     "elo": 14
+    },
+    {
+     "club": "Real Murcia CFT",
+     "gain": -20,
+     "elo": -45
+    },
+    {
+     "club": "VPCL Default",
+     "gain": -16,
+     "elo": -357
+    },
+    {
+     "club": "Diablos FC",
+     "gain": -10,
+     "elo": 166
+    }
+   ]
+  },
+  "Temporada V": {
+   "season": "Temporada V",
+   "from": "2026-06-12",
+   "to": "2026-06-18",
+   "clubs": [
+    {
+     "club": "DRAKOTITANS  CF",
+     "gain": 49,
+     "elo": 49
+    },
+    {
+     "club": "Defqon Esports",
+     "gain": 40,
+     "elo": 79
+    },
+    {
+     "club": "Los Malotes FC",
+     "gain": 36,
+     "elo": -53
+    },
+    {
+     "club": "MALAKITO FC",
+     "gain": 32,
+     "elo": 48
+    },
+    {
+     "club": "Tamaraceite eS",
+     "gain": 28,
+     "elo": 115
+    },
+    {
+     "club": "Outcast eSports",
+     "gain": 25,
+     "elo": 133
+    },
+    {
+     "club": "Tasita CF",
+     "gain": 21,
+     "elo": 152
+    },
+    {
+     "club": "Bl4ck Arrow",
+     "gain": 16,
+     "elo": 13
+    },
+    {
+     "club": "SINGUERLIN CF",
+     "gain": 14,
+     "elo": -98
+    },
+    {
+     "club": "TROIT1A LGF",
+     "gain": 11,
+     "elo": 101
+    }
+   ],
+   "fallers": [
+    {
+     "club": "Doom Reapers",
+     "gain": -58,
+     "elo": 136
+    },
+    {
+     "club": "GoldenLions FC",
+     "gain": -37,
+     "elo": 134
+    },
+    {
+     "club": "AC Blue Label",
+     "gain": -23,
+     "elo": -32
+    },
+    {
+     "club": "Blacks Owls FC",
+     "gain": -23,
+     "elo": -144
+    },
+    {
+     "club": "Default",
+     "gain": -22,
+     "elo": -182
+    },
+    {
+     "club": "VPCL Defualt",
+     "gain": -22,
+     "elo": -311
+    },
+    {
+     "club": "VPCL Default",
+     "gain": -19,
+     "elo": -209
+    },
+    {
+     "club": "Jwalkers eSport",
+     "gain": -17,
+     "elo": 166
+    },
+    {
+     "club": "Locopringa",
+     "gain": -14,
+     "elo": -147
+    },
+    {
+     "club": "AVE  FENIX  FC",
+     "gain": -14,
+     "elo": 66
+    }
+   ]
+  },
+  "Temporada VI": {
+   "season": "Temporada VI",
+   "from": "2026-12-10",
+   "to": "2026-12-16",
+   "clubs": [
+    {
+     "club": "Audaces FC",
+     "gain": 74,
+     "elo": 17
+    },
+    {
+     "club": "Nexo Arena Club",
+     "gain": 68,
+     "elo": 26
+    },
+    {
+     "club": "MODO DIABLO FC",
+     "gain": 67,
+     "elo": -34
+    },
+    {
+     "club": "Jiley FC",
+     "gain": 61,
+     "elo": 28
+    },
+    {
+     "club": "Golden Lions",
+     "gain": 59,
+     "elo": -14
+    },
+    {
+     "club": "Doom Reapers",
+     "gain": 39,
+     "elo": 206
+    },
+    {
+     "club": "Albacete Pomada",
+     "gain": 38,
+     "elo": 119
+    },
+    {
+     "club": "Sobrenaturales FC",
+     "gain": 36,
+     "elo": -25
+    },
+    {
+     "club": "ADICTOS CF",
+     "gain": 35,
+     "elo": 79
+    },
+    {
+     "club": "Jwalkers eSport",
+     "gain": 34,
+     "elo": 159
+    }
+   ],
+   "fallers": [
+    {
+     "club": "Biota FC",
+     "gain": -63,
+     "elo": 3
+    },
+    {
+     "club": "Exile Reapers",
+     "gain": -53,
+     "elo": 182
+    },
+    {
+     "club": "Nothingam Prisas",
+     "gain": -51,
+     "elo": -106
+    },
+    {
+     "club": "FERA eSports",
+     "gain": -46,
+     "elo": -42
+    },
+    {
+     "club": "Nórdika eSports",
+     "gain": -44,
+     "elo": -23
+    },
+    {
+     "club": "TH Original FC",
+     "gain": -36,
+     "elo": -177
+    },
+    {
+     "club": "Pibes Locos",
+     "gain": -36,
+     "elo": -133
+    },
+    {
+     "club": "Athletic Vortex",
+     "gain": -35,
+     "elo": -168
+    },
+    {
+     "club": "Inter España",
+     "gain": -32,
+     "elo": -156
+    },
+    {
+     "club": "Xerez CD eSports",
+     "gain": -31,
+     "elo": -150
+    }
+   ]
+  }
  },
  "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), moves every match by 40*(score-expected), weighted by rival difficulty, can go negative",
  "matches": 2719,

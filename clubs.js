@@ -25,6 +25,10 @@
     they get the same EQUIPO FUNDADOR label as España Temporada I clubs. */
  window.VPCL_FOUNDER_CLUBS_ITALIA=window.VPCL_FOUNDER_CLUBS_ITALIA||[];
  var VPCL_SQUAD_LIMIT=25;
+ /* Didac confirmed 2026-12-24: these Season VI clubs are default;
+    no EA squad/bots are pending for them. */
+ var DEFAULT_CLUBS=['The Furias eSports','Prime Kronos'];
+ function isDefaultClub(club){return DEFAULT_CLUBS.some(function(n){return sameClub(n,club.name);});}
  function clubList(){
   var out=[];
   (window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r,i){out.push({name:r[0],division:d,pos:i+1,row:r,current:true});});});
@@ -107,7 +111,7 @@
     players=squad.slice();
    }
    players.sort(function(a,b){return (+((b.eaStats||{}).gamesPlayed)||0)-(+((a.eaStats||{}).gamesPlayed)||0)||(+((b.eaStats||{}).ratingAve)||0)-(+((a.eaStats||{}).ratingAve)||0);});
-   return {season:season,total:players.length,players:players.slice(0,VPCL_SQUAD_LIMIT),configured:Array.isArray(entries)};
+   return {season:season,total:players.length,players:players.slice(0,VPCL_SQUAD_LIMIT),configured:Array.isArray(entries),stats:progress.filter(function(x){return x.season===season;})};
   });
  }
  function rolesFor(club,b){
@@ -335,7 +339,7 @@
    '.club-stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:22px 0}.club-stat-grid .stat{border:1px solid var(--line);border-radius:14px}'+
    '.club-tabs{position:sticky;top:0;z-index:5;background:rgba(8,8,14,.94);padding:14px 0;border-bottom:1px solid var(--line)}'+
    '.club-role{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font:900 11px system-ui,sans-serif;vertical-align:2px}'+
-   '.club-founder{display:inline-flex;align-items:center;background:#ffd21f;color:#000;border:2px solid #000;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
+   '.club-default{display:inline-flex;align-items:center;background:#5a5a69;color:#fff;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-founder{display:inline-flex;align-items:center;background:#ffd21f;color:#000;border:2px solid #000;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
    '.club-honours,.club-crests,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
    '.club-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.club-card b{font-size:20px}.club-card span{display:block;color:var(--muted);margin-top:6px}'+
    '.club-crest-card{text-align:center}.club-crest-card img{width:112px;height:112px;object-fit:contain;margin:8px auto 14px;display:block}'+
@@ -379,6 +383,11 @@
    (assignedRoles?'':' Todavía no consta la asignación C/MG de este club en los datos verificados; la etiqueta aparecerá junto a su ID cuando se asigne.')+'</p>';
   seasonSquads.forEach(function(group){
    playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'"><h3 class="subhead">'+esc(group.season)+' <span class="club-squad-count">'+group.players.length+' / 25 jugadores</span></h3>';
+   if(group.stats&&group.stats.length){
+    playersHTML+='<h4 class="subhead">Estadísticas del club · '+esc(group.season)+'</h4><div class="tablewrap"><table class="standings"><thead><tr><th class="l">Competición</th><th>Pos.</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>'+
+     group.stats.map(function(x){return '<tr><td class="l">'+esc(x.comp)+'</td><td>'+esc(x.pos)+'º</td><td>'+esc(x.played)+'</td><td>'+esc(x.won)+'</td><td>'+esc(x.drawn)+'</td><td>'+esc(x.lost)+'</td><td>'+esc(x.gf)+'</td><td>'+esc(x.ga)+'</td><td><b>'+esc(x.points)+'</b></td></tr>';}).join('')+
+     '</tbody></table></div>';
+   }
    if(group.players.length){
     if(group.season==='Temporada VI'&&!group.configured)
      playersHTML+='<p class="note">Plantilla VPCL de 25 jugadores según EAFC Stats. Mientras se carga la plantilla oficial de EAFC Stats, se muestran 25 miembros EA Clubs verificados el 21 de diciembre de 2026, ordenados por partidos EA; «Partidos» son partidos del jugador en EA Clubs.</p>';
@@ -389,9 +398,9 @@
       return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc(club.row[1])+'</b></td></tr>';}).join('')+
      '</tbody></table></div><p class="note">Estadísticas solo de partidos VPCL. Las estadísticas individuales VPCL se añadirán cuando consten alineaciones/partidos VPCL por jugador; no se muestran estadísticas EA Clubs.</p>';
    }else if(group.season==='Temporada VI'){
-    playersHTML+='<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
+    playersHTML+=isDefaultClub(club)?'<p class="note"><b>Club default en Temporada VI.</b> No tiene plantilla ni cuentas bot pendientes; no se le asignan jugadores ni estadísticas individuales.</p>':'<p class="note"><b>Plantilla pendiente de cargar.</b> Este club aún no tiene jugadores EA Clubs verificados en la web por el límite de EA; no se inventan jugadores, capitanes, managers ni estadísticas.</p>';
    }else{
-    playersHTML+='<p class="note"><b>Plantilla de '+esc(group.season)+' pendiente de cargar.</b> TransferPlay no publica una plantilla fiable separada por temporada para este club (su módulo de jugadores mezcla clubes/temporadas), así que el apartado queda separado para sus máximo 25 jugadores sin inventar nombres ni mezclarlos con otra temporada.</p>';
+    playersHTML+='<p class="note"><b>Plantilla y estadísticas individuales de '+esc(group.season)+' no disponibles en la fuente pública verificada.</b> TransferPlay no expone una plantilla fiable separada por temporada para este club (su lista general de jugadores mezcla etapas/clubes y las estadísticas completas quedan tras app/login), así que no se inventan nombres ni se reparten jugadores de otra temporada. Sí constan arriba las estadísticas del club y, en Progreso, sus partidos y ELO de la temporada.</p>';
    }
    playersHTML+='</section>';
   });
@@ -426,11 +435,11 @@
 
   root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL España</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / Histórico')+' / '+esc(club.name)+'</p>'+
    '<div class="club-intro"><div><p class="eyebrow">Perfil del club · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Temporada VI':' · histórico TransferPlay')+'</p>'+
-   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+'</h1>'+
+   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" title="Club default en Temporada VI">DEFAULT</span>':'')+'</h1>'+
    '<p class="club-elo-label">Índice ELO del equipo</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Cargando ELO VPCL…</b><br>El ELO de equipos VPCL empieza en 0 para cada club en cada temporada, se reinicia a 0 la siguiente y se mueve con cada partido según la dificultad: ganar a un rival fuerte suma más, perder con uno débil resta más, y puede quedar en negativo.</p>'+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+'.º clasificado · ')+r[7]+' puntos'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' título VPCL':' títulos VPCL')+'</p></div>'+
-   '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' PJ VPCL'+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>')+'</aside></div>'+
+   '<aside class="club-core"><h2>Núcleo del equipo</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' PJ VPCL'+'</b></li>';}).join('')+'</ol><p class="note">Mejor rating EA Clubs de la plantilla verificada.</p>':(isDefaultClub(club)?'<p class="note">Club default en Temporada VI: sin plantilla ni bots pendientes.</p>':'<p class="note">Plantilla EA Clubs pendiente de cargar.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Partidos',r[1]],['Victorias',r[2]],['Empates',r[3]],['Derrotas',r[4]],['GF',r[5]],['GC',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Temporada VI':esc(club.latestSeason||'histórico'))+'</span></div>';}).join('')+'</div>'+
    '<div class="tabs club-tabs" role="tablist" aria-label="Perfil del club">'+

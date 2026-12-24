@@ -59,18 +59,26 @@ def main():
         seasons[season] = [{"club": names[k], "elo": round(v), "played": played[k]}
                            for k, v in sorted(elo.items(), key=lambda x: -x[1])]
     latest = "Temporada VI"
-    dated = [g for g in gains if g[1] == latest and re.match(r"\d{4}-\d{2}-\d{2}", g[0])]
-    last = max(datetime.date.fromisoformat(g[0]) for g in dated)
-    week_start = last - datetime.timedelta(days=6)
-    weekly, wnames = {}, {}
-    for date, s, k, g, name in dated:
-        wnames[k] = name
-        if datetime.date.fromisoformat(date) >= week_start:
-            weekly[k] = weekly.get(k, 0) + g
-    elo_latest = {norm(c["club"]): c["elo"] for c in seasons[latest]}
-    weekly_rows = [{"club": wnames[k], "gain": round(v), "elo": elo_latest.get(k, 0)}
-                   for k, v in sorted(weekly.items(), key=lambda x: -x[1])[:10]]
-    out = {"weekly": {"season": latest, "from": str(week_start), "to": str(last), "clubs": weekly_rows},
+    def weekly_for(season):
+        dated = [g for g in gains if g[1] == season and re.match(r"\d{4}-\d{2}-\d{2}", g[0])]
+        if not dated:
+            return {"season": season, "from": "", "to": "", "clubs": [], "fallers": []}
+        last = max(datetime.date.fromisoformat(g[0]) for g in dated)
+        week_start = last - datetime.timedelta(days=6)
+        weekly, wnames = {}, {}
+        for date, s, k, g, name in dated:
+            wnames[k] = name
+            if datetime.date.fromisoformat(date) >= week_start:
+                weekly[k] = weekly.get(k, 0) + g
+        elo_season = {norm(c["club"]): c["elo"] for c in seasons[season]}
+        rows = [{"club": wnames[k], "gain": round(v), "elo": elo_season.get(k, 0)}
+                for k, v in sorted(weekly.items(), key=lambda x: -x[1])]
+        return {"season": season, "from": str(week_start), "to": str(last),
+                "clubs": rows[:10], "fallers": list(reversed(rows[-10:]))}
+    weekly_by_season = {season: weekly_for(season) for season in SEASON_ORDER}
+    weekly_latest = weekly_by_season[latest]
+    weekly_rows = weekly_latest["clubs"]
+    out = {"weekly": weekly_latest, "weeklyBySeason": weekly_by_season,
            "method": "VPCL team ELO by season: every club starts each season at 0 (resets next season), moves every match by 40*(score-expected), weighted by rival difficulty, can go negative",
            "matches": len(matches), "season": latest, "clubs": seasons[latest], "seasons": seasons}
     (ROOT / "elo.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

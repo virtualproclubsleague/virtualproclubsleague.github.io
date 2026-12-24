@@ -540,6 +540,15 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .langsel{display:flex;align-items:center;margin-left:10px}.langsel select{color:#fff;font:800 13px system-ui,sans-serif;background:var(--panel,#17171f);border:1px solid var(--line);border-radius:999px;padding:6px 28px 6px 10px;cursor:pointer;max-width:190px}.langsel select:hover,.langsel select:focus{border-color:var(--pink);outline:none}#google_translate_element{display:none}.skiptranslate iframe{display:none!important}body{top:0!important}
 @media (max-width:820px){.pdfwrap iframe{display:none}}
 
+/* automatic awards */
+.aw-pitch{background:linear-gradient(180deg,#14532d,#052e16);border:2px solid #3ddc84;border-radius:16px;padding:16px;display:grid;gap:12px}
+.aw-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.aw-slot{background:rgba(0,0,0,.55);border:1px solid #3ddc84;border-radius:12px;padding:10px;min-width:132px;max-width:180px;flex:1;text-align:center;display:grid;gap:3px;justify-items:center}
+.aw-slot small{color:#bbf7d0;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase}
+.aw-slot b{color:#fff;overflow-wrap:anywhere}
+.aw-slot span{color:#d7e8dc;font-size:12.5px;overflow-wrap:anywhere}
+.aw-slot img.crest,.aw-slot .crest-fallback{width:34px;height:34px;object-fit:contain}
+@media(max-width:560px){.aw-slot{min-width:96px;padding:8px}}
 /* a11y polish 2026-12-23 */
 :focus-visible{outline:3px solid var(--pink2,#ff4d94);outline-offset:2px;border-radius:6px}
 .site-search input:focus-visible,.langsel select:focus-visible{outline:3px solid var(--pink2,#ff4d94);outline-offset:2px}
@@ -564,6 +573,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="sr-only">Competitions</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="sr-only">News</span></a>
       <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="sr-only">Calendar</span></a>
+      <a href="#awards" data-nav="awards" title="Awards" aria-label="Awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8 21h8M10 18h4l.7 3H9.3L10 18z"/></svg><span class="sr-only">Awards</span></a>
       <a href="#elo" data-nav="rankings" title="ELO" aria-label="ELO rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="sr-only">ELO</span></a>
       <a href="#admin" data-nav="admin" title="Admins" aria-label="Admins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg><span class="sr-only">Admins</span></a>
       <a href="#register" data-nav="register" data-auth-nav="register" title="Register" aria-label="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M4 20c.7-3.2 3-5 6-5s5.3 1.8 6 5M18 5v6M15 8h6"/></svg><span class="sr-only">Register</span></a>
@@ -1251,12 +1261,21 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h3 class="subhead">Season VII · Automatic EA results</h3>
     <p class="note">VPCL fixtures are reported automatically from EA after each match, with full player stats. The admin can also enter or change any result by hand, draws included.</p>
     <div id="ea-live-results"><p class="note">Loading fixtures…</p></div>
+    <p class="note"><a href="#awards" style="color:var(--pink2);font-weight:700">Automatic awards: TOTW, POTW, match MVP, POTM, TOTS and season leaders by division and Copa VPCL</a></p>
     <h3 class="subhead">Latest Results</h3>
     <div id="cal-latest"></div>
     <div class="hero"><h1>ALL MATCHDAYS</h1></div>
     <div class="toolbar"><label>Competition <select id="cal-comp" aria-label="Competition"></select></label></div>
     <div id="cal-all"></div>
   </section>
+</div></section>
+
+<!-- ================= AWARDS (EN) ================= -->
+<section class="view" id="view-awards" lang="en"><div class="wrap">
+  <div class="hero"><p class="eyebrow">VPCL Spain · Season VII · Automatic awards</p>
+  <h1>Awards<br><em>by rating.</em></h1>
+  <p class="sub">TOTW, POTW, match MVP, POTM and TOTS by division and Copa VPCL, generated automatically from EA player ratings when each matchday closes. Only registered players with an accepted contract for that match can appear.</p></div>
+  <section class="block"><div id="awards-app"><p class="note">Loading automatic awards…</p></div></section>
 </div></section>
 
 <!-- ================= RANKINGS (EN) ================= -->
@@ -1460,6 +1479,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h3 class="subhead">Match call-ups · contracts and possible improper lineups</h3>
     <p class="note">Each manager sends one contract per player for each VPCL match (11 starters by position plus substitutes). Season VII contracts only go to registered real players: player bots are Season II–VI history, are never offered for a call-up and the server rejects a contract without a real profile. If a registering EA ID matches a historical bot, that bot is replaced by the real person, who can then receive contracts. The player accepts or rejects in their profile. The club manager always has 999 match contracts, a fixed balance that never goes down, and only you, the admin, grant or remove the Manager role and assign the club. The call-up locks for the manager 30 minutes before kickoff; you, the admin, can cancel or correct contracts at any time. When EA reports a match, anyone who played without a contract, with a contract for the other club, or after rejecting is flagged below as a possible improper lineup for your review. The website never sanctions anyone or changes a result on its own.</p>
     <div id="admin-callups"><p class="note">Loading call-ups…</p></div>
+    <h3 class="subhead">Automatic awards · corrections</h3>
+    <p class="note">TOTW, POTW, match MVP, POTM, TOTS, top scorer, top assistant, best goalkeeper and most MVP are calculated automatically per division and Copa VPCL from EA ratings, only for registered players with an accepted contract in that match. Normativa v2.1 point 10 covers top scorer, top assistant and best goalkeeper in the five divisions and Copa VPCL; TOTW/POTW/POTM/TOTS/MVP are VPCL sporting criteria, not normativa criteria. Your correction wins over the automatic award and is marked “corrected by admin” in public; clear it to go back to automatic.</p>
+    <div id="admin-awards"><p class="note">Loading award corrections…</p></div>
     <h3 class="subhead">Pre-created profiles and club placeholders</h3>
     <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
@@ -1789,6 +1811,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
           <li><a href="#italy">VPCL Italia</a></li>
           <li><a href="#news">News</a></li>
           <li><a href="#calendar">Calendar</a></li>
+          <li><a href="#awards">Awards</a></li>
           <li><a href="#elo">ELO</a></li>
           <li><a href="clubes-pro/">Clubes Pro España</a></li>
           <li><a href="virtualproclubsleague/">VirtualProClubsLeague</a></li>
@@ -3109,8 +3132,8 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
-var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
+var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','awards','rankings','admin','register','profile','privacy','cookies','terms','eula'];
+var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','premios':'awards','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
   var parts=h.split('/');
@@ -3175,8 +3198,9 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="auth.js?v=20261225-manager-only-club" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>
 <script src="callups.js?v=20261225-match-callups-vii-registered" defer></script>
+<script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
-<script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
+<script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',awards:'Awards — VPCL',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){
   var input=document.getElementById('vpcl-search'),box=document.getElementById('vpcl-search-results');
@@ -3227,7 +3251,8 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       {group:'Competitions',title:'VPCL Spain · Season VII',sub:'Starts 18 January 2027 · Monday–Wednesday 22:20 CET',href:'#spain',logo:'VPCL España',keys:'vpcl espana temporada vii liga competicion'},
       {group:'Competitions',title:'VPCL Italy · Season 1',sub:'25 January 2027 · Premier · Coppa VPCL Italia · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'vpcl italia stagione 1 premier coppa competizione'},
       {group:'Competitions',title:'All competitions',sub:'Spain and Italy divisions, cups and history',href:'#competitions',logo:'VPCL',keys:'competitions competiciones divisiones ligas copas'},
-      {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'}
+      {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'},
+      {group:'Competitions',title:'Awards · TOTW POTW MVP POTM TOTS',sub:'Automatic awards by division and Copa VPCL',href:'#awards',logo:'VPCL',keys:'awards premios totw potw potm tots mvp goleador asistente portero'}
     );
     (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){
       ids.push({group:'IDs',title:b.eaId,sub:'EA ID · '+({'Aurum Gold':'Ave Fénix','Notinghan Prisa':'Nothingan Prisa','Golden Lions':'Golden Lions FC'}[b.club]||b.club)+((b.positions||[]).length?' · '+b.positions.join(' · '):''),href:'#player/'+encodeURIComponent(b.eaId),logo:({'Aurum Gold':'Ave Fénix'}[b.club]||b.club),playerId:b.eaId,keys:[b.eaId,b.vpclId,b.botId,b.eaClubId,b.club,(b.positions||[]).join(' ')].join(' ')});

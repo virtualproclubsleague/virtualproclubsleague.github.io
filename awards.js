@@ -1,0 +1,682 @@
+/* VPCL automatic awards: TOTW, POTW, match MVP, POTM, TOTS and
+   derived leaders (top scorer, top assistant, best goalkeeper, most
+   MVP), per division and Copa VPCL, from EA player ratings.
+
+   Normativa v2.1 point 10 covers top scorer / top assistant / best
+   goalkeeper of the league in the five divisions and the same three
+   in Copa VPCL (validated statistics, completed competition; a prize
+   is only denied/modified/annulled by an express justified VPCL
+   resolution). TOTW/POTW/POTM/TOTS/MVP are VPCL sporting criteria
+   approved by Didac -- the normativa does not mention them -- shown
+   on the page and correctable by the admin.
+
+   Eligibility is enforced in the database, not here: the public page
+   only reads vpcl_award_player_stats(), which returns Season VII
+   rows for registered real players with an ACCEPTED contract for
+   that match and an EA rating. No contract / rejected / cancelled /
+   historical bot / improper player can appear. Contracts stay
+   private. A match without EA stats scores nothing; nothing is
+   invented. Admin corrections (vpcl_award_corrections, public read,
+   admin write) win over the automatic calculation and are marked
+   "corrected by admin"; clearing one returns to automatic. */
+(function () {
+  'use strict';
+
+  /* ---------- pure calculation (also used by tests) ---------- */
+  var LINES = {
+    GK: ['POR', 'GK', 'GOALKEEPER', '0'],
+    DEF: ['LI', 'LD', 'DFC', 'LB', 'RB', 'CB', 'LWB', 'RWB', 'LCB', 'RCB',
+      'LEFTBACK', 'RIGHTBACK', 'CENTREBACK', 'CENTERBACK', '1', '2', '3', '4', '5'],
+    MID: ['MCD', 'MC', 'MI', 'MD', 'MCO', 'CDM', 'CM', 'LM', 'RM', 'CAM',
+      'LDM', 'RDM', 'LCM', 'RCM', 'LAM', 'RAM', '6', '7', '8', '9', '10', '11', '12', '13', '14'],
+    FWD: ['EI', 'ED', 'DC', 'LW', 'RW', 'ST', 'CF', 'LF', 'RF', 'LS', 'RS',
+      '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27']
+  };
+  function lineOf(pos) {
+    var p = String(pos || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!p) return null;
+    for (var line in LINES) if (LINES[line].indexOf(p) > -1) return line;
+    if (/POR|GK|KEEPER/.test(p)) return 'GK';
+    if (/DFC|DEF|BACK/.test(p)) return 'DEF';
+    if (/MCD|MCO|MED|MID/.test(p)) return 'MID';
+    if (/^DC$|DEL|FORW|STRIK|WING/.test(p)) return 'FWD';
+    return null;
+  }
+  function rowLine(r) { return lineOf(r.ea_position) || lineOf(r.contract_position); }
+  function num(x) { var n = Number(x); return isFinite(n) ? n : 0; }
+
+  /* Match MVP order: rating, EA man of the match, goals, assists,
+     fewer red cards, EA ID A-Z. */
+  function compareMatchRow(a, b) {
+    return num(b.rating) - num(a.rating) ||
+      (b.man_of_the_match ? 1 : 0) - (a.man_of_the_match ? 1 : 0) ||
+      num(b.goals) - num(a.goals) ||
+      num(b.assists) - num(a.assists) ||
+      num(a.red_cards) - num(b.red_cards) ||
+      String(a.ea_id).localeCompare(String(b.ea_id));
+  }
+  function mvpOf(rows) {
+    if (!rows || !rows.length) return null;
+    return rows.slice().sort(compareMatchRow)[0];
+  }
+  function aggregate(rows) {
+    var by = {};
+    (rows || []).forEach(function (r) {
+      var k = String(r.ea_id || '').toLowerCase();
+      if (!k) return;
+      var a = by[k] || (by[k] = {
+        ea_id: r.ea_id, vpcl_id: r.vpcl_id || null, club: r.club,
+        matches: 0, rating_sum: 0, goals: 0, assists: 0, shots: 0,
+        red_cards: 0, saves: 0, clean_sheets: 0, gk_matches: 0,
+        mvps: 0, lines: {}, last_at: ''
+      });
+      a.matches++;
+      a.rating_sum += num(r.rating);
+      a.goals += num(r.goals); a.assists += num(r.assists);
+      a.shots += num(r.shots); a.red_cards += num(r.red_cards);
+      a.saves += num(r.saves);
+      var line = rowLine(r);
+      if (line) a.lines[line] = (a.lines[line] || 0) + 1;
+      if (line === 'GK') {
+        a.gk_matches++;
+        if (r.clean_sheet) a.clean_sheets++;
+      }
+      if (String(r.scheduled_at || '') >= a.last_at) {
+        a.last_at = String(r.scheduled_at || ''); a.club = r.club;
+      }
+    });
+    return Object.keys(by).map(function (k) {
+      var a = by[k];
+      a.avg_rating = a.matches ? a.rating_sum / a.matches : 0;
+      a.main_line = Object.keys(a.lines).sort(function (x, y) {
+        return a.lines[y] - a.lines[x];
+      })[0] || null;
+      return a;
+    });
+  }
+  /* Period order (POTW/POTM/TOTS/TOTW): average rating, goals,
+     assists, fewer red cards, EA ID A-Z. */
+  function compareAgg(a, b) {
+    return b.avg_rating - a.avg_rating ||
+      b.goals - a.goals || b.assists - a.assists ||
+      a.red_cards - b.red_cards ||
+      String(a.ea_id).localeCompare(String(b.ea_id));
+  }
+  var SLOTS = [
+    { pos: 'POR', line: 'GK' },
+    { pos: 'LI', line: 'DEF' }, { pos: 'DFC', line: 'DEF' },
+    { pos: 'DFC', line: 'DEF' }, { pos: 'LD', line: 'DEF' },
+    { pos: 'MC', line: 'MID' }, { pos: 'MCD', line: 'MID' },
+    { pos: 'MC', line: 'MID' },
+    { pos: 'EI', line: 'FWD' }, { pos: 'DC', line: 'FWD' },
+    { pos: 'ED', line: 'FWD' }
+  ];
+  var NEAREST = { GK: [], DEF: ['MID', 'FWD'], MID: ['DEF', 'FWD'], FWD: ['MID', 'DEF'] };
+  /* Best XI (4-3-3) by line from aggregated players. A missing line
+     is filled from the nearest line and marked filled=true; with no
+     player left the slot stays empty. Nobody is invented. */
+  function pickTeam(aggs, minMatches) {
+    var pool = (aggs || []).filter(function (a) {
+      return a.matches >= (minMatches || 1);
+    }).sort(compareAgg);
+    var used = {};
+    return SLOTS.map(function (slot, i) {
+      var pick = null, filled = false;
+      var tries = [slot.line].concat(NEAREST[slot.line]);
+      for (var t = 0; t < tries.length && !pick; t++) {
+        pick = pool.filter(function (a) {
+          return !used[a.ea_id.toLowerCase()] && a.main_line === tries[t];
+        })[0] || null;
+        if (pick && tries[t] !== slot.line) filled = true;
+      }
+      if (!pick && slot.line !== 'GK') {
+        pick = pool.filter(function (a) {
+          return !used[a.ea_id.toLowerCase()] && a.main_line !== 'GK';
+        })[0] || null;
+        if (pick) filled = true;
+      }
+      if (pick) used[pick.ea_id.toLowerCase()] = 1;
+      return { slot: i, pos: slot.pos, line: slot.line, player: pick, filled: filled };
+    });
+  }
+  function potmMinimum(matchdaysInMonth) {
+    if (!matchdaysInMonth) return 1;
+    return Math.max(1, Math.min(4, Math.ceil(matchdaysInMonth / 2)));
+  }
+  function totsMinimum(matchdaysPlayed) {
+    if (!matchdaysPlayed) return 1;
+    return Math.max(1, Math.min(10, Math.ceil(matchdaysPlayed / 3)));
+  }
+  function leaders(aggs) {
+    var by = function (fn) {
+      return (aggs || []).slice().sort(fn)[0] || null;
+    };
+    var ea = function (a, b) { return String(a.ea_id).localeCompare(String(b.ea_id)); };
+    return {
+      scorer: by(function (a, b) {
+        return b.goals - a.goals || b.assists - a.assists ||
+          b.avg_rating - a.avg_rating || ea(a, b);
+      }),
+      assistant: by(function (a, b) {
+        return b.assists - a.assists || b.goals - a.goals ||
+          b.avg_rating - a.avg_rating || ea(a, b);
+      }),
+      goalkeeper: by(function (a, b) {
+        return b.clean_sheets - a.clean_sheets || b.saves - a.saves ||
+          b.avg_rating - a.avg_rating || ea(a, b);
+      }) && (aggs || []).filter(function (a) { return a.gk_matches > 0; })
+        .sort(function (a, b) {
+          return b.clean_sheets - a.clean_sheets || b.saves - a.saves ||
+            b.avg_rating - a.avg_rating || ea(a, b);
+        })[0] || null,
+      mostMvp: by(function (a, b) {
+        return b.mvps - a.mvps || b.avg_rating - a.avg_rating || ea(a, b);
+      })
+    };
+  }
+  var api = {
+    lineOf: lineOf, rowLine: rowLine, compareMatchRow: compareMatchRow,
+    mvpOf: mvpOf, aggregate: aggregate, compareAgg: compareAgg,
+    pickTeam: pickTeam, potmMinimum: potmMinimum,
+    totsMinimum: totsMinimum, leaders: leaders, SLOTS: SLOTS
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window === 'undefined') return;
+  window.VPCL_AWARDS = api;
+
+  /* ---------- browser UI ---------- */
+  var cfg = window.VPCL_SUPABASE || {};
+  if (!cfg.url) return;
+  var DIVISIONS = ['Premier', 'Championship', 'One', 'VPCL Two',
+    'National League', 'Copa VPCL', 'Supercopa VPCL'];
+  var state = { rows: null, corrections: {}, error: null,
+    competition: 'Premier', matchday: '', month: '' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function token() {
+    try {
+      var s = JSON.parse(localStorage.getItem('vpcl_session') || 'null');
+      return s && s.access_token;
+    } catch (e) { return null; }
+  }
+  function sb(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign(
+      { apikey: cfg.anonKey, 'Content-Type': 'application/json' }, opts.headers || {});
+    var t = token();
+    if (t && !headers.Authorization) headers.Authorization = 'Bearer ' + t;
+    return fetch(cfg.url.replace(/\/$/, '') + path,
+      Object.assign({}, opts, { headers: headers })).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.message || j.msg || ('HTTP ' + r.status));
+          return j;
+        });
+      });
+  }
+  function slug(s) {
+    return String(s || '').toLowerCase().normalize('NFD')
+      .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+  function fmt(x) { return (Math.round(num(x) * 100) / 100).toFixed(2); }
+  function crest(club) {
+    return window.crestImg ? window.crestImg(club) : '';
+  }
+  function monthKey(iso) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit'
+      }).formatToParts(new Date(iso));
+      var y = '', m = '';
+      parts.forEach(function (p) {
+        if (p.type === 'year') y = p.value;
+        if (p.type === 'month') m = p.value;
+      });
+      return y + '-' + m;
+    } catch (e) { return String(iso || '').slice(0, 7); }
+  }
+  function when(iso) {
+    try {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Madrid', day: '2-digit', month: 'short',
+        hour: '2-digit', minute: '2-digit'
+      }).format(new Date(iso));
+    } catch (e) { return iso; }
+  }
+
+  function load() {
+    return Promise.all([
+      sb('/rest/v1/rpc/vpcl_award_player_stats',
+        { method: 'POST', body: '{}' }),
+      sb('/rest/v1/vpcl_award_corrections?select=*').catch(function () { return []; })
+    ]).then(function (res) {
+      state.rows = res[0] || [];
+      state.corrections = {};
+      (res[1] || []).forEach(function (c) { state.corrections[c.award_key] = c; });
+      state.error = null;
+    }).catch(function (e) {
+      state.rows = null; state.error = e.message;
+    });
+  }
+
+  /* Apply an admin correction to a computed winner. The corrected
+     player keeps their real aggregated stats when they have any in
+     scope; otherwise the correction is shown as the admin resolution
+     it is, with no invented stats. */
+  function corrected(key, computed, scopeAggs) {
+    var c = state.corrections[key];
+    if (!c) return computed;
+    var found = (scopeAggs || []).filter(function (a) {
+      return String(a.ea_id).toLowerCase() === String(c.ea_id).toLowerCase();
+    })[0];
+    var out = found ? Object.assign({}, found)
+      : { ea_id: c.ea_id, club: c.club || '', matches: 0, goals: 0,
+          assists: 0, avg_rating: null, clean_sheets: 0, saves: 0, mvps: 0 };
+    if (c.club) out.club = c.club;
+    out.corrected = true; out.correction_note = c.note || '';
+    return out;
+  }
+  function playerLine(a, detail) {
+    if (!a) return '<p class="note">No eligible player yet.</p>';
+    return '<p style="margin:0">' + crest(a.club) +
+      ' <b class="notranslate">' + esc(a.ea_id) + '</b>' +
+      (a.club ? ' <span class="notranslate">(' + esc(a.club) + ')</span>' : '') +
+      (a.corrected ? ' <span class="rolebadge">corrected by admin</span>' : '') +
+      '</p><p class="note" style="margin:4px 0 0">' + esc(detail || '') +
+      (a.corrected && a.correction_note ? ' · ' + esc(a.correction_note) : '') + '</p>';
+  }
+  function aggDetail(a) {
+    if (!a || !a.matches) return 'Admin correction; no validated EA stats in this scope.';
+    return 'Average rating ' + fmt(a.avg_rating) + ' · ' + a.matches +
+      ' match(es) · ' + a.goals + ' goal(s) · ' + a.assists + ' assist(s)';
+  }
+  function teamHTML(team, keyPrefix, scopeAggs) {
+    var rows = [[0], [1, 2, 3, 4], [5, 6, 7], [8, 9, 10]];
+    var counts = {};
+    var html = '<div class="aw-pitch" role="list" aria-label="Team of the week pitch">' +
+      rows.map(function (row) {
+        return '<div class="aw-row">' + row.map(function (i) {
+          var s = team[i];
+          var p = corrected(keyPrefix + ':' + s.slot, s.player, scopeAggs);
+          if (p && p.club) counts[p.club] = (counts[p.club] || 0) + 1;
+          return '<div class="aw-slot" role="listitem"><small>' + esc(s.pos) +
+            (s.filled && p ? ' · filled from nearest line' : '') + '</small>' +
+            (p ? crest(p.club) + '<b class="notranslate">' + esc(p.ea_id) + '</b>' +
+              '<span class="notranslate">' + esc(p.club || '') + '</span>' +
+              '<span>' + (p.avg_rating != null && p.matches
+                ? fmt(p.avg_rating) + ' avg · ' + p.matches + ' match(es)' : 'corrected') +
+              (p.corrected ? ' · corrected by admin' : '') + '</span>'
+              : '<b>Empty</b><span>No eligible player in this line yet</span>') +
+            '</div>';
+        }).join('') + '</div>';
+      }).join('') + '</div>';
+    var countList = Object.keys(counts).sort(function (a, b) {
+      return counts[b] - counts[a] || a.localeCompare(b);
+    }).map(function (club) {
+      return 'x' + counts[club] + ' ---> <span class="notranslate">' + esc(club) + '</span>';
+    }).join('<br>');
+    if (countList) {
+      html += '<p class="note" style="margin-top:10px">Players per club ' +
+        '(historical TOTW format, adds up to 11):<br>' + countList + '</p>';
+    }
+    return html;
+  }
+  function criteriaHTML() {
+    return '<section class="block"><h3 class="subhead">How each award is decided</h3>' +
+      '<p class="note"><b>Eligibility:</b> only registered real players with an ' +
+      'accepted contract for that Season VII match count. No contract, a rejected ' +
+      'or cancelled contract, a historical bot (Season II–VI only) or an improper ' +
+      'player can appear in any award. A match without EA player stats scores ' +
+      'nothing; ratings are never invented.</p>' +
+      '<p class="note"><b>Normativa v2.1, point 10</b> covers the individual prizes ' +
+      'for top scorer, top assistant and best goalkeeper of the league in the five ' +
+      'divisions, and the same three in Copa VPCL (Copa prizes are lower), with the ' +
+      'competition completed, eligibility met and statistics validated. A prize is ' +
+      'only denied, modified or annulled by an express justified VPCL resolution: ' +
+      'that is the admin correction, marked “corrected by admin”.</p>' +
+      '<p class="note"><b>TOTW, POTW, POTM, TOTS and match MVP</b> are VPCL sporting ' +
+      'criteria approved by Didac; the normativa does not mention them. Match MVP: ' +
+      'highest EA rating; ties broken by EA man of the match, goals, assists, fewer ' +
+      'red cards, then EA ID A–Z. TOTW: best XI (4-3-3) by line on average rating ' +
+      'that matchday; a missing line is filled from the nearest line and marked, ' +
+      'never invented. POTW: best average rating that matchday. POTM: best average ' +
+      'rating in the calendar month (Europe/Madrid) with a minimum of matches ' +
+      'shown on the page. TOTS: best XI by line over the season with the minimum ' +
+      'shown on the page. Period ties: goals, assists, fewer red cards, EA ID A–Z.</p>' +
+      '<p class="note"><b>Best goalkeeper</b> (normativa point 10): most clean ' +
+      'sheets as goalkeeper (EA clean-sheet stat, or the opponent scoring 0 in the ' +
+      'effective result), then most saves, then average rating. Top scorer: goals, ' +
+      'then assists, then average rating. Top assistant: assists, then goals, then ' +
+      'average rating. Most MVP: MVP count, then average rating. Season leaders are ' +
+      'provisional until the competition is completed and statistics are validated.</p>' +
+      '</section>';
+  }
+
+  function render() {
+    var box = document.getElementById('awards-app');
+    if (!box) return;
+    if (state.rows === null) {
+      box.innerHTML = '<p class="note"><b>No EA award data yet.</b> Awards generate ' +
+        'automatically when the first Season VII matchday closes with EA player ' +
+        'stats and accepted contracts. Until then there are no winners to show, ' +
+        'and none are invented.</p>' + criteriaHTML();
+      renderAdmin();
+      return;
+    }
+    var rows = state.rows;
+    var comps = DIVISIONS.filter(function (d) {
+      return rows.some(function (r) { return r.competition === d; });
+    });
+    rows.forEach(function (r) {
+      if (comps.indexOf(r.competition) < 0) comps.push(r.competition);
+    });
+    if (!comps.length) comps = DIVISIONS.slice();
+    if (comps.indexOf(state.competition) < 0) state.competition = comps[0];
+    var compRows = rows.filter(function (r) {
+      return r.competition === state.competition;
+    });
+    var matchdays = [];
+    compRows.forEach(function (r) {
+      if (r.matchday && matchdays.indexOf(r.matchday) < 0) matchdays.push(r.matchday);
+    });
+    matchdays.sort();
+    if (matchdays.indexOf(state.matchday) < 0) {
+      state.matchday = matchdays[matchdays.length - 1] || '';
+    }
+    var months = [];
+    compRows.forEach(function (r) {
+      var m = monthKey(r.scheduled_at);
+      if (months.indexOf(m) < 0) months.push(m);
+    });
+    months.sort();
+    if (months.indexOf(state.month) < 0) state.month = months[months.length - 1] || '';
+
+    var compSlug = slug(state.competition);
+    var mdRows = compRows.filter(function (r) { return r.matchday === state.matchday; });
+    var mdAggs = aggregate(mdRows);
+    var monthRows = compRows.filter(function (r) {
+      return monthKey(r.scheduled_at) === state.month;
+    });
+    var monthMatchdays = [];
+    monthRows.forEach(function (r) {
+      if (r.matchday && monthMatchdays.indexOf(r.matchday) < 0) {
+        monthMatchdays.push(r.matchday);
+      }
+    });
+    var potmMin = potmMinimum(monthMatchdays.length);
+    var monthAggs = aggregate(monthRows);
+    var potmPool = monthAggs.filter(function (a) { return a.matches >= potmMin; })
+      .sort(compareAgg);
+    var seasonAggs = aggregate(compRows);
+    /* MVP count per player over the season, for Most MVP. */
+    var byFixture = {};
+    compRows.forEach(function (r) {
+      (byFixture[r.fixture_id] = byFixture[r.fixture_id] || []).push(r);
+    });
+    Object.keys(byFixture).forEach(function (fid) {
+      var m = mvpOf(byFixture[fid]);
+      var a = seasonAggs.filter(function (x) {
+        return x.ea_id.toLowerCase() === String(m.ea_id).toLowerCase();
+      })[0];
+      if (a) a.mvps++;
+    });
+    var allMatchdays = matchdays.length;
+    var totsMin = totsMinimum(allMatchdays);
+    var lead = leaders(seasonAggs);
+    var potw = mdAggs.slice().sort(compareAgg)[0] || null;
+    var potm = potmPool[0] || null;
+
+    var fixtures = [];
+    mdRows.forEach(function (r) {
+      if (!fixtures.some(function (f) { return f.fixture_id === r.fixture_id; })) {
+        fixtures.push(r);
+      }
+    });
+    fixtures.sort(function (a, b) {
+      return String(a.scheduled_at).localeCompare(String(b.scheduled_at));
+    });
+
+    box.innerHTML =
+      '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
+      '<label>Division / competition <select id="aw-comp">' +
+      comps.map(function (d) {
+        return '<option' + (d === state.competition ? ' selected' : '') +
+          '>' + esc(d) + '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Matchday <select id="aw-md">' +
+      (matchdays.length ? matchdays.map(function (d) {
+        return '<option' + (d === state.matchday ? ' selected' : '') +
+          '>' + esc(d) + '</option>';
+      }).join('') : '<option value="">No matchday yet</option>') +
+      '</select></label>' +
+      '<label>Month <select id="aw-month">' +
+      (months.length ? months.map(function (d) {
+        return '<option' + (d === state.month ? ' selected' : '') +
+          '>' + esc(d) + '</option>';
+      }).join('') : '<option value="">No month yet</option>') +
+      '</select></label></div>' +
+      (!compRows.length
+        ? '<p class="note"><b>No EA award data yet for ' + esc(state.competition) +
+          '.</b> Awards generate automatically when the first matchday closes with ' +
+          'EA player stats and accepted contracts. No winners are invented.</p>'
+        : '') +
+      '<section class="block"><h3 class="subhead">TOTW · Team of the Week · ' +
+      esc(state.competition) + (state.matchday ? ' · ' + esc(state.matchday) : '') +
+      '</h3>' + teamHTML(pickTeam(mdAggs, 1),
+        'totw:' + compSlug + ':' + slug(state.matchday), mdAggs) +
+      '<h3 class="subhead">POTW · Player of the Week</h3>' +
+      playerLine(corrected('potw:' + compSlug + ':' + slug(state.matchday),
+        potw, mdAggs), aggDetail(corrected('potw:' + compSlug + ':' +
+        slug(state.matchday), potw, mdAggs))) + '</section>' +
+      '<section class="block"><h3 class="subhead">Match MVP · ' +
+      esc(state.matchday || 'matchday') + '</h3>' +
+      (fixtures.length ? fixtures.map(function (f) {
+        var m = mvpOf(mdRows.filter(function (r) {
+          return r.fixture_id === f.fixture_id;
+        }));
+        var w = corrected('mvp:' + f.fixture_id, m, mdAggs);
+        var detail = w && w.matches === undefined
+          ? 'Rating ' + fmt(w.rating) + ' · ' + num(w.goals) + ' goal(s) · ' +
+            num(w.assists) + ' assist(s)' +
+            (w.man_of_the_match ? ' · EA man of the match' : '')
+          : aggDetail(w);
+        return '<article class="step" style="margin-bottom:10px">' +
+          '<p class="note" style="margin:0 0 6px"><span class="notranslate">' +
+          esc(f.home_club) + '</span> vs <span class="notranslate">' +
+          esc(f.away_club) + '</span> · ' + esc(when(f.scheduled_at)) + '</p>' +
+          playerLine(w, detail) + '</article>';
+      }).join('') : '<p class="note">No match with EA stats in this matchday yet.</p>') +
+      '</section>' +
+      '<section class="block"><h3 class="subhead">POTM · Player of the Month · ' +
+      esc(state.month || '') + '</h3><p class="note">Minimum ' + potmMin +
+      ' match(es) this month (' + monthMatchdays.length +
+      ' matchday(s) with EA stats; minimum is 4, or half the matchdays if fewer).' +
+      (potm ? '' : ' Nobody reaches the minimum yet, so there is no POTM.') + '</p>' +
+      playerLine(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs),
+        aggDetail(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs))) +
+      '</section>' +
+      '<section class="block"><h3 class="subhead">TOTS · Team of the Season · ' +
+      esc(state.competition) + '</h3><p class="note">Minimum ' + totsMin +
+      ' match(es) (10, or a third of the ' + allMatchdays +
+      ' matchday(s) played, whichever is smaller). Provisional until the season ends.</p>' +
+      teamHTML(pickTeam(seasonAggs, totsMin), 'tots:' + compSlug + ':vii', seasonAggs) +
+      '</section>' +
+      '<section class="block"><h3 class="subhead">Season leaders · ' +
+      esc(state.competition) + ' · provisional</h3>' +
+      '<p class="note">Normativa v2.1 point 10 individual prizes for this ' +
+      (state.competition === 'Copa VPCL' ? 'cup' : 'division') +
+      ', plus most MVP. Final only when the competition is completed and ' +
+      'statistics are validated.</p>' +
+      '<h4>Top scorer</h4>' + playerLine(
+        corrected('top-scorer:' + compSlug + ':vii', lead.scorer, seasonAggs),
+        (function (a) { return a && a.matches
+          ? a.goals + ' goal(s) · ' + a.assists + ' assist(s) · ' +
+            a.matches + ' match(es) · average rating ' + fmt(a.avg_rating)
+          : aggDetail(a); })(corrected('top-scorer:' + compSlug + ':vii',
+            lead.scorer, seasonAggs))) +
+      '<h4>Top assistant</h4>' + playerLine(
+        corrected('top-assistant:' + compSlug + ':vii', lead.assistant, seasonAggs),
+        (function (a) { return a && a.matches
+          ? a.assists + ' assist(s) · ' + a.goals + ' goal(s) · ' +
+            a.matches + ' match(es) · average rating ' + fmt(a.avg_rating)
+          : aggDetail(a); })(corrected('top-assistant:' + compSlug + ':vii',
+            lead.assistant, seasonAggs))) +
+      '<h4>Best goalkeeper</h4>' + playerLine(
+        corrected('best-goalkeeper:' + compSlug + ':vii', lead.goalkeeper, seasonAggs),
+        (function (a) { return a && a.matches
+          ? a.clean_sheets + ' clean sheet(s) in ' + a.gk_matches +
+            ' match(es) as goalkeeper · ' + a.saves + ' save(s) · average rating ' +
+            fmt(a.avg_rating)
+          : aggDetail(a); })(corrected('best-goalkeeper:' + compSlug + ':vii',
+            lead.goalkeeper, seasonAggs))) +
+      '<h4>Most MVP</h4>' + playerLine(
+        corrected('most-mvp:' + compSlug + ':vii', lead.mostMvp, seasonAggs),
+        (function (a) { return a && a.matches
+          ? a.mvps + ' MVP award(s) · ' + a.matches +
+            ' match(es) · average rating ' + fmt(a.avg_rating)
+          : aggDetail(a); })(corrected('most-mvp:' + compSlug + ':vii',
+            lead.mostMvp, seasonAggs))) +
+      '</section>' + criteriaHTML();
+
+    var bind = function (id, key) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state[key] = el.value;
+        if (key === 'competition') { state.matchday = ''; state.month = ''; }
+        render();
+      });
+    };
+    bind('aw-comp', 'competition'); bind('aw-md', 'matchday');
+    bind('aw-month', 'month');
+    renderAdmin();
+  }
+
+  /* ---------- admin corrections ---------- */
+  function awardKeys() {
+    var keys = [];
+    if (!state.rows) return keys;
+    var comps = {};
+    state.rows.forEach(function (r) { comps[r.competition] = 1; });
+    Object.keys(comps).forEach(function (comp) {
+      var cs = slug(comp);
+      var mds = {}, months = {};
+      state.rows.filter(function (r) { return r.competition === comp; })
+        .forEach(function (r) {
+          if (r.matchday) mds[r.matchday] = 1;
+          months[monthKey(r.scheduled_at)] = 1;
+          keys.push('mvp:' + r.fixture_id);
+        });
+      Object.keys(mds).forEach(function (md) {
+        keys.push('potw:' + cs + ':' + slug(md));
+        for (var i = 0; i < 11; i++) keys.push('totw:' + cs + ':' + slug(md) + ':' + i);
+      });
+      Object.keys(months).forEach(function (m) {
+        keys.push('potm:' + cs + ':' + m);
+      });
+      for (var j = 0; j < 11; j++) keys.push('tots:' + cs + ':vii:' + j);
+      ['top-scorer', 'top-assistant', 'best-goalkeeper', 'most-mvp']
+        .forEach(function (t) { keys.push(t + ':' + cs + ':vii'); });
+    });
+    return keys.filter(function (k, i) { return keys.indexOf(k) === i; }).sort();
+  }
+  function renderAdmin() {
+    var box = document.getElementById('admin-awards');
+    if (!box) return;
+    var keys = awardKeys();
+    var list = Object.keys(state.corrections).sort();
+    box.innerHTML =
+      '<p class="note">Correct any automatic award: pick its key, enter the ' +
+      'EA ID that should win (and club/note), and save. The correction wins over ' +
+      'the automatic calculation and is marked “corrected by admin” in public. ' +
+      'Clear it to go back to automatic. TOTW/TOTS slots are numbered 0–10 ' +
+      '(0 goalkeeper, 1–4 defence, 5–7 midfield, 8–10 attack).</p>' +
+      '<form id="aw-corr-form" class="reg" style="display:grid;' +
+      'grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">' +
+      '<div><label for="aw-corr-key">Award key</label>' +
+      '<input id="aw-corr-key" list="aw-corr-keys" required ' +
+      'placeholder="potw:premier:j1"><datalist id="aw-corr-keys">' +
+      keys.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') +
+      '</datalist></div>' +
+      '<div><label for="aw-corr-ea">Winner EA ID</label>' +
+      '<input id="aw-corr-ea" required placeholder="Exact EA ID"></div>' +
+      '<div><label for="aw-corr-club">Club (optional)</label>' +
+      '<input id="aw-corr-club" list="vpcl-clubs" placeholder="Club"></div>' +
+      '<div><label for="aw-corr-note">Note (justification)</label>' +
+      '<input id="aw-corr-note" placeholder="Why this correction"></div>' +
+      '<div style="align-self:end"><button class="btn small" type="submit">' +
+      'Save correction</button></div></form>' +
+      '<p class="note" id="aw-corr-status" role="status"></p>' +
+      (list.length ? list.map(function (k) {
+        var c = state.corrections[k];
+        return '<article class="step" style="margin-bottom:8px"><p style="margin:0">' +
+          '<code>' + esc(k) + '</code> → <b class="notranslate">' + esc(c.ea_id) +
+          '</b>' + (c.club ? ' <span class="notranslate">(' + esc(c.club) + ')</span>' : '') +
+          (c.note ? ' · ' + esc(c.note) : '') +
+          ' <button class="btn ghost small" type="button" data-aw-clear="' +
+          esc(k) + '">Clear correction</button></p></article>';
+      }).join('') : '<p class="note">No award corrections saved. ' +
+        'Every award is automatic right now.</p>');
+    var form = document.getElementById('aw-corr-form');
+    var status = document.getElementById('aw-corr-status');
+    if (form) form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = function (id) { return document.getElementById(id).value.trim(); };
+      sb('/rest/v1/vpcl_award_corrections?on_conflict=award_key', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({
+          award_key: v('aw-corr-key'), ea_id: v('aw-corr-ea'),
+          club: v('aw-corr-club') || null, note: v('aw-corr-note') || null,
+          updated_at: new Date().toISOString()
+        })
+      }).then(function () {
+        return load().then(function () {
+          render();
+          var s2 = document.getElementById('aw-corr-status');
+          if (s2) s2.textContent = 'Correction saved. It now wins over the automatic award.';
+        });
+      }).catch(function (e) {
+        if (status) status.textContent = /vpcl_award_corrections|schema cache/.test(e.message)
+          ? 'Award corrections are not active in the database yet: run ' +
+            'supabase/awards-2026-12-25.sql in Supabase first. (' + e.message + ')'
+          : 'Save failed: ' + e.message;
+      });
+    });
+    box.querySelectorAll('[data-aw-clear]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!window.confirm('Clear this correction and go back to the automatic award?')) return;
+        sb('/rest/v1/vpcl_award_corrections?award_key=eq.' +
+           encodeURIComponent(btn.dataset.awClear),
+           { method: 'DELETE', headers: { Prefer: 'return=representation' } })
+          .then(function (rows) {
+            if (!rows || !rows.length) {
+              throw new Error('no correction was deleted (check you are signed in as admin)');
+            }
+            return load().then(render);
+          })
+          .catch(function (e) {
+            if (status) status.textContent = 'Clear failed: ' + e.message;
+          });
+      });
+    });
+  }
+
+  function init() {
+    var box = document.getElementById('awards-app');
+    if (box) box.innerHTML = '<p class="note">Loading automatic awards…</p>';
+    load().then(render);
+    var panel = document.getElementById('adm-panel');
+    if (panel) {
+      new MutationObserver(function () {
+        if (!panel.hidden) renderAdmin();
+      }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else init();
+})();

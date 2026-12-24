@@ -563,14 +563,13 @@
 
   var standings=standingsFor(club);
   /* Progress, by season, all managed by ONE season dropdown (no selector
-     when the club only played one season): table 1 is the final
-     classification of that season with the club's row highlighted,
-     table 2 is the Copa VPCL bracket of that season (Supercopa/play-off
-     brackets of the same season follow it), and below them only the
-     matches of that same season. Changing the season changes all three
-     together. */
+     when the club only played one season), in this exact order:
+     1 season, 2 league standings (club's final position highlighted),
+     3 play-offs/Supercopa bracket (only when the club played it),
+     4 Copa VPCL bracket, 5 all the matches of that season. Changing
+     the season changes everything together. */
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2>'+
-   '<p class="note">One season at a time: the <b>final standings</b>, the <b>Copa VPCL bracket</b> and the <b>matches</b> below all belong to the season chosen in the dropdown.</p>'+
+   '<p class="note">One season at a time, in order: <b>league standings</b>, <b>play-offs/Supercopa bracket</b> when the club played it, <b>Copa VPCL bracket</b> and <b>all the matches of the season</b> chosen in the dropdown.</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+
    seasonSquads.map(function(group,groupIndex){
     var seasonEntries=standings.filter(function(e){return e.season===group.season;});
@@ -581,18 +580,21 @@
     var seasonTotal=seasonGroups.reduce(function(n,g){return n+g.matches.length;},0);
     return '<section data-club-season-panel="progress" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'>'+
      '<h3 class="subhead">'+esc(seasonEn(group.season))+'</h3>'+
-     '<h4 class="subhead">Final standings · '+esc(seasonEn(group.season))+'</h4>'+
+     '<h4 class="subhead">League standings · '+esc(seasonEn(group.season))+'</h4>'+
      (classification.length?classification.map(function(entry){
        return '<h5 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h5>'+
         standingsTableHTML(entry)+
         '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p>';
       }).join('')
       :'<p class="note">No league standings are recorded for this club in '+esc(seasonEn(group.season))+'; none are invented.</p>')+
+     (otherKnockouts.length?
+      '<h4 class="subhead">Play-offs / Supercopa bracket · '+esc(seasonEn(group.season))+'</h4>'+
+      otherKnockouts.map(function(entry){return bracketHTML(entry,club);}).join('')
+      :'')+
      '<h4 class="subhead">Copa VPCL bracket · '+esc(seasonEn(group.season))+'</h4>'+
      (copa.length?copa.map(function(entry){return bracketHTML(entry,club);}).join('')
       :'<p class="note">No Copa VPCL bracket is recorded for this club in '+esc(seasonEn(group.season))+'.</p>')+
-     otherKnockouts.map(function(entry){return bracketHTML(entry,club);}).join('')+
-     '<h4 class="subhead">Matches · '+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
+     '<h4 class="subhead">All matches · '+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
      (seasonGroups.length?seasonGroups.map(function(g){
        return '<h5 class="subhead">'+esc(compEn(g.comp))+' · '+g.matches.length+(g.matches.length===1?' match':' matches')+'</h5><div class="matches-grid">'+
         g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';

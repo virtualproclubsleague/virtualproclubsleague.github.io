@@ -414,9 +414,19 @@
     return {pos:pos,name:display(name,season),played:rec.played,won:rec.won,drawn:rec.drawn,lost:rec.lost,gf:rec.gf,ga:rec.ga,points:finish,mine:sameClub(name,club.name),rank:rank,finish:finish};
    }).sort(function(x,y){return x.rank-y.rank||x.name.localeCompare(y.name,'es');});
    var myRow=rows.filter(function(r){return r.mine;})[0];
+   /* Bracket drawing of the competition, shown below its classification:
+      one column per round with every match and score; the club's own
+      matches are highlighted. */
+   var bracket=(a.rounds||[]).map(function(r){
+    return {stage:knockoutStage(a,+r.n),matches:(r.matches||[]).map(function(m){
+     var home=(a.teams||[])[m[1]]||'',away=(a.teams||[])[m[3]]||'';
+     return {date:m[0]||'',home:display(home,season),hg:m[2],away:display(away,season),ag:m[4],
+      mine:sameClub(home,club.name)||sameClub(away,club.name)};
+    })};
+   }).filter(function(r){return r.matches.length;});
    entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:true,
     title:compEn(a.comp)+' · '+seasonEn(titleSeasonLabel(a)),
-    finish:myRow?myRow.finish:'',rows:rows});
+    finish:myRow?myRow.finish:'',rows:rows,bracket:bracket});
   });
   return entries.sort(function(a,b){return b.order-a.order||a.priority-b.priority||a.title.localeCompare(b.title,'es');});
  }
@@ -434,6 +444,25 @@
      '<td class="opt">'+esc(r.gf)+'</td><td class="opt">'+esc(r.ga)+'</td><td>'+gd(r)+'</td>'+
      '<td class="pts">'+esc(r.points)+'</td></tr>';
    }).join('')+'</tbody></table></div>';
+ }
+ function bracketHTML(entry,club){
+  if(!entry.bracket||!entry.bracket.length)return '';
+  function team(name,goals,other){
+   var won=+goals>+other;
+   return '<div class="club-bracket-team'+(won?' winner':'')+'"><span>'+(window.crestImg?window.crestImg(name):'')+
+    '<a href="#club/'+slug(name)+'">'+esc(name)+'</a></span><b>'+esc(goals)+'</b></div>';
+  }
+  return '<h4 class="subhead">Competition bracket</h4>'+
+   '<div class="club-bracket" tabindex="0" aria-label="Competition bracket, swipe sideways">'+
+   entry.bracket.map(function(round){
+    return '<section class="club-bracket-round"><h5>'+esc(round.stage)+'</h5>'+
+     round.matches.map(function(m){
+      return '<article class="club-bracket-match'+(m.mine?' mine':'')+'">'+
+       team(m.home,m.hg,m.ag)+team(m.away,m.ag,m.hg)+
+       (m.date?'<small>'+esc(m.date)+'</small>':'')+'</article>';
+     }).join('')+'</section>';
+   }).join('')+'</div>'+
+   '<p class="note">Bracket of the whole competition, round by round. The highlighted matches are <b>'+esc(club.name)+'</b>\'s.</p>';
  }
  function ensureStyles(){
   if(document.getElementById('club-profile-styles'))return;
@@ -459,6 +488,11 @@
    '.club-current-row td{background:rgba(255,0,95,.30)!important;color:#fff;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+'.club-current-row td.pos{color:#fff;font-size:16px}.club-current-row td:first-child{box-shadow:inset 5px 0 0 #ff005f,inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+
    '.club-season-squad{margin:28px 0}.club-season-squad>h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.club-squad-count{background:rgba(255,0,95,.16);border:1px solid rgba(255,0,95,.55);border-radius:999px;padding:3px 10px;font-size:13px}'+
    '.club-season-picker{margin:18px 0 6px}.club-season-picker select{min-width:min(260px,100%)}'+
+   '.club-bracket{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:4px 2px 16px;align-items:flex-start}'+
+   '.club-bracket-round{flex:0 0 min(264px,82vw);scroll-snap-align:start}.club-bracket-round h5{margin:0 0 10px;color:var(--pink2);font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}'+
+   '.club-bracket-match{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 12px;margin:0 0 10px}.club-bracket-match.mine{border:2px solid #ff005f;background:rgba(255,0,95,.14)}'+
+   '.club-bracket-team{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;color:var(--muted)}.club-bracket-team span{display:flex;align-items:center;gap:8px;min-width:0}.club-bracket-team a{color:inherit}.club-bracket-team.winner{color:#fff;font-weight:800}.club-bracket-team.winner b{color:#35d46a}'+
+   '.club-bracket-match small{display:block;color:var(--dim);margin-top:4px}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
  }
@@ -541,7 +575,8 @@
     return '<section data-club-standings-panel="'+i+'"'+(i?' hidden':'')+'>'+
      '<h4 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h4>'+
      standingsTableHTML(entry)+
-     '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p></section>';
+     '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p>'+
+     bracketHTML(entry,club)+'</section>';
    }).join('')+
    '<h3 class="subhead">Matches by season</h3>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+

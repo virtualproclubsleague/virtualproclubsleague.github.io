@@ -1,10 +1,22 @@
 -- VPCL match call-ups with player acceptance (Didac, 2026-12-25).
 -- The manager sends a contract to each player for each VPCL match
--- (starters by position + substitutes), including pre-created player
--- bots, so no team can field an improper lineup unnoticed. The player
--- accepts or rejects in their profile. A contract sent to an unclaimed
--- bot stays 'unclaimed' and is inherited by the real player when they
--- claim that bot. Call-ups lock 30 minutes before kickoff for the
+-- (starters by position + substitutes) so no team can field an
+-- improper lineup unnoticed. The player accepts or rejects in their
+-- profile. CORRECTION (Didac, same day): player bots exist ONLY for
+-- the historical Season II-VI squads. In Season VII no new bots are
+-- created or offered: every EA ID registers independently with a real
+-- account, and a match contract can ONLY go to a registered real
+-- player of the club, never to a bot. If a registering EA ID matches
+-- a historical bot, the existing claim flow replaces that bot with
+-- the real person (inherits VPCL ID/club/stats, bot disappears, no
+-- duplicates) and from then on they receive contracts as registered.
+-- The club manager always has 999 match contracts: a fixed,
+-- non-consumable balance that never goes down when contracts are
+-- sent, so sending is never blocked by balance. Only the admin
+-- (Didac) grants/removes the Manager role and assigns the club;
+-- nobody becomes manager by registering and a manager cannot name
+-- another manager (enforced by protect_profile_privileges + RLS).
+-- Call-ups lock 30 minutes before kickoff for the
 -- manager; the admin (Didac, only admin) can correct at any time.
 -- Nothing here sanctions anyone automatically: the admin panel only
 -- flags a possible improper lineup for Didac to review under the rules.
@@ -40,13 +52,12 @@ create table if not exists public.vpcl_callup_contracts (
   ea_id_norm text generated always as (lower(btrim(ea_id))) stored,
   vpcl_id text,
   profile_id uuid references public.profiles(id) on delete set null,
-  bot_id text references public.player_placeholders(bot_id) on delete set null,
   position text not null,
   squad_role text not null default 'starter'
     check (squad_role in ('starter','substitute')),
   slot int check (slot is null or (slot >= 0 and slot <= 30)),
   status text not null default 'pending'
-    check (status in ('pending','accepted','rejected','unclaimed','cancelled')),
+    check (status in ('pending','accepted','rejected','cancelled')),
   sent_at timestamptz not null default now(),
   responded_at timestamptz,
   created_at timestamptz not null default now(),
@@ -58,8 +69,6 @@ create index if not exists vpcl_contracts_fixture_idx
   on public.vpcl_callup_contracts(fixture_id);
 create index if not exists vpcl_contracts_profile_idx
   on public.vpcl_callup_contracts(profile_id);
-create index if not exists vpcl_contracts_bot_idx
-  on public.vpcl_callup_contracts(bot_id);
 -- One live contract per player per match, across both clubs: a player
 -- cannot be contracted by two clubs (or twice) for the same fixture.
 create unique index if not exists vpcl_contracts_one_per_player_fixture
@@ -81,10 +90,12 @@ $$;
 revoke all on function public.is_approved_manager(text) from public, anon;
 grant execute on function public.is_approved_manager(text) to authenticated;
 
--- Squad a manager may contract: real profiles of the club merged with
--- pre-created bots. Profiles RLS hides other people's rows, so this
--- security-definer function returns only squad fields (no email or
--- contacts) and only to that club's approved manager or the admin.
+-- Squad a manager may contract in Season VII: registered real
+-- profiles of the club ONLY. Historical Season II-VI bots are never
+-- returned here, so they cannot be offered or contracted. Profiles
+-- RLS hides other people's rows, so this security-definer function
+-- returns only squad fields (no email or contacts) and only to that
+-- club's approved manager or the admin.
 create or replace function public.vpcl_squad_for_manager(p_club text)
 returns table (ea_id text, vpcl_id text, positions text[],
                profile_id uuid, bot_id text, claimed boolean,
@@ -95,31 +106,23 @@ begin
     raise exception 'Only the approved manager of this club (or the admin) can see its squad contracts';
   end if;
   return query
-  with real_players as (
-    select pr.ea_id, pr.vpcl_id, pr.positions, pr.id as profile_id,
-           pr.player_bot_id as bot_id, true as claimed,
-           pr.role as member_role, pr.link_state
-    from public.profiles pr
-    where pr.club = p_club and pr.ea_id is not null
-  ),
-  bots as (
-    select ph.ea_id, ph.vpcl_id, ph.positions,
-           ph.claimed_by as profile_id, ph.bot_id,
-           (ph.claimed_by is not null) as claimed,
-           null::text as member_role, null::text as link_state
-    from public.player_placeholders ph
-    where ph.club = p_club
-      and not exists (select 1 from real_players rp
-                      where lower(btrim(rp.ea_id)) = ph.ea_id_norm)
-  )
-  select * from real_players
-  union all
-  select * from bots
-  order by 1;
+  select pr.ea_id, pr.vpcl_id, pr.positions, pr.id as profile_id,
+         pr.player_bot_id as bot_id, true as claimed,
+         pr.role as member_role, pr.link_state
+  from public.profiles pr
+  where pr.club = p_club and pr.ea_id is not null
+  order by pr.ea_id;
 end;
 $$;
 revoke all on function public.vpcl_squad_for_manager(text) from public, anon;
 grant execute on function public.vpcl_squad_for_manager(text) to authenticated;
+
+-- Fixed, non-consumable manager contract balance: always 999, it
+-- never goes down when contracts are sent and never blocks sending.
+create or replace function public.vpcl_manager_contract_balance()
+returns int language sql immutable as $$ select 999 $$;
+revoke all on function public.vpcl_manager_contract_balance() from public, anon;
+grant execute on function public.vpcl_manager_contract_balance() to authenticated;
 
 -- Call-up guard: club must play the fixture; closing time is kickoff
 -- minus 30 minutes and only the admin may move it.
@@ -157,9 +160,10 @@ create trigger vpcl_callup_guard
   before insert or update on public.vpcl_callups
   for each row execute function public.vpcl_callup_guard();
 
--- Contract guard: fixture/club come from the call-up; a manager may
--- only contract players of his own squad (real profile of the club or
--- a bot of the club) and may never mark a contract accepted/rejected
+-- Contract guard: fixture/club come from the call-up; a contract can
+-- only go to a registered real player of the club (Season VII: never
+-- to a historical bot), a manager may only contract his own squad
+-- and may never mark a contract accepted/rejected
 -- for the player; a player may only answer their own pending contract
 -- and change nothing else. The admin may correct anything.
 create or replace function public.vpcl_contract_guard()
@@ -171,6 +175,10 @@ begin
   new.fixture_id := cu.fixture_id;
   new.club := cu.club;
   new.updated_at := now();
+
+  if new.status <> 'cancelled' and new.profile_id is null then
+    raise exception 'Season VII contracts only go to registered real players, never to player bots';
+  end if;
 
   if public.is_admin() then
     return new;
@@ -190,7 +198,6 @@ begin
     new.ea_id := old.ea_id;
     new.vpcl_id := old.vpcl_id;
     new.profile_id := old.profile_id;
-    new.bot_id := old.bot_id;
     new.position := old.position;
     new.squad_role := old.squad_role;
     new.slot := old.slot;
@@ -217,23 +224,6 @@ begin
         and lower(btrim(pr.ea_id)) = lower(btrim(new.ea_id))) then
       raise exception 'That player profile is not in this club squad';
     end if;
-    if new.bot_id is not null and not exists (
-      select 1 from public.player_placeholders ph
-      where ph.bot_id = new.bot_id and ph.club = cu.club
-        and ph.ea_id_norm = lower(btrim(new.ea_id))) then
-      raise exception 'That player bot is not in this club squad';
-    end if;
-    if new.profile_id is null and new.bot_id is null then
-      raise exception 'A contract needs a squad player or a player bot';
-    end if;
-    -- Unclaimed bot contracts wait for the real player; contracts to a
-    -- real profile wait for their answer.
-    if new.profile_id is null and new.status = 'pending' then
-      new.status := 'unclaimed';
-    end if;
-    if new.profile_id is not null and new.status = 'unclaimed' then
-      new.status := 'pending';
-    end if;
   end if;
   return new;
 end;
@@ -243,28 +233,6 @@ create trigger vpcl_contract_guard
   before insert or update on public.vpcl_callup_contracts
   for each row execute function public.vpcl_contract_guard();
 
--- When a bot is claimed, its live contracts pass to the real player,
--- who then accepts or rejects them like any other contract.
-create or replace function public.vpcl_contracts_follow_bot_claim()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if new.claimed_by is not null
-     and (old.claimed_by is null or old.claimed_by <> new.claimed_by) then
-    update public.vpcl_callup_contracts c
-    set profile_id = new.claimed_by,
-        vpcl_id = coalesce((select pr.vpcl_id from public.profiles pr
-                            where pr.id = new.claimed_by), c.vpcl_id),
-        status = case when c.status = 'unclaimed' then 'pending' else c.status end,
-        updated_at = now()
-    where c.bot_id = new.bot_id and c.status in ('unclaimed','pending');
-  end if;
-  return new;
-end;
-$$;
-drop trigger if exists vpcl_contracts_follow_bot_claim on public.player_placeholders;
-create trigger vpcl_contracts_follow_bot_claim
-  after update of claimed_by on public.player_placeholders
-  for each row execute function public.vpcl_contracts_follow_bot_claim();
 
 alter table public.vpcl_callups enable row level security;
 alter table public.vpcl_callup_contracts enable row level security;
@@ -323,6 +291,6 @@ grant select, insert, update, delete on public.vpcl_callup_contracts to service_
 comment on table public.vpcl_callups is
   'Per-match call-up sent by a club manager; locks 30 min before kickoff for the manager, admin can always correct.';
 comment on table public.vpcl_callup_contracts is
-  'One contract per player per match (starter/substitute, position); player accepts/rejects; unclaimed = bot not claimed yet.';
+  'One contract per registered real player per match (starter/substitute, position); player accepts/rejects. Never to a bot: bots are Season II-VI history only.';
 
 notify pgrst, 'reload schema';

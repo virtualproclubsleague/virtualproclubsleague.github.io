@@ -262,7 +262,7 @@
        on the server; the block itself is now hidden too). */
     if(!s||!s.club||s.role!=='Manager'){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
-    box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
+    box.innerHTML='<p class="eyebrow">Manager · My club</p><h2>'+esc(s.club)+'</h2><p class="note">Your squad and starting lineup. Assign one player to each position; duplicates are blocked. Season VII: only registered real players can be called up and contracted. Player bots below are historical Season II–VI squad only, never contractable in Season VII. You always have <b>999 match contracts</b>; that fixed balance never goes down. The Manager role is granted only by the admin.</p><div id="mgr-squad"><p class="note">Loading squad…</p></div>';
     var clubQ=encodeURIComponent(s.club);
     var reqs=[sb('/rest/v1/player_placeholders?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,claimed_at&order=ea_id.asc').catch(function(){return[];}),
       sb('/rest/v1/profiles?club=eq.'+clubQ+'&select=ea_id,vpcl_id,positions,role,link_state&order=ea_id.asc').catch(function(){return[];})];
@@ -273,11 +273,11 @@
       var key='vpcl_lineup_'+normId(s.club),saved={formation:'4-3-3',slots:{}};
       try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
       var host=$('mgr-squad'); if(!host)return;
-      host.innerHTML='<h3>Squad ('+players.length+')</h3>'+(players.length?'<div class="squadgrid">'+players.map(function(x){return '<div class="squadplayer"><b>'+esc(x.ea_id)+'</b><br><span class="note">'+esc((x.positions||[]).join(' · ')||'Position not set')+(x.role?' · '+esc(x.role):'')+(x.link_state?' · '+esc(x.link_state):x.claimed_at?' · claimed':' · pre-created')+'</span></div>';}).join('')+'</div>':'<p class="note">No players are linked to this club yet. They will appear here when their profile or pre-created profile is assigned to '+esc(s.club)+'.</p>')+
+      host.innerHTML='<h3>Squad ('+players.length+')</h3>'+(players.length?'<div class="squadgrid">'+players.map(function(x){return '<div class="squadplayer"><b>'+esc(x.ea_id)+'</b><br><span class="note">'+esc((x.positions||[]).join(' · ')||'Position not set')+(x.role?' · '+esc(x.role):'')+(x.link_state?' · '+esc(x.link_state):x.claimed_at?' · registered (replaced historical bot)':' · historical bot, Season II–VI only, not contractable in Season VII')+'</span></div>';}).join('')+'</div>':'<p class="note">No players are linked to this club yet. They will appear here when their profile or pre-created profile is assigned to '+esc(s.club)+'.</p>')+
       '<h3>Starting lineup</h3><label>Formation <select id="mgr-formation">'+Object.keys(FORMATIONS).map(function(f){return '<option'+(f===saved.formation?' selected':'')+'>'+f+'</option>';}).join('')+'</select></label><div class="pitch" id="mgr-pitch" style="margin-top:14px"></div><p class="note" id="mgr-status" role="status"></p><button class="btn small" type="button" id="mgr-save">Save lineup</button>';
       function draw(){
         var f=$('mgr-formation').value,idx=0;
-        $('mgr-pitch').innerHTML=FORMATIONS[f].map(function(row){return '<div class="pitchrow">'+row.map(function(pos){var i=idx++;return '<div class="slot"><label>'+pos+'</label><select data-slot="'+i+'" data-pos="'+pos+'"><option value="">— Empty —</option>'+players.map(function(x){return '<option value="'+esc(x.ea_id)+'"'+(saved.slots[i]===x.ea_id?' selected':'')+'>'+esc(x.ea_id)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>';}).join('');
+        $('mgr-pitch').innerHTML=FORMATIONS[f].map(function(row){return '<div class="pitchrow">'+row.map(function(pos){var i=idx++;return '<div class="slot"><label>'+pos+'</label><select data-slot="'+i+'" data-pos="'+pos+'"><option value="">— Empty —</option>'+players.filter(function(x){return x.role||x.link_state||x.claimed_at;}).map(function(x){return '<option value="'+esc(x.ea_id)+'"'+(saved.slots[i]===x.ea_id?' selected':'')+'>'+esc(x.ea_id)+'</option>';}).join('')+'</select></div>';}).join('')+'</div>';}).join('');
         box.querySelectorAll('[data-slot]').forEach(function(sel){sel.addEventListener('change',function(){
           if(sel.value)box.querySelectorAll('[data-slot]').forEach(function(o){if(o!==sel&&o.value===sel.value)o.value='';});
         });});

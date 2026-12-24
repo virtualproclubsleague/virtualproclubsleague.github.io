@@ -1,7 +1,12 @@
 /* VPCL match call-ups with player acceptance (Didac, 2026-12-25).
-   Manager (approved, own club only): picks a VPCL fixture, formation,
-   11 starters by position + substitutes from the squad (real profiles
-   and pre-created bots, bots marked), sends one contract per player.
+   Manager (approved, own club only; the Manager role is granted only
+   by the admin): picks a VPCL fixture, formation, 11 starters by
+   position + substitutes from the registered squad, sends one
+   contract per player. Season VII contracts go ONLY to registered
+   real players: player bots are Season II-VI history, are never
+   offered here and the server rejects a contract without a real
+   profile. The manager always has 999 match contracts, a fixed
+   non-consumable balance that never goes down.
    Player: sees only their own contracts in #profile, accepts/rejects.
    Call-up locks 30 minutes before kickoff for the manager; the admin
    can correct at any time and sees a possible-improper-lineup warning
@@ -57,9 +62,12 @@
       pending: 'Waiting for the player to accept',
       accepted: 'Accepted',
       rejected: 'Rejected by the player',
-      unclaimed: 'Bot not claimed yet — the player inherits this contract when they register',
       cancelled: 'Cancelled'
     }[st] || st;
+  }
+  function balanceHTML() {
+    return '<p class="note"><b>999 match contracts</b> — your fixed manager balance. ' +
+      'It never goes down when you send contracts and never blocks sending.</p>';
   }
   function notActive(e) {
     return /vpcl_callup|relation|schema cache|does not exist/i.test(e.message || '');
@@ -191,23 +199,28 @@
       mgr.fixtures = (res[0] || []).filter(function (f) {
         return new Date(f.scheduled_at).getTime() > now - 3 * 3600 * 1000;
       });
-      mgr.squad = res[1] || [];
+      mgr.squad = (res[1] || []).filter(function (p) { return !!p.profile_id; });
       if (!mgr.fixtures.length) {
         box.innerHTML = '<p class="eyebrow">Manager · Match call-up</p><h2>Send contracts for a match</h2>' +
           '<p class="note">No upcoming VPCL fixture for <span class="notranslate">' + esc(me.club) +
           '</span> yet. When the admin creates your match, you will be able to call up your ' +
-          'players here: 11 starters by position plus substitutes, one contract per player, ' +
-          'including players who only exist as pre-created bots for now.</p>';
+          'registered players here: 11 starters by position plus substitutes, one contract ' +
+          'per player. Season VII contracts only go to registered real players; player bots ' +
+          'are Season II–VI history and cannot be contracted.</p>' + balanceHTML();
         return;
       }
       box.innerHTML =
         '<p class="eyebrow">Manager · Match call-up</p><h2>Send contracts for a match</h2>' +
-        '<p class="note">Pick the match, the formation and your players, then send the contracts. ' +
-        'Each real player accepts or rejects in their own profile. A contract sent to a ' +
-        'pre-created bot (marked “bot”) waits there and passes to the real player when they ' +
-        'register and claim it. You can change players until the call-up closes, ' +
+        '<p class="note">Pick the match, the formation and your registered players, then send ' +
+        'the contracts. Each player accepts or rejects in their own profile. Season VII ' +
+        'contracts only go to registered real players: player bots belong to the historical ' +
+        'Season II–VI squads, are not offered here and cannot be contracted. If a player ' +
+        'registers with an EA ID that matches a historical bot, that bot is replaced by the ' +
+        'real person and they can then receive contracts. You can change players until the ' +
+        'call-up closes, ' +
         '<b>30 minutes before kickoff</b>; after that only the admin can change it. ' +
-        'Only players contracted for this match may play it.</p>' +
+        'Only players contracted for this match may play it. The Manager role is granted only ' +
+        'by the admin; a manager cannot name another manager.</p>' + balanceHTML() +
         '<label>Match <select id="callup-fixture">' +
         mgr.fixtures.map(function (f, i) {
           return '<option value="' + i + '">' + esc(f.home_club) + ' vs ' + esc(f.away_club) +
@@ -240,7 +253,7 @@
         if (!mgr.callup) { drawEditor(); return; }
         return sb('/rest/v1/vpcl_callup_contracts?callup_id=eq.' +
           encodeURIComponent(mgr.callup.id) + '&status=neq.cancelled&order=slot.asc' +
-          '&select=id,ea_id,vpcl_id,profile_id,bot_id,position,squad_role,slot,status')
+          '&select=id,ea_id,vpcl_id,profile_id,position,squad_role,slot,status')
           .then(function (contracts) { mgr.contracts = contracts || []; drawEditor(); });
       })
       .catch(function (e) {
@@ -261,7 +274,7 @@
     mgr.contracts.forEach(function (c) { if (c.slot != null) bySlot[c.slot] = c; });
     function playerOptions(selectedEa) {
       return '<option value="">— Empty —</option>' + mgr.squad.map(function (p) {
-        var label = p.ea_id + (p.profile_id ? '' : ' (bot, not claimed yet)');
+        var label = p.ea_id;
         return '<option value="' + esc(p.ea_id) + '"' +
           (norm(p.ea_id) === norm(selectedEa) ? ' selected' : '') + '>' + esc(label) + '</option>';
       }).join('');
@@ -409,16 +422,15 @@
             callup_id: callup.id, fixture_id: mgr.fixture.fixture_id, club: me.club,
             ea_id: p.player.ea_id, vpcl_id: p.player.vpcl_id || null,
             profile_id: p.player.profile_id || null,
-            bot_id: p.player.bot_id || null,
             position: p.position, squad_role: p.squad_role, slot: p.slot,
-            status: p.player.profile_id ? 'pending' : 'unclaimed'
+            status: 'pending'
           })
         }));
       });
       return Promise.all(jobs);
     }).then(function () {
-      say('Contracts sent. Real players accept or reject in their profile; ' +
-          'bot contracts wait until the player registers and claims the bot.');
+      say('Contracts sent. Each player accepts or rejects in their profile. ' +
+          'Your balance stays at 999 match contracts; sending never uses it up.');
       loadCallup(mgr.fixtures.indexOf(mgr.fixture));
     }).catch(function (e) {
       btn.disabled = false;

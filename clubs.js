@@ -446,23 +446,49 @@
    }).join('')+'</tbody></table></div>';
  }
  function bracketHTML(entry,club){
+  /* Poster-style bracket (dark blue/purple, neon lines, crest boxes and
+     the trophy at the end, like a Champions League bracket graphic)
+     showing ONLY the club's road: every round it played, in order, and
+     stopping where it reached — its elimination round, or the trophy
+     when it won the competition. No later rounds, no other ties. */
   if(!entry.bracket||!entry.bracket.length)return '';
+  var road=entry.bracket.map(function(round){
+   return {stage:round.stage,matches:round.matches.filter(function(m){return m.mine;})};
+  }).filter(function(round){return round.matches.length;});
+  if(!road.length)return '';
+  var champion=entry.finish==='Champion';
+  var shortStage={'Round of 64':'R64','Round of 32':'R32','Round of 16':'R16','Quarter-finals':'QF','Semi-finals':'SF','Third-place match':'3rd','Final':'FINAL'};
   function team(name,goals,other){
-   var won=+goals>+other;
-   return '<div class="club-bracket-team'+(won?' winner':'')+'"><span>'+(window.crestImg?window.crestImg(name):'')+
+   var won=+goals>+other,mine=sameClub(name,club.name);
+   return '<div class="club-road-team'+(won?' winner':'')+(mine?' mine':'')+'"><span>'+(window.crestImg?window.crestImg(name):'')+
     '<a href="#club/'+slug(name)+'">'+esc(name)+'</a></span><b>'+esc(goals)+'</b></div>';
   }
+  var columns=road.map(function(round,i){
+   var last=i===road.length-1;
+   var state=last?(champion?' champion':' out'):' through';
+   return '<section class="club-road-round'+state+'">'+
+    '<span class="club-road-pill">'+esc(shortStage[round.stage]||round.stage)+'</span>'+
+    '<h5>'+esc(round.stage)+'</h5>'+
+    round.matches.map(function(m){
+     return '<article class="club-road-match">'+team(m.home,m.hg,m.ag)+team(m.away,m.ag,m.hg)+
+      (m.date?'<small>'+esc(m.date)+'</small>':'')+'</article>';
+    }).join('')+
+    '<span class="club-road-state">'+(last?(champion?'★ Champion':'✕ Out here'):'✓ Through')+'</span>'+
+    '</section>'+(last?'':'<span class="club-road-link" aria-hidden="true"></span>');
+  }).join('');
+  var trophy=trophyImg(entry.comp,false);
   return '<h5 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h5>'+
-   '<div class="club-bracket" tabindex="0" aria-label="Competition bracket, swipe sideways">'+
-   entry.bracket.map(function(round){
-    return '<section class="club-bracket-round"><h5>'+esc(round.stage)+'</h5>'+
-     round.matches.map(function(m){
-      return '<article class="club-bracket-match'+(m.mine?' mine':'')+'">'+
-       team(m.home,m.hg,m.ag)+team(m.away,m.ag,m.hg)+
-       (m.date?'<small>'+esc(m.date)+'</small>':'')+'</article>';
-     }).join('')+'</section>';
-   }).join('')+'</div>'+
-   '<p class="note">Bracket of the whole competition, round by round. The highlighted matches are <b>'+esc(club.name)+'</b>\'s.</p>';
+   '<div class="club-road" tabindex="0" aria-label="Bracket up to where '+esc(club.name)+' reached, swipe sideways">'+
+   '<div class="club-road-head"><span class="club-road-kicker">'+esc(entry.title)+'</span>'+
+   '<span class="club-road-title">BRACKET</span>'+
+   '<span class="club-road-sub">Road of <b>'+esc(club.name)+'</b> · reached <b>'+esc(entry.finish)+'</b></span></div>'+
+   '<div class="club-road-track">'+columns+
+   '<span class="club-road-link" aria-hidden="true"></span>'+
+   '<section class="club-road-final'+(champion?' champion':'')+'">'+
+    (trophy||(window.crestImg?window.crestImg(club.name):''))+
+    '<b>'+esc(entry.finish)+'</b><span>'+(champion?'Champions':'This is where the road ended')+'</span>'+
+   '</section></div></div>'+
+   '<p class="note">Bracket up to where <b>'+esc(club.name)+'</b> reached: only its own ties, round by round, ending at <b>'+esc(entry.finish)+'</b>.</p>';
  }
  function ensureStyles(){
   if(document.getElementById('club-profile-styles'))return;
@@ -488,11 +514,21 @@
    '.club-current-row td{background:rgba(255,0,95,.30)!important;color:#fff;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+'.club-current-row td.pos{color:#fff;font-size:16px}.club-current-row td:first-child{box-shadow:inset 5px 0 0 #ff005f,inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+
    '.club-season-squad{margin:28px 0}.club-season-squad>h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.club-squad-count{background:rgba(255,0,95,.16);border:1px solid rgba(255,0,95,.55);border-radius:999px;padding:3px 10px;font-size:13px}'+
    '.club-season-picker{margin:18px 0 6px}.club-season-picker select{min-width:min(260px,100%)}'+
-   '.club-bracket{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:4px 2px 16px;align-items:flex-start}'+
-   '.club-bracket-round{flex:0 0 min(264px,82vw);scroll-snap-align:start}.club-bracket-round h5{margin:0 0 10px;color:var(--pink2);font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}'+
-   '.club-bracket-match{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 12px;margin:0 0 10px}.club-bracket-match.mine{border:2px solid #ff005f;background:rgba(255,0,95,.14)}'+
-   '.club-bracket-team{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;color:var(--muted)}.club-bracket-team span{display:flex;align-items:center;gap:8px;min-width:0}.club-bracket-team a{color:inherit}.club-bracket-team.winner{color:#fff;font-weight:800}.club-bracket-team.winner b{color:#35d46a}'+
-   '.club-bracket-match small{display:block;color:var(--dim);margin-top:4px}'+
+   '.club-road{border:1px solid rgba(255,0,95,.55);border-radius:20px;padding:18px 16px 20px;margin:0 0 8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;color:#fff;background:radial-gradient(720px 300px at 85% -10%,rgba(255,0,95,.38),transparent 60%),radial-gradient(640px 340px at 0% 110%,rgba(64,0,255,.45),transparent 62%),linear-gradient(135deg,#070b33 0%,#150a4d 45%,#2b0650 78%,#3d0430 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 44px rgba(0,0,0,.45)}'+
+   '.club-road-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 16px}.club-road-kicker{color:#ffd21f;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}.club-road-title{font-size:clamp(30px,6vw,46px);font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;text-shadow:0 0 22px rgba(255,0,95,.75)}.club-road-sub{color:#cfd2ff}.club-road-sub b{color:#fff}'+
+   '.club-road-track{display:flex;align-items:stretch;gap:0;min-width:min-content;padding:6px 2px 2px}'+
+   '.club-road-round{flex:0 0 min(248px,76vw);display:flex;flex-direction:column;align-items:stretch}.club-road-round h5{margin:8px 0 10px;text-align:center;color:#fff;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}'+
+   '.club-road-pill{align-self:center;background:#ffd21f;color:#111;border-radius:6px;padding:2px 10px;font:900 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;box-shadow:0 0 14px rgba(255,210,31,.55)}'+
+   '.club-road-match{border:2px solid #ff2e88;border-radius:14px;background:rgba(5,6,38,.82);padding:10px 12px;margin:0 0 10px;box-shadow:0 0 18px rgba(255,0,95,.45),inset 0 0 22px rgba(64,0,255,.35)}'+
+   '.club-road-round.through .club-road-match{border-color:#35d46a;box-shadow:0 0 18px rgba(53,212,106,.4),inset 0 0 22px rgba(64,0,255,.35)}'+
+   '.club-road-round.out .club-road-match{border-color:#ff4040;box-shadow:0 0 18px rgba(255,64,64,.5),inset 0 0 22px rgba(64,0,255,.35)}'+
+   '.club-road-round.champion .club-road-match{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.65),inset 0 0 22px rgba(255,210,31,.18)}'+
+   '.club-road-team{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;color:#aab0e8}.club-road-team span{display:flex;align-items:center;gap:9px;min-width:0}.club-road-team .crest,.club-road-team .crest-fallback{width:34px;height:34px}.club-road-team a{color:inherit;text-decoration:none}.club-road-team.mine{color:#fff;font-weight:800}.club-road-team.winner b{color:#35d46a}.club-road-team b{font-size:18px}'+
+   '.club-road-match small{display:block;color:#8f96d8;margin-top:4px;text-align:center}'+
+   '.club-road-state{margin-top:auto;text-align:center;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#35d46a}.club-road-round.out .club-road-state{color:#ff7070}.club-road-round.champion .club-road-state{color:#ffd21f}'+
+   '.club-road-link{flex:0 0 34px;align-self:center;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff005f,#ffd21f);box-shadow:0 0 12px rgba(255,0,95,.8);position:relative}.club-road-link:after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:9px solid #ffd21f;border-top:6px solid transparent;border-bottom:6px solid transparent}'+
+   '.club-road-final{flex:0 0 min(210px,64vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(5,6,38,.72);padding:16px 12px}.club-road-final .club-trophy{height:118px;margin:0}.club-road-final .crest,.club-road-final .crest-fallback{width:72px;height:72px}.club-road-final b{font-size:21px;font-style:italic;text-transform:uppercase}.club-road-final span{color:#cfd2ff;font-size:13px}'+
+   '.club-road-final.champion{border-color:#ffd21f;box-shadow:0 0 30px rgba(255,210,31,.55),inset 0 0 30px rgba(255,210,31,.16)}.club-road-final.champion b{color:#ffd21f}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
  }

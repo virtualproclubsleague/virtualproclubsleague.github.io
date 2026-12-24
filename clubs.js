@@ -6,7 +6,7 @@
  /* English base text so the site translator renders every language. */
  function seasonEn(x){return String(x||'').replace(/Temporada/g,'Season').replace(/Edición/g,'Edition');}
  function compEn(x){return {'Liga clasificatoria':'Qualifying League','Play-off a Primera':'Promotion play-off to Premier','Play-off a Segunda':'Promotion play-off to Championship','Play-off a Championship':'Promotion play-off to Championship','Play-off a One':'Promotion play-off to One','Play-off a VPCL Two':'Promotion play-off to VPCL Two','Supercopa':'Supercopa VPCL','Histórico VPCL':'VPCL history'}[x]||x;}
- var aliases={'notinghan prisa':'nothingan prisa','nothingam prisas':'nothingan prisa','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks':'black hawks fc','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cf':'singuerlin cp','r c recreativo esports':'r c recreativo esports','rc recreativo h':'r c recreativo esports','canateam':'canateam esports','canateam esports':'canateam esports','aurum gold':'ave fenix','ave fenix fc':'ave fenix','golden lions':'golden lions fc','goldenlions fc':'golden lions fc','golden lions fc fc':'golden lions fc','blacks owls fc':'black owls fc','vozka junior cf':'vozka juniors cf','troit1 fc':'troit1a lgf','troit1a':'troit1a lgf','moon wolf':'moon wolf esports','default':'vpcl default','vpcl defualt':'vpcl default','aguilas doradas':'aguilas doradas'};
+ var aliases={'notinghan prisa':'nothingan prisa','nothingam prisas':'nothingan prisa','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks':'black hawks fc','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cf':'singuerlin cp','r c recreativo esports':'r c recreativo esports','rc recreativo h':'r c recreativo esports','canateam':'canateam esports','canateam esports':'canateam esports','canateam esports esports':'canateam esports','aurum gold':'ave fenix','ave fenix fc':'ave fenix','golden lions':'golden lions fc','goldenlions fc':'golden lions fc','golden lions fc fc':'golden lions fc','blacks owls fc':'black owls fc','vozka junior cf':'vozka juniors cf','troit1 fc':'troit1a lgf','troit1a':'troit1a lgf','moon wolf':'moon wolf esports','default':'vpcl default','vpcl defualt':'vpcl default','aguilas doradas':'aguilas doradas'};
  var canonicalDisplay={'black hawks fc':'Black Hawks FC','chile eu':'Chile EU','ave fenix':'Ave Fénix','golden lions fc':'Golden Lions FC','singuerlin cp':'Singuerlin CP','troit1a lgf':'TroiT1A LGF','nothingan prisa':'Nothingan Prisa','moon wolf esports':'Moon Wolf eSports','canateam esports':'Canateam Esports','r c recreativo esports':'R.C Recreativo Esports','black owls fc':'Black Owls FC','vozka juniors cf':'Vozka Juniors CF','vpcl default':'VPCL Default'};
  function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';return name;}
  function canonical(x){var n=norm(x);return aliases[n]||n;}
@@ -342,7 +342,17 @@
   if(/^Play-off/.test(a.comp))return roundN>=2?'Final':'Semi-finals';
   return (stages[a.comp+'|'+a.season]||{})[roundN]||('Round '+roundN);
  }
- function competitionFinishesFor(club,progress){
+ function ordinal(n){
+  n=+n; if(!n)return String(n);
+  var s=['th','st','nd','rd'],v=n%100;
+  return n+(s[(v-20)%10]||s[v]||s[0]);
+ }
+ function standingsFor(club){
+  /* Final standings of every competition the club played, one table at a
+     time, with the club's own final position highlighted. League/group
+     tables come straight from the recorded standings; knockout editions
+     (Copa VPCL, Supercopa, play-offs) have no league table, so their
+     final classification is ordered by the stage each club reached. */
   function priority(comp){
    if(comp==='Copa VPCL')return 2;
    if(comp==='Supercopa')return 3;
@@ -351,41 +361,79 @@
    if(comp==='VPCL Tournament')return 6;
    return 1;
   }
-  function statsLine(x){return x.played+' P · '+x.won+' W · '+x.drawn+' D · '+x.lost+' L · '+x.gf+' GF · '+x.ga+' GA';}
-  var cards=progress.map(function(x){
-   return {order:x.order,priority:priority(x.comp),
-    title:x.comp==='VPCL Tournament'?x.pos+' in group · VPCL Tournament':x.pos+' · '+compEn(x.comp),
-    meta:seasonEn(x.season)+' · '+String(x.points).replace(/\s*\((-?\d+)\)$/,' points ($1 sanction)')+(String(x.points).indexOf('(')<0?' points':''),stats:statsLine(x)};
-  });
-  /* Copa VPCL (every edition the club played), Supercopa and play-offs have
-     no standings table: their finish is the stage reached, derived from the
-     recorded knockout matches, with the club's record in that edition. */
+  function display(name,season){
+   return displayNameForSeason(canonicalDisplay[canonical(name)]||String(name||'').trim(),season);
+  }
+  var entries=[];
+  if(club.current){
+   entries.push({order:6,priority:1,knockout:false,
+    title:compEn(club.division.name)+' · Season VI',
+    finish:ordinal(club.pos),
+    rows:(club.division.table||[]).map(function(r,i){
+     return {pos:i+1,name:display(r[0],'Temporada VI'),played:r[1],won:r[2],drawn:r[3],lost:r[4],gf:r[5],ga:r[6],points:r[7],mine:sameClub(r[0],club.name)};
+    })});
+  }
   (window.ARCHIVE||[]).forEach(function(a){
+   var season=archiveSeasonLabel(a);
+   if((a.tables||[]).length){
+    a.tables.forEach(function(table,gi){
+     var mine=table.filter(function(r){return sameClub(r[1],club.name);})[0];
+     if(!mine)return;
+     entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:false,
+      title:compEn(a.comp)+' · '+seasonEn(titleSeasonLabel(a))+(a.tables.length>1?' · Group '+'ABCD'[gi]:''),
+      finish:ordinal(mine[0])+(a.comp==='VPCL Tournament'?' in group':''),
+      rows:table.map(function(r){
+       return {pos:r[0],name:display(r[1],season),played:r[2],won:r[3],drawn:r[4],lost:r[5],gf:r[6],ga:r[7],points:r[9],mine:sameClub(r[1],club.name)};
+      })});
+    });
+    return;
+   }
    if(!(a.comp==='Copa VPCL'||a.comp==='Supercopa'||/^Play-off/.test(a.comp)))return;
-   var record={played:0,won:0,drawn:0,lost:0,gf:0,ga:0},furthest=0,thirdGf=0,thirdGa=0,played=false;
+   if(!(a.teams||[]).some(function(t){return sameClub(t,club.name);}))return;
+   var finalRound=Math.max.apply(null,(a.rounds||[]).map(function(r){return +r.n||0;}));
+   var byTeam={};
    (a.rounds||[]).forEach(function(r){
     (r.matches||[]).forEach(function(m){
-     var home=(a.teams||[])[m[1]],away=(a.teams||[])[m[3]],gf,ga;
-     if(home&&sameClub(home,club.name)){gf=+m[2]||0;ga=+m[4]||0;}
-     else if(away&&sameClub(away,club.name)){gf=+m[4]||0;ga=+m[2]||0;}
-     else return;
-     played=true;furthest=Math.max(furthest,+r.n||0);
-     record.played++;record.gf+=gf;record.ga+=ga;
-     if(gf>ga)record.won++;else if(gf<ga)record.lost++;else record.drawn++;
-     if(knockoutStage(a,+r.n)==='Third-place match'){thirdGf+=gf;thirdGa+=ga;}
+     [[m[1],m[2],m[4]],[m[3],m[4],m[2]]].forEach(function(side){
+      var name=(a.teams||[])[side[0]]; if(!name)return;
+      var rec=byTeam[side[0]]||(byTeam[side[0]]={name:name,played:0,won:0,drawn:0,lost:0,gf:0,ga:0,furthest:0,thirdGf:0,thirdGa:0});
+      var gf=+side[1]||0,ga=+side[2]||0;
+      rec.played++;rec.gf+=gf;rec.ga+=ga;rec.furthest=Math.max(rec.furthest,+r.n||0);
+      if(gf>ga)rec.won++;else if(gf<ga)rec.lost++;else rec.drawn++;
+      if(knockoutStage(a,+r.n)==='Third-place match'){rec.thirdGf+=gf;rec.thirdGa+=ga;}
+     });
     });
    });
-   if(!played)return;
-   var finalRound=Math.max.apply(null,(a.rounds||[]).map(function(r){return +r.n||0;}));
-   var stage=knockoutStage(a,furthest),finish;
-   if(a.champion&&sameClub(a.champion,club.name))finish='Champion';
-   else if(furthest>=finalRound)finish='Runner-up';
-   else if(stage==='Third-place match')finish=thirdGf>thirdGa?'3rd place':(thirdGf<thirdGa?'4th place':'Semi-finals');
-   else finish=stage;
-   cards.push({order:seasonOrder(archiveSeasonLabel(a)),priority:priority(a.comp),
-    title:finish+' · '+compEn(a.comp),meta:seasonEn(titleSeasonLabel(a)),stats:statsLine(record)});
+   var rows=Object.keys(byTeam).map(function(idx){
+    var rec=byTeam[idx],name=rec.name,stage=knockoutStage(a,rec.furthest),finish,pos,rank;
+    if(a.champion&&sameClub(a.champion,name)&&rec.furthest>=finalRound){finish='Champion';pos='1';rank=0;}
+    else if(rec.furthest>=finalRound){finish='Runner-up';pos='2';rank=1;}
+    else if(stage==='Third-place match'&&rec.thirdGf>rec.thirdGa){finish='3rd place';pos='3';rank=2;}
+    else if(stage==='Third-place match'&&rec.thirdGf<rec.thirdGa){finish='4th place';pos='4';rank=3;}
+    else{finish=stage;pos={'Semi-finals':'SF','Quarter-finals':'QF','Round of 16':'R16','Round of 32':'R32','Round of 64':'R64'}[stage]||stage;rank=10-rec.furthest;}
+    return {pos:pos,name:display(name,season),played:rec.played,won:rec.won,drawn:rec.drawn,lost:rec.lost,gf:rec.gf,ga:rec.ga,points:finish,mine:sameClub(name,club.name),rank:rank,finish:finish};
+   }).sort(function(x,y){return x.rank-y.rank||x.name.localeCompare(y.name,'es');});
+   var myRow=rows.filter(function(r){return r.mine;})[0];
+   entries.push({order:seasonOrder(season),priority:priority(a.comp),knockout:true,
+    title:compEn(a.comp)+' · '+seasonEn(titleSeasonLabel(a)),
+    finish:myRow?myRow.finish:'',rows:rows});
   });
-  return cards.sort(function(a,b){return b.order-a.order||a.priority-b.priority||a.title.localeCompare(b.title,'es');});
+  return entries.sort(function(a,b){return b.order-a.order||a.priority-b.priority||a.title.localeCompare(b.title,'es');});
+ }
+ function standingsTableHTML(entry){
+  var gd=function(r){var d=(+r.gf||0)-(+r.ga||0);return d>0?'+'+d:d;};
+  return '<div class="tablewrap"><table><thead><tr><th scope="col">#</th><th scope="col" class="l">Team</th><th scope="col">P</th>'+
+   '<th scope="col" class="opt">W</th><th scope="col" class="opt">D</th><th scope="col" class="opt">L</th>'+
+   '<th scope="col" class="opt">GF</th><th scope="col" class="opt">GA</th><th scope="col">GD</th>'+
+   '<th scope="col">'+(entry.knockout?'Finish':'PTS')+'</th></tr></thead><tbody>'+
+   entry.rows.map(function(r){
+    return '<tr'+(r.mine?' class="club-current-row" aria-current="true"':'')+'><td class="pos">'+esc(r.pos)+'</td>'+
+     '<td class="l teamname"><span class="tname">'+(window.crestImg?window.crestImg(r.name):'')+
+     '<span><a href="#club/'+slug(r.name)+'">'+esc(r.name)+'</a></span></span></td><td>'+esc(r.played)+'</td>'+
+     '<td class="opt">'+esc(r.won)+'</td><td class="opt">'+esc(r.drawn)+'</td><td class="opt">'+esc(r.lost)+'</td>'+
+     '<td class="opt">'+esc(r.gf)+'</td><td class="opt">'+esc(r.ga)+'</td><td>'+gd(r)+'</td>'+
+     '<td class="pts">'+esc(r.points)+'</td></tr>';
+   }).join('')+'</tbody></table></div>';
  }
  function ensureStyles(){
   if(document.getElementById('club-profile-styles'))return;
@@ -408,11 +456,9 @@
    '.club-honour-playoff{border:2px solid #35d46a;background:linear-gradient(160deg,rgba(53,212,106,.20),var(--panel) 55%);box-shadow:0 0 0 1px rgba(53,212,106,.35),0 12px 32px rgba(53,212,106,.14)}'+
    '.club-trophy-copa{filter:drop-shadow(0 0 14px rgba(255,0,95,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}'+
    '.club-playoff-badge{display:inline-block;background:#35d46a;color:#07130b;font:900 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:8px}'+
-   '.club-current-row{background:rgba(255,0,95,.16);font-weight:800}'+
+   '.club-current-row td{background:rgba(255,0,95,.30)!important;color:#fff;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+'.club-current-row td.pos{color:#fff;font-size:16px}.club-current-row td:first-child{box-shadow:inset 5px 0 0 #ff005f,inset 0 1px 0 rgba(255,0,95,.85),inset 0 -1px 0 rgba(255,0,95,.85)}'+
    '.club-season-squad{margin:28px 0}.club-season-squad>h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.club-squad-count{background:rgba(255,0,95,.16);border:1px solid rgba(255,0,95,.55);border-radius:999px;padding:3px 10px;font-size:13px}'+
    '.club-season-picker{margin:18px 0 6px}.club-season-picker select{min-width:min(260px,100%)}'+
-   '.club-finish-scroll{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 16px;cursor:grab;scrollbar-width:thin}.club-finish-scroll:active{cursor:grabbing}'+
-   '.club-finish-card{flex:0 0 min(320px,82vw);scroll-snap-align:start;min-height:150px}.club-finish-card b{font-size:24px;line-height:1.15}.club-finish-card span{font-size:17px;line-height:1.45}'+
    '@media(max-width:760px){.club-intro{grid-template-columns:1fr}.club-core{border-left:0;padding-left:0}.club-stat-grid{grid-template-columns:repeat(2,1fr)}.club-tabs{overflow-x:auto;flex-wrap:nowrap}.club-tabs .tabbtn{white-space:nowrap}}';
   document.head.appendChild(style);
  }
@@ -481,15 +527,22 @@
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="'+esc(club.name)+' crest · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'+
    '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
 
-  var finishes=competitionFinishesFor(club,progress);
-  /* Progress: sliding finish cards, then only the matches of the chosen
-     season below. No one-row club-statistics table (the cards already
-     carry that record) and no all-seasons match dump. */
+  var standings=standingsFor(club);
+  /* Progress: the final standings of each competition the club played
+     (one table at a time, chosen above it), with the club's own final
+     position highlighted, then only the matches of the chosen season
+     below. No finish cards and no all-seasons match dump. */
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2>'+
-   '<h3 class="subhead">How it finished in each competition</h3>'+
-   '<div class="club-finish-scroll" tabindex="0" aria-label="How it finished in each competition, swipe sideways">'+
-   finishes.map(function(x){return '<article class="club-card club-finish-card"><b>'+esc(x.title)+'</b><span>'+esc(x.meta)+'</span><span>'+esc(x.stats)+'</span></article>';}).join('')+
-   '</div>'+
+   '<h3 class="subhead">Final standings</h3>'+
+   (standings.length>1?'<div class="toolbar club-season-picker"><label>Competition <select data-club-standings-select aria-label="Choose competition">'+
+     standings.map(function(entry,i){return '<option value="'+i+'">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</option>';}).join('')+
+     '</select></label></div>':'')+
+   standings.map(function(entry,i){
+    return '<section data-club-standings-panel="'+i+'"'+(i?' hidden':'')+'>'+
+     '<h4 class="subhead">'+esc(entry.title)+' · finished '+esc(entry.finish)+'</h4>'+
+     standingsTableHTML(entry)+
+     '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p></section>';
+   }).join('')+
    '<h3 class="subhead">Matches by season</h3>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+
    seasonSquads.map(function(group,groupIndex){
@@ -529,18 +582,11 @@
     root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});if(button.dataset.clubTab==='honours')loadTrophies(root);
    });
   });
-  root.querySelectorAll('.club-finish-scroll').forEach(function(scroller){
-   var dragging=false,startX=0,startLeft=0;
-   scroller.addEventListener('pointerdown',function(e){
-    if(e.pointerType!=='mouse')return;
-    dragging=true;startX=e.clientX;startLeft=scroller.scrollLeft;
-    scroller.setPointerCapture(e.pointerId);
-   });
-   scroller.addEventListener('pointermove',function(e){
-    if(dragging)scroller.scrollLeft=startLeft-(e.clientX-startX);
-   });
-   ['pointerup','pointercancel'].forEach(function(type){
-    scroller.addEventListener(type,function(){dragging=false;});
+  root.querySelectorAll('[data-club-standings-select]').forEach(function(select){
+   select.addEventListener('change',function(){
+    root.querySelectorAll('[data-club-standings-panel]').forEach(function(panel){
+     panel.hidden=panel.dataset.clubStandingsPanel!==select.value;
+    });
    });
   });
   root.querySelectorAll('[data-club-season-select]').forEach(function(select){

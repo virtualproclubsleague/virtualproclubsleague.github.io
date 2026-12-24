@@ -372,6 +372,33 @@
     rows:(club.division.table||[]).map(function(r,i){
      return {pos:i+1,name:display(r[0],'Temporada VI'),played:r[1],won:r[2],drawn:r[3],lost:r[4],gf:r[5],ga:r[6],points:r[7],mine:sameClub(r[0],club.name)};
     })});
+   /* Supercopa VPCL Edición V (Season VI) is not in the TransferPlay
+      archive, so its bracket is recorded here from EAFC Stats: two-leg
+      semi-finals and the final Doom Reapers 3-2 FERA eSports
+      (22 Oct 2026). Only the four clubs that played it get this entry,
+      rendered as its own bracket above the Copa VPCL bracket. */
+   var supercopaVI=[
+    {stage:'Semi-finals',matches:[
+     {home:'Doom Reapers',hg:3,away:'Golden Lions FC',ag:0},
+     {home:'Doom Reapers',hg:2,away:'Golden Lions FC',ag:0},
+     {home:'FERA eSports',hg:5,away:'TroiT1A LGF',ag:0},
+     {home:'FERA eSports',hg:2,away:'TroiT1A LGF',ag:1}]},
+    {stage:'Final',matches:[
+     {date:'22 Oct 2026',home:'Doom Reapers',hg:3,away:'FERA eSports',ag:2}]}
+   ];
+   var supercopaTeams=['Doom Reapers','FERA eSports','Golden Lions FC','TroiT1A LGF'];
+   if(supercopaTeams.some(function(t){return sameClub(t,club.name);})){
+    var finishVI=sameClub(club.name,'Doom Reapers')?'Champion':
+     (sameClub(club.name,'FERA eSports')?'Runner-up':'Semi-finals');
+    entries.push({order:6,priority:3,knockout:true,season:'Temporada VI',comp:'Supercopa',
+     title:'Supercopa VPCL · Edición V (Season VI)',finish:finishVI,rows:[],
+     bracket:supercopaVI.map(function(round){
+      return {stage:round.stage,matches:round.matches.map(function(m){
+       return {date:m.date||'',home:m.home,hg:m.hg,away:m.away,ag:m.ag,
+        mine:sameClub(m.home,club.name)||sameClub(m.away,club.name)};
+      })};
+     })});
+   }
   }
   (window.ARCHIVE||[]).forEach(function(a){
    var season=archiveSeasonLabel(a);
@@ -601,17 +628,19 @@
   /* Progress, by season, all managed by ONE season dropdown (no selector
      when the club only played one season), in this exact order:
      1 season, 2 league standings (club's final position highlighted),
-     3 play-offs/Supercopa bracket (only when the club played it),
-     4 Copa VPCL bracket, 5 all the matches of that season. Changing
-     the season changes everything together. */
+     3 play-offs bracket (only when the club played it), 4 Supercopa
+     VPCL bracket in its own bracket above the Copa (only when the club
+     played it), 5 Copa VPCL bracket, 6 all the matches of that season.
+     Changing the season changes everything together. */
   var progressHTML='<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2>'+
-   '<p class="note">One season at a time, in order: <b>league standings</b>, <b>play-offs/Supercopa bracket</b> when the club played it, <b>Copa VPCL bracket</b> and <b>all the matches of the season</b> chosen in the dropdown.</p>'+
+   '<p class="note">One season at a time, in order: <b>league standings</b>, <b>play-offs bracket</b> and <b>Supercopa VPCL bracket</b> when the club played them, <b>Copa VPCL bracket</b> and <b>all the matches of the season</b> chosen in the dropdown.</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="progress" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'')+
    seasonSquads.map(function(group,groupIndex){
     var seasonEntries=standings.filter(function(e){return e.season===group.season;});
     var classification=seasonEntries.filter(function(e){return !e.knockout;});
     var copa=seasonEntries.filter(function(e){return e.knockout&&e.comp==='Copa VPCL';});
-    var otherKnockouts=seasonEntries.filter(function(e){return e.knockout&&e.comp!=='Copa VPCL';});
+    var supercopa=seasonEntries.filter(function(e){return e.knockout&&e.comp==='Supercopa';});
+    var playoffs=seasonEntries.filter(function(e){return e.knockout&&e.comp!=='Copa VPCL'&&e.comp!=='Supercopa';});
     var seasonGroups=allMatches.filter(function(g){return g.season===group.season;});
     var seasonTotal=seasonGroups.reduce(function(n,g){return n+g.matches.length;},0);
     return '<section data-club-season-panel="progress" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'>'+
@@ -623,9 +652,13 @@
         '<p class="note">The highlighted row is <b>'+esc(club.name)+'</b>: its final position in this competition.</p>';
       }).join('')
       :'<p class="note">No league standings are recorded for this club in '+esc(seasonEn(group.season))+'; none are invented.</p>')+
-     (otherKnockouts.length?
-      '<h4 class="subhead">Play-offs / Supercopa bracket · '+esc(seasonEn(group.season))+'</h4>'+
-      otherKnockouts.map(function(entry){return bracketHTML(entry,club);}).join('')
+     (playoffs.length?
+      '<h4 class="subhead">Play-offs bracket · '+esc(seasonEn(group.season))+'</h4>'+
+      playoffs.map(function(entry){return bracketHTML(entry,club);}).join('')
+      :'')+
+     (supercopa.length?
+      '<h4 class="subhead">Supercopa VPCL bracket · '+esc(seasonEn(group.season))+'</h4>'+
+      supercopa.map(function(entry){return bracketHTML(entry,club);}).join('')
       :'')+
      '<h4 class="subhead">Copa VPCL bracket · '+esc(seasonEn(group.season))+'</h4>'+
      (copa.length?copa.map(function(entry){return bracketHTML(entry,club);}).join('')

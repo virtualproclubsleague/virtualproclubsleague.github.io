@@ -1441,6 +1441,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <button class="btn ghost" type="button" id="adm-apply">Change role and copy</button>
       <button class="btn ghost" type="button" id="adm-from-reg">Use current registration</button>
     </div>
+    <p class="note" id="adm-role-status" role="status" style="margin-top:10px"></p>
     <h3 class="subhead">Automatic EA matches · fixtures and corrections</h3>
     <p class="note">Create the fixture with both EA club IDs and kickoff (Europe/Madrid). Between 22:00 and 23:00 the sync reads the match directly from EA, checks both rivals and the time, and stores the result with every player stat. Your correction below always wins over EA.</p>
     <form id="ea-fixture-form" class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
@@ -2844,48 +2845,61 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   window.__vpclCreateProfile=createProfile;
   window.__vpclProfiles=function(){return profiles;}; renderQueue();
 
-  /* Admin panel: Player -> Manager role change (admin only) */
-  var admApply=document.getElementById('adm-apply');
-  if(admApply){
-    var admFrom=document.getElementById('adm-from-reg');
-    if(admFrom)admFrom.addEventListener('click',function(){
-      var nick=document.getElementById('reg-nick'),club=document.getElementById('reg-ea-club');
-      var mgr=document.getElementById('reg-manager-eaid'),clubEa=document.getElementById('reg-club-ea');
-      document.getElementById('adm-user').value=(nick&&nick.value.trim())||(mgr&&mgr.value.trim())||'';
-      document.getElementById('adm-club').value=(club&&club.value.trim())||(clubEa&&clubEa.value.trim())||'';
-      document.getElementById('adm-status').textContent=document.getElementById('adm-user').value?
-        'Current registration loaded. Choose the role and tap "Change role and copy".':
-        'No registration filled in yet: type the EA ID and club manually.';
+  /* Admin panel: change a role on the server and copy the change.
+     Feedback goes to #adm-role-status right under the buttons: the old
+     version wrote to a status line far below and only copied a text, so
+     the buttons looked dead and the role never changed in Supabase. */
+  (function(){
+    var apply=document.getElementById('adm-apply'),from=document.getElementById('adm-from-reg'),add=document.getElementById('adm-add-req');
+    if(!apply)return;
+    function el(id){return document.getElementById(id);}
+    function say(t){var st=el('adm-role-status');if(st)st.textContent=t;var s2=el('adm-status');if(s2)s2.textContent=t;}
+    function copyText(txt,out){
+      function fallback(){try{out.focus();out.select();return document.execCommand('copy');}catch(e){return false;}}
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        return navigator.clipboard.writeText(txt).then(function(){return true;},function(){return fallback();});
+      return Promise.resolve(fallback());
+    }
+    if(from)from.addEventListener('click',function(){
+      var cur=window.__vpclCurrentRegistration?window.__vpclCurrentRegistration():null;
+      if(!cur||(!cur.user&&!cur.club)){say('No current registration found yet: nobody has registered or tried to register, and the registration form is empty. Type the EA ID and club manually.');el('adm-user').focus();return;}
+      el('adm-user').value=cur.user||'';el('adm-club').value=cur.club||'';
+      say('Current registration loaded ('+cur.source+'): '+(cur.user||'—')+(cur.club?' · '+cur.club:'')+'. Choose the role and tap "Change role and copy".');
+      el('adm-role').focus();
     });
-    var admAdd=document.getElementById('adm-add-req');
-    if(admAdd)admAdd.addEventListener('click',function(){
-      var user=document.getElementById('adm-user').value.trim();
-      var club=document.getElementById('adm-club').value.trim();
-      var st=document.getElementById('adm-status');
-      if(!user||!club){st.textContent='To add the request, enter the player\'s EA ID and their club.';return;}
+    if(add)add.addEventListener('click',function(){
+      var user=el('adm-user').value.trim(),club=el('adm-club').value.trim();
+      if(!user){say('Enter the player\'s EA ID or email first.');el('adm-user').focus();return;}
+      if(!club){say('Enter the club they will manage first.');el('adm-club').focus();return;}
       var pr=createProfile({eaId:user,club:club,eaStatus:'Received by the admin, pending EA check'});
-      st.textContent='Request '+pr.id+' from '+pr.eaId+' added as pending: accept or reject it in the list above.';
-      document.getElementById('adm-queue').scrollIntoView({behavior:'smooth',block:'center'});
+      say('Request '+pr.id+' from '+pr.eaId+' added as pending: accept or reject it in the list above.');
+      el('adm-queue').scrollIntoView({behavior:'smooth',block:'center'});
     });
-    admApply.addEventListener('click',function(){
-      var user=document.getElementById('adm-user').value.trim();
-      var club=document.getElementById('adm-club').value.trim();
-      var role=document.getElementById('adm-role').value;
-      var out=document.getElementById('adm-output'),st=document.getElementById('adm-status');
-      if(!user||!club){st.textContent='Missing the player\'s EA ID or email and the club they will manage.';return;}
-      var vc=vpclClub(club);
-      var txt='VPCL · ROLE CHANGE (admin: Didac Mariscal)\nUser: '+user+'\nClub: '+club+
-        (vc?' ('+vc.tier+' '+vc.division+', VPCL Spain)':'')+'\nPrevious role: Player\nNew role: '+role;
-      out.value=txt;
-      var li=document.createElement('li');
-      li.innerHTML='<b>'+esc(user)+'</b> <span>· '+esc(club)+'</span> '+
-        '<span class="rolebadge '+(role==='Manager'?'manager':'player')+'">'+esc(role)+'</span>';
-      document.getElementById('adm-list').prepend(li);
-      function ok(){st.textContent='Role changed to '+role+' for '+user+' at '+club+' and the change copied. In beta 0.9 it is recorded in the copied text; with server accounts it will save to their profile instantly.';}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){out.select();document.execCommand('copy');ok();});}
-      else{out.select();document.execCommand('copy');ok();}
+    apply.addEventListener('click',function(){
+      var user=el('adm-user').value.trim(),club=el('adm-club').value.trim(),role=el('adm-role').value,out=el('adm-output');
+      if(!user){say('Enter the player\'s EA ID or email first.');el('adm-user').focus();return;}
+      if(role==='Manager'&&!club){say('A Manager needs a club: enter the club they will manage.');el('adm-club').focus();return;}
+      apply.disabled=true;say('Changing role…');
+      var change=window.__vpclAdminChangeRole?window.__vpclAdminChangeRole(user,club,role)
+        :Promise.reject(new Error('Accounts panel still loading: wait a second and tap again.'));
+      change.then(function(res){
+        var vc=club?vpclClub(club):null;
+        var txt='VPCL · ROLE CHANGE (admin: Didac Mariscal)\nUser: '+user+'\nClub: '+(res.club||club||'—')+
+          (vc?' ('+vc.tier+' '+vc.division+', VPCL Spain)':'')+'\nPrevious role: '+res.previousRole+'\nNew role: '+role;
+        out.value=txt;
+        var li=document.createElement('li');
+        li.innerHTML='<b>'+esc(user)+'</b> <span>· '+esc(res.club||club||'')+'</span> '+
+          '<span class="rolebadge '+(role==='Manager'?'manager':'player')+'">'+esc(role)+'</span>';
+        el('adm-list').prepend(li);
+        return copyText(txt,out).then(function(copied){
+          say('Role changed to '+role+' for '+user+(res.club?' at '+res.club:'')+' and saved on the server.'+
+            (copied?' The change is copied: paste it to send it to the player.':' Copy the text in the box above to send it to the player.'));
+        });
+      }).catch(function(e){
+        say('Could not change the role: '+(e&&e.message?e.message:e));
+      }).then(function(){apply.disabled=false;});
     });
-  }
+  })();
 
   var f=document.getElementById('reg-form');
   if(f){
@@ -3154,7 +3168,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="players.js?v=20261223-bots-stats" defer></script>
 <script src="clubs.js?v=20261224-bracket-lineas" defer></script>
 <script src="player-profile.js?v=20261224-mantenimiento" defer></script>
-<script src="auth.js?v=20261224-admin-registros" defer></script>
+<script src="auth.js?v=20261224-admin-botones" defer></script>
 <script src="ea-live.js?v=20261224-ea-auto" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

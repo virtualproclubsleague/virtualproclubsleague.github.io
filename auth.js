@@ -71,7 +71,7 @@
     var rs=$('reg-status'); if(rs&&which==='register')rs.textContent=msg;
     return false;
   }
-  function status(t){var e=$('auth-status');if(e)e.textContent=t;}
+  function status(t){['auth-status','adm-status','adm-role-status'].forEach(function(id){var e=$(id);if(e)e.textContent=t;});}
   /* Email links (confirm / password reset) must land back on the page the
      player registered from, whatever the current domain is. Supabase only
      honours redirect_to values on its Auth allow-list, so the current
@@ -601,6 +601,49 @@
       .then(function(){status(msg||'Saved.');return renderServerQueue(queueMe);})
       .catch(function(e){status('Save failed: '+e.message);});
   }
+  /* "Change role and copy" / "Use current registration" tools for the admin
+     form below the queue. The old inline buttons only copied a text and
+     wrote their feedback to a status line far below the fold, so they
+     looked dead and never changed the role on the server. These do the
+     real PATCH and report back where Didac is looking. */
+  function normKey(x){return String(x||'').trim().toLowerCase();}
+  function findQueueProfile(user){
+    var k=normKey(user);if(!k)return null;
+    return queueCache.filter(function(pr){
+      return [pr.ea_id,pr.email,pr.vpcl_id,pr.platform_id].some(function(v){return normKey(v)===k;});
+    })[0]||null;
+  }
+  window.__vpclAdminChangeRole=function(user,club,role){
+    if(!queueMe||queueMe.role!=='admin')return Promise.reject(new Error('Sign in as admin first, then try again.'));
+    if(['Player','Manager','Mod'].indexOf(role)<0)return Promise.reject(new Error('Choose Player, Manager or Mod.'));
+    var load=queueCache.length?Promise.resolve():renderServerQueue(queueMe);
+    return load.then(function(){
+      var pr=findQueueProfile(user);
+      if(!pr)throw new Error('No registered profile found for "'+user+'". Check the EA ID/email exactly as registered, or approve their registration above first.');
+      if(pr.role==='admin'||pr.id===queueMe.id)throw new Error('Didac is the only admin: that profile cannot be changed here.');
+      var patch={role:role};
+      if(club){patch.club=club;patch.situation='I already have a club';}
+      if(role==='Manager'&&club&&window.__vpclBotId)patch.bot_id=window.__vpclBotId(club);
+      if(role==='Player')patch.bot_id=null;
+      var previous=pr.role||'Player';
+      return sb('/rest/v1/profiles?id=eq.'+pr.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)})
+        .then(function(){return renderServerQueue(queueMe);})
+        .then(function(){return {profile:pr,previousRole:previous,role:role,club:club||pr.club||''};});
+    });
+  };
+  window.__vpclCurrentRegistration=function(){
+    function val(id){var e=$(id);return e?e.value.trim():'';}
+    var user=val('reg-nick')||val('reg-manager-eaid')||val('reg-email');
+    var club=val('reg-ea-club')||val('reg-club-ea')||val('reg-club');
+    if(user||club)return {user:user,club:club,source:'registration form'};
+    var a=attemptsCache[0];
+    if(a&&(a.ea_id||a.platform_id||a.email))return {user:a.ea_id||a.platform_id||a.email,club:a.club||'',source:'latest registration attempt'};
+    var myId=queueMe?queueMe.id:null;
+    var pending=queueCache.filter(function(p){return p.link_state==='Pending approval'&&p.id!==myId;})[0]
+      ||queueCache.filter(function(p){return p.id!==myId;})[0];
+    if(pending)return {user:pending.ea_id||pending.platform_id||pending.email||'',club:pending.club||'',source:'latest profile'};
+    return null;
+  };
   function renderQueueRows(){
     var q=$('adm-queue'); if(!q||!queueMe)return;
     var isAdmin=queueMe.role==='admin';

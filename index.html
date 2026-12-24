@@ -524,7 +524,20 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .slot label{display:block;color:#bbf7d0;font:700 12px system-ui;margin-bottom:6px}
 .slot select,.managerclub select{width:100%;min-width:0;box-sizing:border-box;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px}
 .slot .slot-status{display:block;color:#bbf7d0;font-size:12.5px;line-height:1.45;margin-top:7px}
-@media(max-width:560px){.managerclub{padding:14px}.pitch{padding:12px}.slot{flex-basis:128px;min-width:min(128px,100%)}}.sanction{color:#ff6b6b!important;font-weight:800;white-space:nowrap}.sanction-note{border-left:3px solid #ff6b6b;padding:8px 12px;color:var(--muted);line-height:1.6}
+@media(max-width:560px){.managerclub{padding:14px}.pitch{padding:12px}.slot{flex-basis:128px;min-width:min(128px,100%)}}
+.mgrhelp-faqs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.mgrhelp-log{display:grid;gap:10px;max-height:520px;overflow:auto;padding:4px 2px;margin:6px 0 14px}
+.mgrhelp-msg{max-width:min(760px,92%);border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel2);line-height:1.6}
+.mgrhelp-msg p{margin:0;overflow-wrap:anywhere}
+.mgrhelp-msg.mine{justify-self:end;background:#3a0a22;border-color:var(--pink)}
+.mgrhelp-msg.bot{justify-self:start}
+.mgrhelp-source{color:var(--muted);font-size:12.5px;margin-top:8px!important}
+.mgrhelp-link{margin-top:10px!important}
+.mgrhelp-label{display:block;color:var(--muted);font-size:13.5px;margin-bottom:6px}
+.mgrhelp-row{display:flex;gap:8px;flex-wrap:wrap}
+.mgrhelp-row input{flex:1 1 240px;min-width:0;box-sizing:border-box;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}
+@media(max-width:560px){.mgrhelp-msg{max-width:100%}.mgrhelp-row .btn{flex:1 1 auto}}
+.sanction{color:#ff6b6b!important;font-weight:800;white-space:nowrap}.sanction-note{border-left:3px solid #ff6b6b;padding:8px 12px;color:var(--muted);line-height:1.6}
 /* histórico VPCL con escudos */
 .palmares .champcell{display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.3}
 .palmares .crest{width:40px;height:40px;border-radius:10px}
@@ -1807,6 +1820,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
     <section class="managerclub" id="player-contracts" hidden></section>
     <section class="managerclub" id="manager-club" hidden></section>
     <section class="managerclub" id="manager-callups" hidden></section>
+    <section class="managerclub" id="manager-help" hidden></section>
   </section>
 </div></section>
 
@@ -3214,6 +3228,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="auth.js?v=20261225-manager-view-socials-eaid" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
+<script src="manager-help.js?v=20261225-manager-help" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

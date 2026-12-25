@@ -584,7 +584,7 @@
   var value=document.getElementById('club-elo-value'),meta=document.getElementById('club-elo-meta');
   if(!value||!window.fetch)return;
   var season=club.current?'Temporada VI':(club.latestSeason||'Temporada VI');
-  fetch('elo.json?v=20261224-clubes-unidos').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+  fetch('elo.json?v=20261225-2848').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
    var list=(data.seasons&&data.seasons[season])||data.clubs||[];
    var found=list.filter(function(c){return sameClub(c.club,club.name);})[0];
    var total=0,totalPlayed=0,seasonsCount=0;

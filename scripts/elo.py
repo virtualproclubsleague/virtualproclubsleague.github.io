@@ -63,6 +63,42 @@ def main():
             for m in r["matches"]:
                 if m[4] == "jugado":
                     matches.append((date, "Temporada VI", m[0], m[1], m[2], m[3]))
+    # Season VI Supercopa (5) and promotion play-offs (20): real results
+    # already published on the site / verified on EAFC Stats 2026-12-20.
+    # Same criterion as Seasons I-V, where Copa/Supercopa/play-offs count.
+    extra_vi = [
+        # Supercopa VI, 22 Oct 2026: two-legged semi-finals + final
+        ("2026-10-22", "Doom Reapers", 3, "Golden Lions FC", 0),
+        ("2026-10-22", "Doom Reapers", 2, "Golden Lions FC", 0),
+        ("2026-10-22", "FERA eSports", 5, "TroiT1A LGF", 0),
+        ("2026-10-22", "FERA eSports", 2, "TroiT1A LGF", 1),
+        ("2026-10-22", "Doom Reapers", 3, "FERA eSports", 2),
+        # Play-offs to VPCL Two, 10 Dec 2026 (aggregate 4-1 and 6-2)
+        ("2026-12-10", "Los Argamusinos FC", 3, "Sin Manos CF", 1),
+        ("2026-12-10", "Sin Manos CF", 0, "Los Argamusinos FC", 1),
+        ("2026-12-10", "Zenithf FCB", 5, "FC Tiempo Extra", 1),
+        ("2026-12-10", "Zenithf FCB", 1, "FC Tiempo Extra", 1),
+        ("2026-12-10", "Los Argamusinos FC", 0, "Zenithf FCB", 1),
+        # Play-offs to Premier, 17 Dec 2026
+        ("2026-12-17", "Black Owls FC", 1, "Nórdika eSports", 0),
+        ("2026-12-17", "Nórdika eSports", 0, "Black Owls FC", 0),
+        ("2026-12-17", "Nastel FC", 3, "DPR eSports", 0),
+        ("2026-12-17", "DPR eSports", 1, "Nastel FC", 3),
+        ("2026-12-17", "Black Owls FC", 0, "Nastel FC", 2),
+        # Play-offs to Championship, 17 Dec 2026
+        ("2026-12-17", "NYTO eSports", 1, "ADICTOS CF", 0),
+        ("2026-12-17", "ADICTOS CF", 0, "NYTO eSports", 0),
+        ("2026-12-17", "Novaskil FC", 2, "Sinsajo Imperial", 0),
+        ("2026-12-17", "Sinsajo Imperial", 0, "Novaskil FC", 1),
+        ("2026-12-17", "NYTO eSports", 2, "Novaskil FC", 0),
+        # Play-offs to One, 17 Dec 2026
+        ("2026-12-17", "Albacete Pomada", 2, "Audaces FC", 3),
+        ("2026-12-17", "Audaces FC", 2, "Albacete Pomada", 3),
+        ("2026-12-17", "Rovella eSports", 4, "Biota FC", 1),
+        ("2026-12-17", "Biota FC", 4, "Rovella eSports", 1),
+        ("2026-12-17", "Audaces FC", 1, "Rovella eSports", 2),
+    ]
+    matches += [(d, "Temporada VI", h, hg, a, ag) for d, h, hg, a, ag in extra_vi]
     matches.sort(key=lambda x: (SEASON_ORDER.index(x[1]) if x[1] in SEASON_ORDER else 99, x[0]))
     seasons, gains = {}, []
     for season in SEASON_ORDER:

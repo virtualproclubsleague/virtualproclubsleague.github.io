@@ -191,7 +191,8 @@
       '<p class="note"><b>Top scorer:</b> goals, then assists, then average rating. ' +
       '<b>Top assistant:</b> assists, then goals, then average rating. ' +
       '<b>Best goalkeeper:</b> clean sheets as goalkeeper, then saves, then ' +
-      'average rating. <b>Most MVP:</b> match MVP count, then average rating; ' +
+      'average rating. <b>Most MVP:</b> match MVP count, then average rating ' +
+      '(each match MVP adds +2 ELO; POTS is a separate private award); ' +
       'match MVP is the highest EA rating, ties broken by EA man of the match, ' +
       'goals, assists, fewer red cards, then EA ID A–Z. <b>Best rating:</b> ' +
       'average rating with at least ' + min + ' match(es) in this division ' +

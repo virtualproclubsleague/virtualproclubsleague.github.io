@@ -1359,7 +1359,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
             return '<details style="margin-top:8px"><summary class="btn small ghost" style="cursor:pointer">Full ELO · '+esc(s.replace('Temporada','Season'))+'</summary>'+
             table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">ELO</th><th scope="col">Matches</th>',data.seasons[s].map(clubRow).join(''))+'</details>';}).join('');
         function weeklyTable(rows){
-          return table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">Gain</th><th scope="col">ELO</th>',
+          return table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">Gain</th><th scope="col">Match ELO</th><th scope="col">Award bonus</th><th scope="col">MVP bonus</th><th scope="col">Total ELO</th>',
            rows.map(function(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td class="'+(c.gain<0?'elo-fall':'elo-gain')+'">'+(c.gain>0?'+':'')+c.gain+'</td><td><b>'+c.elo+'</b></td></tr>';}).join(''));
         }
         function weeklyHTML(w,label){
@@ -1401,15 +1401,27 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       function renderPlayers(){
         var bots=window.VPCL_PLAYER_BOTS||[];
         if(!bots.length){if(++playerTries>20){document.getElementById('elo-top-players').innerHTML='<p class="note">Player ELO is not available right now.</p>';return;}setTimeout(renderPlayers,600);return;}
-        var ranked=bots.map(function(b){return {b:b,elo:playerElo(b)};}).filter(function(x){return x.elo!==null;}).sort(function(a,b){return b.elo-a.elo;});
+        var ranked=bots.map(function(b){return {b:b,elo:playerElo(b),bonus:b._awardBonus||0,mvpBonus:b._mvpBonus||0};}).filter(function(x){return x.elo!==null;}).sort(function(a,b){return (b.elo+b.bonus+b.mvpBonus)-(a.elo+a.bonus+a.mvpBonus);});
         var unclassified=bots.length-ranked.length;
-        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l">'+esc(x.b.club)+'</td><td><b>'+x.elo+'</b></td></tr>';}
-        document.getElementById('elo-top-players').innerHTML='<p class="note">Provisional index from accumulated EA Clubs statistics (21–23 Dec 2026), not VPCL match-by-match ELO. Everyone starts at 0; it can go negative. '+unclassified+' players with 0 EA matches are unclassified, not ranked last. Each person’s EA ID is shown.</p>'+table('<th scope="col">#</th><th scope="col" class="l">Player (EA ID)</th><th scope="col" class="l">Club</th><th scope="col">ELO</th>',
+        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l">'+esc(x.b.club)+'</td><td>'+x.elo+'</td><td>+'+x.bonus+'</td><td>+'+x.mvpBonus+'</td><td><b>'+(x.elo+x.bonus+x.mvpBonus)+'</b></td></tr>';}
+        document.getElementById('elo-top-players').innerHTML='<p class="note">Provisional index from accumulated EA Clubs statistics (21–23 Dec 2026), not VPCL match-by-match ELO. Everyone starts at 0; it can go negative. '+unclassified+' players with 0 EA matches are unclassified, not ranked last. Each person’s EA ID is shown. Total ELO = match ELO + registered award bonus (TOTW +4, POTW +5, POTM +10, TOTS +15, POTS +20 per appearance, decided privately by the admin and registered on the website) + MVP bonus (+2 per match MVP).</p>'+table('<th scope="col">#</th><th scope="col" class="l">Player (EA ID)</th><th scope="col" class="l">Club</th><th scope="col">Match ELO</th><th scope="col">Award bonus</th><th scope="col">MVP bonus</th><th scope="col">Total ELO</th>',
           ranked.slice(0,10).map(playerRow).join(''))+
           '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">View full ELO ('+ranked.length+' players)</summary>'+
-          table('<th scope="col">#</th><th scope="col" class="l">Player (EA ID)</th><th scope="col" class="l">Club</th><th scope="col">ELO</th>',ranked.map(playerRow).join(''))+'</details>';
+          table('<th scope="col">#</th><th scope="col" class="l">Player (EA ID)</th><th scope="col" class="l">Club</th><th scope="col">Match ELO</th><th scope="col">Award bonus</th><th scope="col">MVP bonus</th><th scope="col">Total ELO</th>',ranked.map(playerRow).join(''))+'</details>';
       }
-      renderPlayers();
+      function withBonuses(){
+        var p=window.VPCL_AWARD_BONUSES||Promise.resolve([]);
+        var cfg=window.VPCL_SUPABASE||{};
+        var statsP=cfg.url?fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/rpc/vpcl_public_player_stats',{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return[];}):Promise.resolve([]);
+        Promise.all([p,statsP]).then(function(res){
+          var byEa={},mvpByEa={};
+          (res[0]||[]).forEach(function(r){var k=String(r.ea_id).toLowerCase();byEa[k]=(byEa[k]||0)+(+r.total_bonus||0);});
+          (res[1]||[]).forEach(function(r){var k=String(r.ea_id).toLowerCase();mvpByEa[k]=(mvpByEa[k]||0)+(+r.mvps||0);});
+          (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){b._awardBonus=byEa[String(b.eaId).toLowerCase()]||0;b._mvpBonus=(mvpByEa[String(b.eaId).toLowerCase()]||0)*2;});
+          renderPlayers();
+        });
+      }
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',withBonuses);else withBonuses();
     })();
     </script>
     <div class="tabs" style="margin-top:22px"><button class="tabbtn on" type="button" data-ranktab="clubs">Clubs</button>
@@ -1513,11 +1525,13 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <h3 class="subhead">Match call-ups · contracts and possible improper lineups</h3>
     <p class="note">Each manager sends one contract per player for each VPCL match (11 starters by position plus substitutes). Season VII contracts only go to registered real players: player bots are Season II–VI history, are never offered for a call-up and the server rejects a contract without a real profile. If a registering EA ID matches a historical bot, that bot is replaced by the real person, who can then receive contracts. The player accepts or rejects in their profile. The club manager always has 999 match contracts, a fixed balance that never goes down, and only you, the admin, grant or remove the Manager role and assign the club. The call-up locks for the manager 30 minutes before kickoff; you, the admin, can cancel or correct contracts at any time. When EA reports a match, anyone who played without a contract, with a contract for the other club, or after rejecting is flagged below as a possible improper lineup for your review. The website never sanctions anyone or changes a result on its own.</p>
     <div id="admin-callups"><p class="note">Loading call-ups…</p></div>
-    <h3 class="subhead">Automatic awards · admin only</h3>
-    <p class="note">This is where every automatic award is made and managed: TOTW, POTW, match MVP, POTM, TOTS, top scorer, top assistant, best goalkeeper and most MVP, per division and Copa VPCL, from EA ratings, only for registered players with an accepted contract in that match. <b>Only the admin role can see this section and its data</b>: there is no public awards page, and the server only returns award data and corrections to the admin. Normativa v2.1 point 10 covers top scorer, top assistant and best goalkeeper in the five divisions and Copa VPCL; TOTW/POTW/POTM/TOTS/MVP are VPCL sporting criteria, not normativa criteria. Your correction wins over the automatic award and is marked “corrected by admin”; clear it to go back to automatic. Nothing is published publicly from here.</p>
+    <h3 class="subhead">Awards · private decision support · admin only</h3>
+    <p class="note">TOTW, POTW, POTM, TOTS and POTS are decided by you privately: the automatic calculations below only support your decision and publish nothing. Register each appearance in the award registry under this section; only then does it appear in the player’s honours and add its ELO bonus (TOTW +4, POTW +5, POTM +10, TOTS +15, POTS +20; each match MVP +2). Top scorer, top assistant, best goalkeeper, most MVP and best rating are public statistics per division and season. <b>Only the admin role can see this section and its data</b>: there is no public awards page, and the server only returns award data and corrections to the admin. Normativa v2.1 point 10 covers top scorer, top assistant and best goalkeeper in the five divisions and Copa VPCL; TOTW/POTW/POTM/TOTS/POTS are VPCL sporting criteria, not normativa criteria. Your correction wins over the automatic award and is marked “corrected by admin”; clear it to go back to automatic. Nothing is published publicly from here until you register it.</p>
     <div id="admin-awards-app"><p class="note">Loading automatic awards…</p></div>
     <h4>Correct an award by hand</h4>
     <div id="admin-awards"><p class="note">Loading award corrections…</p></div>
+    <h4>Award registry · register TOTW / POTW / POTM / TOTS / POTS</h4>
+    <div id="admin-award-registry"><p class="note">Loading award registry…</p></div>
     <h3 class="subhead">Squad market · closed unless you open it</h3>
     <p class="note">Season VII squads are 12–25 registered real players; historical Season II–VI bots never count and are never signable. The market is <b>closed by default</b>: managers can only sign free registered players (the player accepts in their profile) and request releases while you open it here, optionally with dates. A release only frees the player when you authorise it below; authorising cancels their future pending/accepted match contracts. You can correct any move by hand at any time, market open or closed, and every move is recorded in the history. Sanction markers only flag a warning for your review; nothing sanctions anyone automatically. Players are identified by EA ID here; the private VPCL ID is never shown in market lists.</p>
     <div id="admin-market"><p class="note">Loading squad market…</p></div>
@@ -3248,6 +3262,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="player-stats.js?v=20261225-public-player-stats" defer></script>
+<script src="award-registry.js?v=20261225-award-registry" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */

@@ -90,7 +90,7 @@
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
-   '<div class="pp-elo"><h3>Player ELO index</h3><div class="big">'+(elo===null?'No data':elo)+'</div>'+
+   '<div class="pp-elo"><h3>Player ELO index</h3><div class="big">'+(elo===null?'No data':elo)+'</div><p id="pp-elo-breakdown" data-base="'+(elo===null?'':elo)+'"></p>'+
    '<p>Starts at <b>0</b> and rises or falls with performance; it can go negative. It is measured by: average rating (reference 6.5), win % (reference 50%), attack (goals/assists per match), passing (success % and passes/match), defence (tackle % and clean sheets), impact; on the negative side, low rating, failed passes, failed tackles and goals conceded subtract more than red cards, damped with few matches and in full from 60. Provisional index calculated from verified EA Clubs performance until a VPCL match history is recorded; the statistics shown below are only from their club\'s VPCL matches.</p></div>'+
    '<div class="pp-boxes">'+[['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL goals scored',club?club.row[5]:'—'],['VPCL points',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
@@ -117,7 +117,7 @@
   if(club&&norm(club.name)==='doom reapers')honours.push('Supercopa VPCL · Season VI');
   var palmares='<section class="pp-panel" data-pp-panel="palmares" hidden><h2>Honours</h2>'+
    (honours.length?'<div class="pp-traj">'+honours.map(function(h){return '<div><b>'+esc(h)+'</b><br><span class="note">Title won by their current club in Season VI; it will be confirmed as a personal title with the season squad/line-ups.</span></div>';}).join('')+'</div>'
-    :'<p class="note">No VPCL titles recorded for this player yet. Titles will be added season by season as they are recorded.</p>')+'</section>';
+    :'<p class="note">No VPCL titles recorded for this player yet. Titles will be added season by season as they are recorded.</p>')+'<div id="pp-award-honours" data-ea-id="'+esc(b.eaId)+'"></div></section>';
   var redes='<section class="pp-panel" data-pp-panel="redes" hidden><h2>Socials</h2>'+
    '<p class="note">Social accounts the player adds to their VPCL account will appear here only if they choose to make them public. Private contacts are never shown.</p></section>';
   root.innerHTML=head+tabbar+resumen+trayectoria+estadisticas+partidos+palmares+redes;

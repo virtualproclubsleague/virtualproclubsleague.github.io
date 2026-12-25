@@ -121,7 +121,7 @@ nav.main a.on{color:#16000a;background:var(--pink)}
 .country ul{list-style:none;margin:0 0 20px;padding:0;color:#d8d8e6;font-size:14.5px;line-height:2}
 .country li::before{content:"— ";color:var(--pink);font-weight:800}
 
-.stats{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;border:1px solid var(--line);border-radius:16px;
+.stats{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;border:1px solid var(--line);border-radius:16px;
   overflow:hidden;margin:22px 0}
 .stat{padding:18px 22px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;justify-content:center;min-height:104px}
 .stat:last-child{border-right:0}
@@ -359,8 +359,8 @@ details.norma .nbody li b{color:var(--text)}
 }
 @media (max-width:820px){
   .countries,.grid2,.grid3{grid-template-columns:1fr}
-  .stats{grid-template-columns:1fr 1fr}
-  .stat{border-bottom:1px solid var(--line)}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat{border-bottom:1px solid var(--line);padding:14px 12px;min-height:96px}
   .hero{padding-top:36px}
   nav.main{margin-left:0}
   th.opt,td.opt{display:none}
@@ -554,6 +554,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .leader .crest{width:26px;height:26px;vertical-align:-7px;margin-right:7px}
 .stat b.champname{display:flex;align-items:center;gap:10px}
 .stat b.champname .crest{width:40px;height:40px;border-radius:10px}
+.stat .champpoints{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1;margin-top:6px}
 .hist-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .hist-tools input{flex:1;min-width:200px;background:var(--panel2);color:var(--text);border:1px solid var(--line);
   border-radius:10px;padding:11px 13px;font:600 15px system-ui,sans-serif}
@@ -2504,10 +2505,9 @@ function renderCompetition(kind,comp,seasonKey){
     var d=comp;
     var totalMatches=d.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     html+='<div class="stats"><div class="stat"><b class="champname">'+crestImg(d.leader)+'<span>'+esc(d.leader)+'</span></b><span>'+
-      (d.finished?'Champions':'Leader')+'</span></div>'+
+      (d.finished?'Champions':'Leader')+'</span><b class="champpoints">'+d.leaderPts+'</b></div>'+
       '<div class="stat"><b>'+d.clubs+'</b><span>Clubs</span></div>'+
-      '<div class="stat"><b>'+totalMatches+'</b><span>Matches</span></div>'+
-      '<div class="stat"><b>'+d.leaderPts+'</b><span>Points</span></div></div>';
+      '<div class="stat"><b>'+totalMatches+'</b><span>Matches</span></div></div>';
     html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
       '<p class="eyebrow">Final standings · Season VI</p><h2 class="title">Table</h2>'+
       tableHTML(d.table, d.id==='national-league'?{'Clan Mendoza':'(−3)'}:null,

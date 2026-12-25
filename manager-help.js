@@ -8,7 +8,10 @@
    session, checked against the profile read from the server.
    It never invents rules, dates, divisions or results, never
    decides sanctions or claims, never asks for passwords and has
-   no access to other clubs' private data or contracts. */
+   no access to other clubs' private data or contracts.
+   Every topic carries screenshots of the real website (test data,
+   test EA IDs, no VPCL ID, no real contacts) with the exact button
+   or field highlighted, so managers do not get lost. */
 (function () {
   'use strict';
   var cfg = window.VPCL_SUPABASE || {};
@@ -281,6 +284,56 @@
     }
   ];
 
+  /* Screenshots of the real website with test data only. `after` is
+     the answer paragraph index the image follows. */
+  var DIMS = {"register": [780, 1640], "register-ea": [780, 1692], "signin": [780, 1400], "player-profile": [780, 1688], "manager-squad": [1100, 874], "lineup": [1100, 912], "socials": [780, 1860], "market": [1100, 912], "callup-match": [780, 1800], "callup-send": [1100, 1126], "accept-contract": [780, 1620], "calendar": [780, 1215], "help-chat": [780, 1728]};
+  function img(name, alt, caption, after) {
+    var d = DIMS[name] || [780, 1000];
+    return { src: 'help-images/' + name + '.svg', alt: alt, caption: caption, after: after || 0, w: d[0], h: d[1] };
+  }
+  var IMAGES = {
+    'register': [
+      img('register', 'Create account form with email and password fields', 'Step 1: create the account with your own email and password. Example with test data.', 1),
+      img('register-ea', 'Player details form with the exact EA ID field highlighted', 'Step 2: write your exact player EA ID here, then your 3 positions.', 2),
+      img('player-profile', 'Player profile card with role and EA link badges', 'After approval your profile shows your role and EA link state.', 5)
+    ],
+    'register-club': [img('register', 'Create account form, player or club choice', 'Register as a club here; Didac still grants the Manager role after checking.', 0)],
+    'player-profile': [
+      img('player-profile', 'Player profile card with EA ID, club, positions, statistics and competitions', 'The player card: EA ID in letters, club, positions, statistics and My competitions. Example with test data.', 0),
+      img('accept-contract', 'Contract waiting for an answer with Accept contract button highlighted', 'Contracts to accept or reject appear under Your call-ups.', 1)
+    ],
+    'manager-profile': [
+      img('manager-squad', 'Manager squad split into registered Season VII players and historical Season II to VI bots', 'Squad split: Registered for Season VII first, historical bots after.', 1),
+      img('socials', 'Club socials editor with Twitch, YouTube, TikTok, Instagram, X and Save button highlighted', 'Club socials editor and its Save button.', 2),
+      img('lineup', 'Starting lineup pitch with formation positions and Save lineup button highlighted', 'Starting lineup pitch; Save lineup is marked.', 3),
+      img('callup-match', 'Match call-up screen with match selector highlighted and 999 contracts balance', 'Match call-up and the fixed 999 contracts balance.', 4)
+    ],
+    'send-contracts': [
+      img('callup-match', 'Send contracts screen with the match selector highlighted', 'Step 1: pick the VPCL match here.', 1),
+      img('callup-send', 'Call-up pitch with starters, substitutes and Send contracts button highlighted', 'Step 2: fill starters and substitutes, then tap Send contracts to these players.', 2),
+      img('accept-contract', 'Player contract with Accept contract and Reject buttons', 'Each player accepts or rejects in their own profile.', 3)
+    ],
+    'accept-contract': [img('accept-contract', 'Contract card with EA ID in letters and Accept contract button highlighted', 'Tap Accept contract to confirm, or Reject if you cannot play. EA ID in letters, no VPCL ID.', 0)],
+    'report-match': [img('calendar', 'Calendar showing Season VII automatic EA results highlighted', 'Automatic EA results: you do not report matches or upload screenshots.', 1)],
+    'socials': [img('socials', 'Club socials fields for the five networks with Save club socials highlighted', 'Fill the five networks and tap Save club socials. Example handles are test data.', 0)],
+    '999': [img('callup-match', 'Call-up screen showing 999 match contracts fixed balance', '999 match contracts: fixed, never goes down.', 0)],
+    'bots': [img('manager-squad', 'Squad split with historical bots labelled not contractable in Season VII', 'Historical bots stay in their own section and cannot be contracted in Season VII.', 0)],
+    'not-in-squad': [img('manager-squad', 'Registered Season VII squad section separated from historical bots', 'Only the Registered for Season VII section can be called up.', 0)],
+    'contract-not-arrive': [img('accept-contract', 'Your call-ups contract waiting for an answer', 'The player looks here: Your call-ups in their profile.', 0)],
+    'lock': [img('callup-match', 'Call-up screen showing match, close time 30 minutes before kickoff', 'The call-up locks 30 minutes before kickoff.', 0)],
+    'improper': [img('accept-contract', 'Accepted contract needed before playing, Accept contract highlighted', 'Only an accepted contract for that match lets a player play it.', 0)],
+    'captcha': [img('signin', 'Sign in form with Sign in button highlighted and Forgot password below', 'Complete the anti-bot check right before tapping Sign in.', 1)],
+    'password': [img('signin', 'Sign in form with Forgot password link under the Sign in button', 'Forgot password is under the Sign in button.', 0)],
+    'social-rejected': [img('socials', 'Club socials editor with official links in each field', 'Official link or clean @handle in each field, then save.', 0)],
+    'manager-role': [img('register', 'Create account form; registering never grants Manager automatically', 'Registering never makes anyone Manager: only Didac grants it.', 0)],
+    'squad-size': [img('market', 'Squad market screen showing market closed and registered squad count out of 25', 'Registered squad count out of 25, minimum 12. Example with test data.', 0)],
+    'transfers': [
+      img('market', 'Closed squad market screen with sign and release controls disabled', 'Market CLOSED: nobody signs or releases until Didac opens it.', 0),
+      img('manager-squad', 'Registered squad separated from historical bots', 'Only registered Season VII players count towards 12 to 25.', 5)
+    ],
+    'whatsapp': [img('player-profile', 'Profile with registration WhatsApp group button', 'Join the registration WhatsApp group for your country from the profile.', 0)]
+  };
+
   var FALLBACK = 'I do not have a verified answer for that in the website help, so I will not invent one. ' +
     'I can help with: how to register, player profile, manager profile, sending contracts, ' +
     'club socials, the 999 contracts, historical bots, squad size 12-25, signings and departures, and why matches do not need reporting. ' +
@@ -312,8 +365,8 @@
       });
       if (score > bestScore) { bestScore = score; best = entry; }
     });
-    if (!best || bestScore < 2) return { text: FALLBACK, source: null, link: null };
-    return { text: best.a, source: best.source, link: best.link };
+    if (!best || bestScore < 2) return { text: FALLBACK, source: null, link: null, images: [img('help-chat','Manager help chat with frequent questions and question box','Tap a frequent question or write yours here.',0)] };
+    return { text: best.a, source: best.source, link: best.link, images: IMAGES[best.id] || [] };
   }
 
   /* ---------------- chat UI ---------------- */
@@ -327,10 +380,24 @@
     catch (e) {}
   }
 
-  function bubble(role, text, source, link) {
+  function bubble(role, text, source, link, images) {
     var mine = role === 'user';
-    var html = '<div class="mgrhelp-msg ' + (mine ? 'mine' : 'bot') + '">' +
-      '<p>' + esc(text).replace(/\n/g, '<br>') + '</p>';
+    var paras = String(text || '').split('\n');
+    var byAfter = {};
+    (images || []).forEach(function (im) {
+      var k = Math.min(im.after || 0, paras.length - 1);
+      (byAfter[k] = byAfter[k] || []).push(im);
+    });
+    var body = paras.map(function (para, i) {
+      var html = '<p>' + esc(para) + '</p>';
+      (byAfter[i] || []).forEach(function (im) {
+        html += '<figure class="mgrhelp-fig"><img src="' + esc(im.src) +
+          '" alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" loading="lazy" decoding="async">' +
+          '<figcaption>' + esc(im.caption) + '</figcaption></figure>';
+      });
+      return html;
+    }).join('');
+    var html = '<div class="mgrhelp-msg ' + (mine ? 'mine' : 'bot') + '">' + body;
     if (!mine && source) {
       html += '<p class="mgrhelp-source">Source: ' + esc(source) + '</p>';
     }
@@ -350,7 +417,8 @@
       '<h2>How does the website work?</h2>' +
       '<p class="note">Ask about registration, player and manager profiles, ' +
       'sending contracts, club socials, or why matches do not need reporting. ' +
-      'Answers come only from how this website works today. This chat does not ' +
+      'Answers come only from how this website works today, with a screenshot ' +
+      'of the exact screen and button at every step (example images use test data). This chat does not ' +
       'decide sanctions or claims, never asks for passwords, and cannot see ' +
       'other clubs\u2019 private data. History stays in this tab session only ' +
       'and is not saved on the server.</p>' +
@@ -374,7 +442,7 @@
     var history = loadHistory();
     function paint() {
       log.innerHTML = history.length
-        ? history.map(function (m) { return bubble(m.role, m.text, m.source, m.link); }).join('')
+        ? history.map(function (m) { return bubble(m.role, m.text, m.source, m.link, m.images); }).join('')
         : bubble('bot', 'Hello' + (me && me.club ? ', manager of ' + me.club : '') +
             '. Tap a frequent question or write yours. The most asked: ' +
             'you do not need to report matches, results are read automatically from EA.',
@@ -386,7 +454,7 @@
       if (!clean) return;
       var res = answer(clean);
       history.push({ role: 'user', text: clean });
-      if (res) history.push({ role: 'bot', text: res.text, source: res.source, link: res.link });
+      if (res) history.push({ role: 'bot', text: res.text, source: res.source, link: res.link, images: res.images || [] });
       saveHistory(history);
       paint();
     }

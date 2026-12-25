@@ -129,7 +129,7 @@
     {
       id: 'socials',
       q: 'How do I change the club socials?',
-      keys: ['redes club', 'redes sociales', 'cambiar redes', 'twitch', 'youtube',
+      keys: ['redes del club', 'redes club', 'redes', 'redes sociales', 'cambiar redes', 'twitch', 'youtube',
         'tiktok', 'instagram', 'club socials', 'social del club', 'twitter'],
       a: 'In your profile, Manager · My club, open the Club socials block. Fill in Twitch, YouTube, TikTok, Instagram and X with the full URL or just the @username: the website converts it to the official link of each network and rejects strange links without saving anything. Leave a field empty to remove that network. Save and wait for the message confirming it was saved on the server. The saved networks then appear on the public club profile; if the club has none saved, nothing is shown. Only the approved manager of that exact club can change them; Didac can correct any club.',
       source: 'Club socials in the manager profile',

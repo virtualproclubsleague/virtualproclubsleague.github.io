@@ -24,8 +24,8 @@
     { key: 'vii', label: 'Season VII', source: 'VPCL website · EA match data',
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two',
         'National League', 'Sixth Division', 'Copa VPCL'] },
-    { key: 'vi', label: 'Season VI', source: 'EAFC Stats club tables loaded on this website',
-      divisions: ['Premier', 'Championship', 'One', 'Two', 'National League'] },
+    { key: 'vi', label: 'Season VI', source: 'EAFC Stats Season VI match sheets',
+      divisions: ['Premier', 'Championship', 'One', 'VPCL Two', 'National League', 'Supercopa VPCL'] },
     { key: 'v', label: 'Season V', source: 'TransferPlay archive loaded on this website',
       divisions: ['Premier', 'Championship', 'One', 'Copa VPCL'] },
     { key: 'iv', label: 'Season IV', source: 'TransferPlay archive loaded on this website',
@@ -103,7 +103,7 @@
   window.VPCL_PLAYER_STATS = api;
 
   var cfg = window.VPCL_SUPABASE || {};
-  var state = { season: 'vii', division: 'Premier', rows: null, error: null };
+  var state = { season: 'vii', division: 'Premier', rows: null, error: null, viRows: null, viLoading: false };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -142,7 +142,38 @@
       if (found) state.division = found;
     }
   }
+  function loadVi() {
+    if (state.viRows !== null || state.viLoading) return;
+    state.viLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'season-vi-eafcstats-data.js';
+    sc.onload = function () {
+      var data = window.VPCL_SEASON_VI_EAFCSTATS || {};
+      state.viRows = [];
+      (data.competitions || []).forEach(function (c) {
+        var md = 0;
+        (c.matches || []).forEach(function (m) { md = Math.max(md, num(m.matchday)); });
+        (c.player_rows || []).forEach(function (r) {
+          var row = Object.assign({}, r);
+          row.competition = c.name; row.competition_matchdays = md;
+          state.viRows.push(row);
+        });
+      });
+      state.viLoading = false; render();
+      document.querySelectorAll('[data-vi-stats-embed]').forEach(function (el) {
+        renderEmbed(el, 'vi', el.getAttribute('data-vi-stats-embed'));
+      });
+    };
+    sc.onerror = function () { state.viRows = []; state.viLoading = false; render(); };
+    document.head.appendChild(sc);
+  }
   function rowsForSelection() {
+    if (state.season === 'vi') {
+      loadVi();
+      return (state.viRows || []).filter(function (r) {
+        return canonicalCompetition(r.competition) === state.division;
+      });
+    }
     if (state.season !== 'vii' || !state.rows) return [];
     return state.rows.filter(function (r) {
       return canonicalCompetition(r.competition) === state.division;
@@ -152,7 +183,7 @@
     if (kind === 'scorer') return num(a.goals) + ' goals';
     if (kind === 'assistant') return num(a.assists) + ' assists';
     if (kind === 'goalkeeper') {
-      return num(a.clean_sheets) + ' clean sheets · ' + num(a.saves) + ' saves';
+      return num(a.clean_sheets) + ' clean sheets' + (a.saves == null ? '' : ' · ' + num(a.saves) + ' saves');
     }
     if (kind === 'mostMvp') return num(a.mvps) + ' MVP';
     return (Math.round(num(a.avg_rating) * 100) / 100).toFixed(2) + ' rating';
@@ -212,7 +243,7 @@
     if (divisions.indexOf(state.division) < 0) state.division = divisions[0];
     var rows = rowsForSelection();
     var lead = leaders(rows);
-    var historical = state.season !== 'vii';
+    var historical = state.season !== 'vii' && state.season !== 'vi';
     var emptyHistorical = 'No reliable individual data in the loaded source for ' +
       s.label + ' · ' + state.division + '. The source loaded on this website ' +
       'contains club tables and matches, not player goals, assists, goalkeeper, ' +
@@ -223,7 +254,11 @@
       : 'No Season VII player statistics yet for ' + state.division + '. They ' +
         'appear automatically after the first VPCL matchday with EA player stats ' +
         'and accepted contracts; none are invented.';
-    var empty = historical ? emptyHistorical : emptyVii;
+    var empty = historical ? emptyHistorical : (state.season === 'vi'
+      ? (state.viRows === null ? 'Loading Season VI player statistics from EAFC Stats match sheets…'
+        : 'No Season VI individual statistics loaded yet for ' + state.division +
+          '. EAFC Stats match sheets are being imported; no rows are invented.')
+      : emptyVii);
 
     box.innerHTML =
       '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
@@ -295,20 +330,24 @@
     var s = SEASONS.filter(function (x) { return x.key === seasonKey; })[0];
     if (!s) { el.innerHTML = ''; return; }
     var division = canonicalCompetition(divisionName);
-    if (s.key === 'vi' && division === 'VPCL Two') division = 'Two';
-    var historical = s.key !== 'vii';
-    var rows = historical || !state.rows ? [] : state.rows.filter(function (r) {
+    var historical = s.key !== 'vii' && s.key !== 'vi';
+    if (s.key === 'vi') { el.setAttribute('data-vi-stats-embed', division); loadVi(); }
+    var sourceRows = s.key === 'vi' ? state.viRows : state.rows;
+    var rows = historical || !sourceRows ? [] : sourceRows.filter(function (r) {
       return canonicalCompetition(r.competition) === division;
     });
     var lead = leaders(rows);
     var empty = historical
       ? 'No reliable individual data in the loaded source for ' + s.label + ' · ' +
         division + ' yet.'
-      : (state.rows === null
-        ? 'Loading Season VII player statistics from the VPCL website…'
-        : 'No Season VII player statistics yet for ' + division +
-          '. They appear automatically after the first VPCL matchday with EA ' +
-          'player stats and accepted contracts.');
+      : (sourceRows === null
+        ? 'Loading player statistics…'
+        : (s.key === 'vi'
+          ? 'No Season VI individual statistics loaded yet for ' + division +
+            '. EAFC Stats match sheets are being imported; no rows are invented.'
+          : 'No Season VII player statistics yet for ' + division +
+            '. They appear automatically after the first VPCL matchday with EA ' +
+            'player stats and accepted contracts.'));
     el.innerHTML = '<p class="eyebrow">Player statistics · ' + esc(s.label) + '</p>' +
       '<h2 class="title">Individual <em>stats</em></h2>' +
       '<p class="note">Source: <b>' + esc(s.source) + '</b>. Players by EA ID; ' +
@@ -322,7 +361,7 @@
       encodeURIComponent(division) + '">Full player statistics · ' +
       esc(division) + ' · ' + esc(s.label) + ' →</a></p>';
     if (window.__vpclHydrateLogos) window.__vpclHydrateLogos();
-    if (!historical && state.rows === null) {
+    if (s.key === 'vii' && state.rows === null) {
       var tries = 0;
       var timer = setInterval(function () {
         tries++;

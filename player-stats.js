@@ -24,7 +24,7 @@
     { key: 'vii', label: 'Season VII', source: 'VPCL website · EA match data',
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two',
         'National League', 'Sixth Division', 'Copa VPCL'] },
-    { key: 'vi', label: 'Season VI', source: 'EAFC Stats · players by team, Season VI (all players)',
+    { key: 'vi', label: 'Season VI', source: 'EAFC Stats · players by team, Season VI (all players); saves top 20 from EAFC Stats Ranking',
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two', 'National League', 'Supercopa VPCL'] },
     { key: 'v', label: 'Season V', source: 'TransferPlay archive loaded on this website',
       divisions: ['Premier', 'Championship', 'One', 'Copa VPCL'] },
@@ -152,7 +152,7 @@
     if (state.viRows !== null || state.viLoading) return;
     state.viLoading = true;
     var sc = document.createElement('script');
-    sc.src = 'season-vi-eafcstats-data.js?v=20261225-all-players';
+    sc.src = 'season-vi-eafcstats-data.js?v=20261225-all-players-saves';
     var settled = false;
     function finish(rows) {
       if (settled) return;
@@ -310,10 +310,10 @@
         'Assists, then goals, then average rating.',
         historical ? [] : lead.assistant, empty) +
       listHTML('goalkeeper', 'Best goalkeeper',
-        state.season === 'vi' ? 'Saves (Paradas). The EAFC Stats team CSV has no saves; this list stays empty until saves are extracted separately.' :
+        state.season === 'vi' ? 'Saves (Paradas), top 20 from EAFC Stats Ranking — the ranking does not paginate, so saves are top 20 while goals, assists and rating include every player.' :
         'Clean sheets as goalkeeper, then saves, then average rating.',
         historical ? [] : lead.goalkeeper,
-        state.season === 'vi' ? 'No saves data yet for Season VI · ' + state.division + ': the EAFC Stats team export has matches, goals, assists and rating only. Saves will be extracted separately; nothing is invented.' : empty) +
+        state.season === 'vi' ? 'No saves data for Season VI · ' + state.division + ' in the EAFC Stats Ranking source; nothing is invented.' : empty) +
       listHTML('mostMvp', 'Most MVP', 'Match MVP count, then average rating.',
         historical ? [] : lead.mostMvp,
         state.season === 'vi' ? 'No MVP data in the EAFC Stats team export for Season VI; this list is not invented.' : empty) +
@@ -392,7 +392,7 @@
       compactList('scorer', 'Top scorer', historical ? [] : lead.scorer, empty) +
       compactList('assistant', 'Top assistant', historical ? [] : lead.assistant, empty) +
       compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper,
-        s.key === 'vi' ? 'No saves data yet: the EAFC Stats team export has no saves. Extracted separately; not invented.' : empty) +
+        s.key === 'vi' ? 'No saves data in the EAFC Stats Ranking source; not invented.' : empty) +
       compactList('mostMvp', 'Most MVP', historical ? [] : lead.mostMvp,
         s.key === 'vi' ? 'No MVP data in the EAFC Stats team export; not invented.' : empty) +
       compactList('rating', 'Best rating', historical ? [] : lead.rating, empty) +

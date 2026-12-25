@@ -293,6 +293,10 @@
       Ave Fénix is back to its first crest from December 2026. */
    add('Temporada VI',window.crestSrc?window.crestSrc('Aurum Gold'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
    add('',window.crestSrc?window.crestSrc('Ave Fénix'):'','2026-12','',true);
+  }else if(club.current&&canonical(club.name)==='helltitans cf'){
+   /* Didac 2026-12-25: renamed from Drakotitans CF; history unchanged. */
+   add('Temporada VI',window.crestSrc?window.crestSrc('Drakotitans CF'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
+   add('',window.crestSrc?window.crestSrc('Helltitans CF'):'','2026-12','',true);
   }else if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
   var names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function monthYear(ym){

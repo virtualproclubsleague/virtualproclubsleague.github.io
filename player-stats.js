@@ -24,7 +24,7 @@
     { key: 'vii', label: 'Season VII', source: 'VPCL website · EA match data',
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two',
         'National League', 'Sixth Division', 'Copa VPCL'] },
-    { key: 'vi', label: 'Season VI', source: 'EAFC Stats Season VI match sheets',
+    { key: 'vi', label: 'Season VI', source: 'EAFC Stats · players by team, Season VI (all players)',
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two', 'National League', 'Supercopa VPCL'] },
     { key: 'v', label: 'Season V', source: 'TransferPlay archive loaded on this website',
       divisions: ['Premier', 'Championship', 'One', 'Copa VPCL'] },
@@ -107,7 +107,7 @@
   function visibleSeasons() {
     return SEASONS.filter(function (x) { return x.key !== 'vii' || isAdmin(); });
   }
-  var state = { season: 'vi', division: 'Premier', rows: null, error: null, viRows: null, viLoading: false };
+  var state = { season: 'vi', division: 'Premier', rows: null, error: null, viRows: null, viRankings: null, viLoading: false };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -152,7 +152,7 @@
     if (state.viRows !== null || state.viLoading) return;
     state.viLoading = true;
     var sc = document.createElement('script');
-    sc.src = 'season-vi-eafcstats-data.js';
+    sc.src = 'season-vi-eafcstats-data.js?v=20261225-all-players';
     var settled = false;
     function finish(rows) {
       if (settled) return;
@@ -174,10 +174,15 @@
           rows.push(row);
         });
       });
+      var rankings = {};
+      (data.competitions || []).forEach(function (c) {
+        if (c.rankings) rankings[canonicalCompetition(c.name)] = c.rankings;
+      });
+      state.viRankings = rankings;
       finish(rows);
     };
-    sc.onerror = function () { finish([]); };
-    setTimeout(function () { finish([]); }, 8000);
+    sc.onerror = function () { state.viRankings = {}; finish([]); };
+    setTimeout(function () { state.viRankings = state.viRankings || {}; finish([]); }, 8000);
     document.head.appendChild(sc);
   }
   function rowsForSelection() {
@@ -192,10 +197,19 @@
       return canonicalCompetition(r.competition) === state.division;
     });
   }
+  function viLists(division) {
+    if (!state.viRankings) return null;
+    var r = state.viRankings[canonicalCompetition(division)];
+    if (!r) return null;
+    return { scorer: r.scorer || [], assistant: r.assistant || [],
+      goalkeeper: r.goalkeeper || [], mostMvp: [], rating: r.rating || [],
+      ratingMinimum: 0 };
+  }
   function valueText(kind, a) {
     if (kind === 'scorer') return num(a.goals) + ' goals';
     if (kind === 'assistant') return num(a.assists) + ' assists';
     if (kind === 'goalkeeper') {
+      if (a.clean_sheets == null) return num(a.saves) + ' saves';
       return num(a.clean_sheets) + ' clean sheets' + (a.saves == null ? '' : ' · ' + num(a.saves) + ' saves');
     }
     if (kind === 'mostMvp') return num(a.mvps) + ' MVP';
@@ -256,6 +270,8 @@
     if (divisions.indexOf(state.division) < 0) state.division = divisions[0];
     var rows = rowsForSelection();
     var lead = leaders(rows);
+    var vi = state.season === 'vi' ? viLists(state.division) : null;
+    if (vi) lead = vi;
     var historical = state.season !== 'vii' && state.season !== 'vi';
     var emptyHistorical = 'No reliable individual data in the loaded source for ' +
       s.label + ' · ' + state.division + '. The source loaded on this website ' +
@@ -270,7 +286,7 @@
     var empty = historical ? emptyHistorical : (state.season === 'vi'
       ? (state.viRows === null ? 'Loading Season VI player statistics from EAFC Stats match sheets…'
         : 'No Season VI individual statistics loaded yet for ' + state.division +
-          '. EAFC Stats match sheets are being imported; no rows are invented.')
+          '. EAFC Stats Ranking is being imported; no rows are invented.')
       : emptyVii);
 
     box.innerHTML =
@@ -294,13 +310,18 @@
         'Assists, then goals, then average rating.',
         historical ? [] : lead.assistant, empty) +
       listHTML('goalkeeper', 'Best goalkeeper',
+        state.season === 'vi' ? 'Saves (Paradas). The EAFC Stats team CSV has no saves; this list stays empty until saves are extracted separately.' :
         'Clean sheets as goalkeeper, then saves, then average rating.',
-        historical ? [] : lead.goalkeeper, empty) +
+        historical ? [] : lead.goalkeeper,
+        state.season === 'vi' ? 'No saves data yet for Season VI · ' + state.division + ': the EAFC Stats team export has matches, goals, assists and rating only. Saves will be extracted separately; nothing is invented.' : empty) +
       listHTML('mostMvp', 'Most MVP', 'Match MVP count, then average rating.',
-        historical ? [] : lead.mostMvp, empty) +
+        historical ? [] : lead.mostMvp,
+        state.season === 'vi' ? 'No MVP data in the EAFC Stats team export for Season VI; this list is not invented.' : empty) +
       listHTML('rating', 'Best rating',
-        'Average rating, minimum ' + lead.ratingMinimum +
-        ' match(es) in this division, then goals and assists.',
+        state.season === 'vi'
+          ? 'Average rating from EAFC Stats, all players in this division, then matches, goals and assists.'
+          : 'Average rating, minimum ' + lead.ratingMinimum +
+            ' match(es) in this division, then goals and assists.',
         historical ? [] : lead.rating, empty) +
       criteriaHTML(lead.ratingMinimum);
 
@@ -323,7 +344,7 @@
   function compactList(kind, title, rows, empty) {
     var body = rows.length ? '<div class="tablewrap"><table class="standings"><thead><tr>' +
       '<th>#</th><th class="l">Player (EA ID)</th><th class="l">Club</th><th>Value</th><th>Matches</th>' +
-      '</tr></thead><tbody>' + rows.slice(0, 5).map(function (a, i) {
+      '</tr></thead><tbody>' + rows.slice(0, 10).map(function (a, i) {
         return '<tr><td>' + (i + 1) + '</td><td class="l teamname">' +
           '<a class="notranslate" translate="no" style="color:#fff;font-weight:800" href="#player/' +
           encodeURIComponent(a.ea_id) + '">' + esc(a.ea_id) + '</a></td>' +
@@ -351,6 +372,8 @@
       return canonicalCompetition(r.competition) === division;
     });
     var lead = leaders(rows);
+    var viE = s.key === 'vi' ? viLists(division) : null;
+    if (viE) lead = viE;
     var empty = historical
       ? 'No reliable individual data in the loaded source for ' + s.label + ' · ' +
         division + ' yet.'
@@ -358,7 +381,7 @@
         ? 'Loading player statistics…'
         : (s.key === 'vi'
           ? 'No Season VI individual statistics loaded yet for ' + division +
-            '. EAFC Stats match sheets are being imported; no rows are invented.'
+            '. EAFC Stats Ranking is being imported; no rows are invented.'
           : 'No Season VII player statistics yet for ' + division +
             '. They appear automatically after the first VPCL matchday with EA ' +
             'player stats and accepted contracts.'));
@@ -368,8 +391,10 @@
       'VPCL IDs are private and never shown.</p>' +
       compactList('scorer', 'Top scorer', historical ? [] : lead.scorer, empty) +
       compactList('assistant', 'Top assistant', historical ? [] : lead.assistant, empty) +
-      compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper, empty) +
-      compactList('mostMvp', 'Most MVP', historical ? [] : lead.mostMvp, empty) +
+      compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper,
+        s.key === 'vi' ? 'No saves data yet: the EAFC Stats team export has no saves. Extracted separately; not invented.' : empty) +
+      compactList('mostMvp', 'Most MVP', historical ? [] : lead.mostMvp,
+        s.key === 'vi' ? 'No MVP data in the EAFC Stats team export; not invented.' : empty) +
       compactList('rating', 'Best rating', historical ? [] : lead.rating, empty) +
       '<p class="note"><a href="#player-stats/' + s.key + '/' +
       encodeURIComponent(division) + '">Full player statistics · ' +

@@ -2221,6 +2221,10 @@ function toolbarHTML(teams, rounds, roundWord){
 function wireToolbar(root){
   var team=root.querySelector('[data-filter="team"]');
   var round=root.querySelector('[data-filter="round"]');
+  /* Season VII (upcoming) and cancelled competitions render no matchday
+     toolbar: without this guard the throw killed route() before the
+     division view was switched on, so divisions did not load. */
+  if(!team||!round)return;
   function apply(){
     var tv=team.value, rv=round.value;
     root.querySelectorAll('details.round').forEach(function(d){
@@ -3310,10 +3314,10 @@ function route(){
   else if(parts[0]==='player'||parts[0]==='jugador'){if(window.renderPlayerProfile&&window.renderPlayerProfile(parts.slice(1).join('/'))){view='player';nav='rankings';}}
   else if(parts[0]==='division'){
     var d=DIVISIONS.filter(function(x){return x.id===parts[1];})[0];
-    if(d){renderCompetition('division',d,parts[2]);view='division';nav='competitions';}
+    if(d){view='division';nav='competitions';try{renderCompetition('division',d,parts[2]);}catch(e){if(window.console)console.error(e);}}
   }else if(parts[0]==='torneo'){
     var t=TOURNAMENTS.filter(function(x){return x.id===parts[1];})[0];
-    if(t){renderCompetition('torneo',t,parts[2]);view='division';nav='competitions';}
+    if(t){view='division';nav='competitions';try{renderCompetition('torneo',t,parts[2]);}catch(e){if(window.console)console.error(e);}}
   }else if(parts[0]==='archivo'){
     var a=ARCHIVE[parseInt(parts[1],10)];
     if(a){
@@ -3362,7 +3366,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261223-bots-stats" defer></script>
-<script src="clubs.js?v=20261225-escudos-v2" defer></script>
+<script src="clubs.js?v=20261225-divisiones-fix" defer></script>
 <script src="player-profile.js?v=20261225-palmares" defer></script>
 <script src="auth.js?v=20261225-manager-view-socials-eaid" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>

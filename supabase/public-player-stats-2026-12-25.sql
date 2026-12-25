@@ -69,6 +69,12 @@ language sql stable security definer set search_path = public as $$
       and p.rating is not null
       and pr.ea_id is not null
   ),
+  competition_days as (
+    select competition,
+           count(distinct matchday)::bigint as competition_matchdays
+    from eligible
+    group by competition
+  ),
   ranked as (
     select e.*,
       row_number() over (
@@ -77,10 +83,9 @@ language sql stable security definer set search_path = public as $$
                  e.goals desc, e.assists desc, e.red_cards asc,
                  lower(e.ea_id) asc
       ) as match_rank,
-      count(distinct e.matchday) over (
-        partition by e.competition
-      ) as competition_matchdays
+      d.competition_matchdays
     from eligible e
+    join competition_days d on d.competition = e.competition
   )
   select
     'VII'::text,

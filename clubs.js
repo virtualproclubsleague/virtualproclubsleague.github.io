@@ -666,7 +666,7 @@
    (promotions.length?'<p class="note">Sub-competitions (promotion play-offs, Qualifying League and VPCL Tournament with Heaver League) are highlighted in green; they do not count as main competition titles. Only the five divisions, Copa VPCL and Supercopa VPCL count.</p>':'')+'</section>';
 
 
-  var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Crest history</p><h2 class="title">Crests in VPCL</h2>'+
+  var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow" data-vpcl-label="crestHistory">Crest history</p><h2 class="title">Crests in VPCL</h2>'+
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="'+esc(club.name)+' crest · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'+
    '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
 
@@ -732,7 +732,7 @@
    '<div class="tabs club-tabs" role="tablist" aria-label="Club profile">'+
    '<button class="tabbtn on" type="button" role="tab" aria-selected="true" data-club-tab="players">Players</button>'+
    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours" data-vpcl-label="honours">Honours</button>'+
-   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="crests">Crests</button>'+
+   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="crests" data-vpcl-label="crestHistory">Crest history</button>'+
    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="progress">Progress</button></div>'+
    playersHTML+honoursHTML+crestsHTML+progressHTML;
 

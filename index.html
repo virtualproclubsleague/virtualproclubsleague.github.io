@@ -531,7 +531,9 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mgrhelp-msg p{margin:0;overflow-wrap:anywhere}
 .mgrhelp-msg.mine{justify-self:end;background:#3a0a22;border-color:var(--pink)}
 .mgrhelp-msg.bot{justify-self:start}
-.mgrhelp-fig{margin:10px 0}.mgrhelp-fig img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px}.mgrhelp-fig figcaption{color:var(--muted);font-size:13px;line-height:1.45;margin-top:6px}
+.mgrhelp-fig{margin:10px 0;text-align:center}.mgrhelp-zoom{display:block;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}.mgrhelp-fig img{display:block;width:auto;height:auto;max-width:min(340px,80%);max-height:400px;margin:0 auto;border:1px solid var(--line);border-radius:12px}.mgrhelp-fig figcaption{color:var(--muted);font-size:13px;line-height:1.45;margin-top:6px}.mgrhelp-hint{display:block;color:var(--pink);font-size:12.5px;font-weight:700;margin-top:2px}
+.mgrhelp-lightbox{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.88);padding:16px;box-sizing:border-box}.mgrhelp-lightbox[hidden]{display:none}.mgrhelp-lightbox img{max-width:min(920px,96vw);max-height:82vh;width:auto;height:auto;border-radius:12px;border:1px solid var(--line)}.mgrhelp-lightbox p{color:#fff;font-size:14px;line-height:1.45;margin:0;max-width:min(720px,94vw);text-align:center}.mgrhelp-lightbox .btn{align-self:center}
+@media(max-width:560px){.mgrhelp-fig img{max-width:min(300px,86%);max-height:360px}}
 .mgrhelp-source{color:var(--muted);font-size:12.5px;margin-top:8px!important}
 .mgrhelp-link{margin-top:10px!important}
 .mgrhelp-label{display:block;color:var(--muted);font-size:13.5px;margin-bottom:6px}
@@ -3258,7 +3260,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="auth.js?v=20261225-manager-view-socials-eaid" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
-<script src="manager-help.js?v=20261225-manager-help-images" defer></script>
+<script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
 <script src="player-stats.js?v=20261225-public-player-stats" defer></script>

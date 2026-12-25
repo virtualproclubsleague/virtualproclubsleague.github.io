@@ -391,9 +391,12 @@
     var body = paras.map(function (para, i) {
       var html = '<p>' + esc(para) + '</p>';
       (byAfter[i] || []).forEach(function (im) {
-        html += '<figure class="mgrhelp-fig"><img src="' + esc(im.src) +
-          '" alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" loading="lazy" decoding="async">' +
-          '<figcaption>' + esc(im.caption) + '</figcaption></figure>';
+        html += '<figure class="mgrhelp-fig"><button type="button" class="mgrhelp-zoom" data-help-zoom="' + esc(im.src) +
+          '" data-help-alt="' + esc(im.alt) + '" data-help-caption="' + esc(im.caption) +
+          '" aria-label="Enlarge screenshot: ' + esc(im.alt) + '"><img src="' + esc(im.src) +
+          '" alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" loading="lazy" decoding="async"></button>' +
+          '<figcaption>' + esc(im.caption) +
+          '<span class="mgrhelp-hint">Tap the image to enlarge it.</span></figcaption></figure>';
       });
       return html;
     }).join('');
@@ -436,7 +439,13 @@
       'placeholder="Example: how do I send contracts?">' +
       '<button class="btn small" type="submit">Ask</button>' +
       '<button class="btn ghost small" type="button" id="mgrhelp-clear">Clear</button>' +
-      '</div></form>';
+      '</div></form>' +
+      '<div class="mgrhelp-lightbox" id="mgrhelp-lightbox" role="dialog" aria-modal="true" ' +
+      'aria-label="Enlarged screenshot" hidden>' +
+      '<img id="mgrhelp-lightbox-img" alt="">' +
+      '<p id="mgrhelp-lightbox-caption"></p>' +
+      '<button type="button" class="btn small" id="mgrhelp-lightbox-close">Close enlarged image</button>' +
+      '</div>';
 
     var log = box.querySelector('#mgrhelp-log');
     var history = loadHistory();
@@ -475,6 +484,33 @@
       history = [];
       saveHistory(history);
       paint();
+    });
+    var lightbox = box.querySelector('#mgrhelp-lightbox');
+    var lightboxImg = box.querySelector('#mgrhelp-lightbox-img');
+    var lightboxCaption = box.querySelector('#mgrhelp-lightbox-caption');
+    var lightboxClose = box.querySelector('#mgrhelp-lightbox-close');
+    var lastZoom = null;
+    function closeLightbox() {
+      lightbox.hidden = true;
+      lightboxImg.removeAttribute('src');
+      if (lastZoom) lastZoom.focus();
+    }
+    log.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-help-zoom]') : null;
+      if (!btn) return;
+      lastZoom = btn;
+      lightboxImg.src = btn.dataset.helpZoom;
+      lightboxImg.alt = btn.dataset.helpAlt || '';
+      lightboxCaption.textContent = btn.dataset.helpCaption || '';
+      lightbox.hidden = false;
+      lightboxClose.focus();
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function (ev) {
+      if (ev.target === lightbox) closeLightbox();
+    });
+    lightbox.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeLightbox();
     });
     paint();
   }

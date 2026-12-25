@@ -1165,12 +1165,20 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <article class="country"><span class="flag">ES · Spain</span><h2>VPCL España</h2>
       <p>Season VII registrations open: starts 18 January 2027, Monday to Wednesday at 22:20 CET. Season VI tables and full history I-VI inside. The Spain section, including its rules (normativa) and official statements, is in Spanish.</p>
       <ul><li>Main competitions: Premier · Championship · One · Two · National League · Copa VPCL · Supercopa VPCL</li><li>Sub-competitions: promotion play-offs · qualifying league · VPCL Tournament with Heaver League (Italy)</li><li>Full history I–VI</li></ul>
-      <a class="btn" href="#spain">Enter VPCL Spain</a></article>
+      <a class="btn" href="#spain">Enter VPCL Spain</a> <a class="btn ghost" href="#player-stats/vii/Premier">Player statistics by division</a></article>
     <article class="country"><span class="flag">IT · Italy</span><h2>Italy</h2>
       <p>Season 1: in preparation, starts 25 January 2027 on eProClubs, free registration.</p>
       <ul><li>Premier · one division only</li><li>Coppa VPCL Italia</li><li>Tables and results on eProClubs</li></ul>
       <a class="btn" href="#italy">Enter VPCL Italy</a></article>
   </div></div>
+</div></section>
+
+<!-- ================= PUBLIC PLAYER STATISTICS (EN) ================= -->
+<section class="view" id="view-player-stats" lang="en"><div class="wrap">
+  <div class="hero"><p class="eyebrow">VPCL Spain · Player statistics</p>
+  <h1>Player<br><em>statistics.</em></h1>
+  <p class="sub">Top scorer, top assistant, best goalkeeper, most MVP and best rating in every division of every season, with the source labelled on each list. Season VII comes from the VPCL website itself: VPCL fixtures, EA match data and accepted contracts only.</p></div>
+  <section class="block"><div id="player-stats-app"><p class="note">Loading player statistics…</p></div></section>
 </div></section>
 
 <!-- ================= NEWS (EN) ================= -->
@@ -2427,6 +2435,7 @@ function renderCompetition(kind,comp,seasonKey){
   html+='<section class="block" style="padding-top:8px"><p class="eyebrow">VPCL Spain</p>'+
     '<h2 class="title">Divisions</h2><div class="cta">'+
     DIVISIONS.map(function(d){return '<a class="btn small'+(kind==='division'&&d.id===comp.id?'':' ghost')+'" href="#division/'+d.id+'/vi">'+esc(d.tier)+' · '+esc(d.name)+'</a>';}).join('')+
+    '<a class="btn small ghost" href="#player-stats/'+s.key+'/'+encodeURIComponent(name)+'">Player statistics · '+esc(name)+' · '+esc(s.label)+'</a>'+
     '<a class="btn small ghost" href="#spain">← VPCL Spain</a></div>'+
     '<p class="note">Data taken from '+(s.source?'<b>'+esc(s.source)+'</b>':(s.archive?'<b>TransferPlay</b>, official platform for Seasons I–V':'<b>EAFC Stats</b>, official platform from Season VI'))+
     ' · '+esc(s.label)+'.</p></section>';
@@ -3168,7 +3177,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['transparency','home','spain','italy','contact','competitions','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
+var VIEWS=['transparency','home','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
 var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
@@ -3198,7 +3207,8 @@ function route(){
       }
       view='division';nav='competitions';
     }
-  }else if(h==='historia'||h==='spain'){view='spain';nav='competitions';}
+  }else if(parts[0]==='player-stats'){view='player-stats';nav='competitions';}
+  else if(h==='historia'||h==='spain'){view='spain';nav='competitions';}
   else if(h==='spain/normativa'||h==='normativa'){view='spain';nav='competitions';scrollToId='spain-normativa';}
   else if(h==='spain/comunicados'||h==='comunicados'){view='spain';nav='competitions';scrollToId='spain-comunicados';}
   else if(h==='spain/historico'||h==='historico'){view='spain';nav='competitions';scrollToId='spain-historico';}
@@ -3237,6 +3247,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="manager-help.js?v=20261225-manager-help-images" defer></script>
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
+<script src="player-stats.js?v=20261225-public-player-stats" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
@@ -3289,6 +3300,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
       {group:'Competitions',title:'VPCL Spain · Season VII',sub:'Starts 18 January 2027 · Monday–Wednesday 22:20 CET',href:'#spain',logo:'VPCL España',keys:'vpcl espana temporada vii liga competicion'},
       {group:'Competitions',title:'VPCL Italy · Season 1',sub:'25 January 2027 · Premier · Coppa VPCL Italia · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'vpcl italia stagione 1 premier coppa competizione'},
       {group:'Competitions',title:'All competitions',sub:'Spain and Italy divisions, cups and history',href:'#competitions',logo:'VPCL',keys:'competitions competiciones divisiones ligas copas'},
+      {group:'Competitions',title:'Player statistics by division',sub:'Top scorer, top assistant, best goalkeeper, most MVP and best rating by season and division',href:'#player-stats/vii/Premier',logo:'VPCL',keys:'player statistics estadisticas jugadores goleador asistente portero mvp rating division temporada'},
       {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'}
     );
     (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){

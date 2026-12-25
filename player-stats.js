@@ -1,0 +1,296 @@
+/* VPCL public player statistics by season and division (Didac,
+   2026-12-25). Public lists: top scorer, top assistant, best
+   goalkeeper, most MVP and best rating.
+
+   Season VII source is the VPCL website itself: VPCL fixtures
+   created on this website, results/player statistics read
+   automatically from EA, and only registered real players with an
+   ACCEPTED contract for that match. The public RPC returns only
+   aggregates (EA ID, club, competition and totals); contracts,
+   contacts and VPCL IDs never leave the server. TOTW/POTW/POTM/
+   TOTS and award corrections stay admin-only in awards.js.
+
+   Seasons I-VI: the sources already loaded on this website are
+   TransferPlay club tables/matches (I-V) and EAFC Stats club
+   tables/matches (VI). Neither loaded source contains reliable
+   individual goals/assists/goalkeeper/MVP/rating by season and
+   division, and the EA Clubs aggregates in player-bots.js are not
+   Season VI division statistics, so historical lists say so
+   instead of inventing or mixing competitions. */
+(function () {
+  'use strict';
+
+  var SEASONS = [
+    { key: 'vii', label: 'Season VII', source: 'VPCL website · EA match data',
+      divisions: ['Premier', 'Championship', 'One', 'VPCL Two',
+        'National League', 'Sixth Division', 'Copa VPCL'] },
+    { key: 'vi', label: 'Season VI', source: 'EAFC Stats club tables loaded on this website',
+      divisions: ['Premier', 'Championship', 'One', 'Two', 'National League'] },
+    { key: 'v', label: 'Season V', source: 'TransferPlay archive loaded on this website',
+      divisions: ['Premier', 'Championship', 'One', 'Copa VPCL'] },
+    { key: 'iv', label: 'Season IV', source: 'TransferPlay archive loaded on this website',
+      divisions: ['Premier', 'Championship', 'Copa VPCL'] },
+    { key: 'iii', label: 'Season III', source: 'TransferPlay archive loaded on this website',
+      divisions: ['Premier', 'Championship', 'Copa VPCL'] },
+    { key: 'ii', label: 'Season II', source: 'TransferPlay archive loaded on this website',
+      divisions: ['Premier', 'Championship', 'Copa VPCL'] },
+    { key: 'i', label: 'Season I', source: 'TransferPlay archive loaded on this website',
+      divisions: ['Premier', 'Copa VPCL'] }
+  ];
+
+  function num(x) { var n = Number(x); return isFinite(n) ? n : 0; }
+  function canonicalCompetition(name) {
+    var n = String(name || '').trim();
+    var low = n.toLowerCase();
+    if (low === 'two' || low === 'vpcl two' || low === '4th division') return 'VPCL Two';
+    if (low === 'national' || low === 'national league') return 'National League';
+    if (/^(6th|sixth|sexta)/.test(low)) return 'Sixth Division';
+    if (/^copa/.test(low)) return 'Copa VPCL';
+    return n;
+  }
+  function ratingMinimum(rows) {
+    var matchdays = 0;
+    (rows || []).forEach(function (r) {
+      matchdays = Math.max(matchdays, num(r.competition_matchdays));
+    });
+    return Math.max(1, Math.ceil(matchdays / 3));
+  }
+  function byEa(a, b) {
+    return String(a.ea_id).localeCompare(String(b.ea_id)) ||
+      String(a.club || '').localeCompare(String(b.club || ''));
+  }
+  function leaders(rows) {
+    var list = (rows || []).slice();
+    var min = ratingMinimum(list);
+    function top(filter, compare) {
+      return list.filter(filter).sort(compare).slice(0, 10);
+    }
+    return {
+      ratingMinimum: min,
+      scorer: top(function () { return true; }, function (a, b) {
+        return num(b.goals) - num(a.goals) ||
+          num(b.assists) - num(a.assists) ||
+          num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
+      }),
+      assistant: top(function () { return true; }, function (a, b) {
+        return num(b.assists) - num(a.assists) ||
+          num(b.goals) - num(a.goals) ||
+          num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
+      }),
+      goalkeeper: top(function (a) { return num(a.gk_matches) > 0; },
+        function (a, b) {
+          return num(b.clean_sheets) - num(a.clean_sheets) ||
+            num(b.saves) - num(a.saves) ||
+            num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
+        }),
+      mostMvp: top(function () { return true; }, function (a, b) {
+        return num(b.mvps) - num(a.mvps) ||
+          num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
+      }),
+      rating: top(function (a) { return num(a.matches) >= min; },
+        function (a, b) {
+          return num(b.avg_rating) - num(a.avg_rating) ||
+            num(b.goals) - num(a.goals) ||
+            num(b.assists) - num(a.assists) || byEa(a, b);
+        })
+    };
+  }
+
+  var api = { SEASONS: SEASONS, canonicalCompetition: canonicalCompetition,
+    ratingMinimum: ratingMinimum, leaders: leaders };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window === 'undefined') return;
+  window.VPCL_PLAYER_STATS = api;
+
+  var cfg = window.VPCL_SUPABASE || {};
+  var state = { season: 'vii', division: 'Premier', rows: null, error: null };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function crest(club) {
+    return window.crestImg ? window.crestImg(club) : '';
+  }
+  function season() {
+    return SEASONS.filter(function (s) { return s.key === state.season; })[0] ||
+      SEASONS[0];
+  }
+  function divisionsFor(s) {
+    var out = s.divisions.slice();
+    if (s.key === 'vii' && state.rows) {
+      state.rows.forEach(function (r) {
+        var c = canonicalCompetition(r.competition);
+        if (c && out.indexOf(c) < 0) out.push(c);
+      });
+    }
+    return out;
+  }
+  function fromHash() {
+    var parts = String(location.hash || '').replace(/^#/, '').split('/');
+    if (parts[0] !== 'player-stats') return;
+    if (parts[1] && SEASONS.some(function (s) { return s.key === parts[1]; })) {
+      state.season = parts[1];
+    }
+    if (parts[2]) {
+      var wanted = decodeURIComponent(parts.slice(2).join('/')).toLowerCase();
+      var found = divisionsFor(season()).filter(function (d) {
+        return d.toLowerCase() === wanted ||
+          d.toLowerCase().replace(/[^a-z0-9]+/g, '-') === wanted;
+      })[0];
+      if (found) state.division = found;
+    }
+  }
+  function rowsForSelection() {
+    if (state.season !== 'vii' || !state.rows) return [];
+    return state.rows.filter(function (r) {
+      return canonicalCompetition(r.competition) === state.division;
+    });
+  }
+  function valueText(kind, a) {
+    if (kind === 'scorer') return num(a.goals) + ' goals';
+    if (kind === 'assistant') return num(a.assists) + ' assists';
+    if (kind === 'goalkeeper') {
+      return num(a.clean_sheets) + ' clean sheets · ' + num(a.saves) + ' saves';
+    }
+    if (kind === 'mostMvp') return num(a.mvps) + ' MVP';
+    return (Math.round(num(a.avg_rating) * 100) / 100).toFixed(2) + ' rating';
+  }
+  function listHTML(kind, title, criteria, rows, emptyText) {
+    var body;
+    if (!rows.length) {
+      body = '<p class="note">' + esc(emptyText) + '</p>';
+    } else {
+      body = '<div class="tablewrap"><table class="standings"><thead><tr>' +
+        '<th>#</th><th class="l">Player (EA ID)</th><th class="l">Club</th>' +
+        '<th>Value</th><th>Matches</th></tr></thead><tbody>' +
+        rows.map(function (a, i) {
+          return '<tr><td>' + (i + 1) + '</td>' +
+            '<td class="l teamname"><a class="notranslate" translate="no" ' +
+            'style="color:#fff;font-weight:800" href="#player/' +
+            encodeURIComponent(a.ea_id) + '">' + esc(a.ea_id) + '</a></td>' +
+            '<td class="l"><span class="tname">' + crest(a.club) +
+            '<span class="notranslate" translate="no">' + esc(a.club || '') +
+            '</span></span></td><td><b>' + esc(valueText(kind, a)) +
+            '</b></td><td>' + num(a.matches) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    return '<section class="block" style="padding-top:8px">' +
+      '<h3 class="subhead">' + esc(title) + '</h3>' +
+      '<p class="note">' + esc(criteria) + '</p>' + body + '</section>';
+  }
+  function criteriaHTML(min) {
+    return '<section class="block"><h3 class="subhead">How these statistics are decided</h3>' +
+      '<p class="note"><b>Season VII source: VPCL website · EA match data.</b> ' +
+      'Fixtures are created on this website, results and player statistics are ' +
+      'read automatically from EA, and only registered real players with an ' +
+      'accepted contract for that match count. No EAFC Stats or external source ' +
+      'is used for Season VII. A match without EA player stats scores nothing; ' +
+      'ratings are never invented.</p>' +
+      '<p class="note"><b>Top scorer:</b> goals, then assists, then average rating. ' +
+      '<b>Top assistant:</b> assists, then goals, then average rating. ' +
+      '<b>Best goalkeeper:</b> clean sheets as goalkeeper, then saves, then ' +
+      'average rating. <b>Most MVP:</b> match MVP count, then average rating; ' +
+      'match MVP is the highest EA rating, ties broken by EA man of the match, ' +
+      'goals, assists, fewer red cards, then EA ID A–Z. <b>Best rating:</b> ' +
+      'average rating with at least ' + min + ' match(es) in this division ' +
+      '(one third of the matchdays played, rounded up), then goals and assists.</p>' +
+      '<p class="note">Normativa v2.1, point 10 covers top scorer, top assistant ' +
+      'and best goalkeeper in the league divisions and separately in Copa VPCL, ' +
+      'with the competition completed, eligibility met and statistics validated. ' +
+      'Season VII lists are provisional until the competition is completed. ' +
+      'TOTW, POTW, POTM, TOTS and award corrections remain admin-only.</p></section>';
+  }
+  function render() {
+    var box = document.getElementById('player-stats-app');
+    if (!box) return;
+    fromHash();
+    var s = season();
+    var divisions = divisionsFor(s);
+    if (divisions.indexOf(state.division) < 0) state.division = divisions[0];
+    var rows = rowsForSelection();
+    var lead = leaders(rows);
+    var historical = state.season !== 'vii';
+    var emptyHistorical = 'No reliable individual data in the loaded source for ' +
+      s.label + ' · ' + state.division + '. The source loaded on this website ' +
+      'contains club tables and matches, not player goals, assists, goalkeeper, ' +
+      'MVP or rating by division, so this list is not filled with estimates.';
+    var emptyVii = state.error
+      ? 'Season VII statistics are being activated on the VPCL website. No player ' +
+        'statistics are shown until the public aggregate source answers.'
+      : 'No Season VII player statistics yet for ' + state.division + '. They ' +
+        'appear automatically after the first VPCL matchday with EA player stats ' +
+        'and accepted contracts; none are invented.';
+    var empty = historical ? emptyHistorical : emptyVii;
+
+    box.innerHTML =
+      '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
+      '<label>Season <select id="ps-season">' + SEASONS.map(function (x) {
+        return '<option value="' + x.key + '"' +
+          (x.key === state.season ? ' selected' : '') + '>' + esc(x.label) +
+          '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Division / competition <select id="ps-division">' +
+      divisions.map(function (d) {
+        return '<option' + (d === state.division ? ' selected' : '') + '>' +
+          esc(d) + '</option>';
+      }).join('') + '</select></label></div>' +
+      '<p class="note"><b>' + esc(s.label) + ' · ' + esc(state.division) +
+      '</b> · Source: <b>' + esc(s.source) + '</b>. Players are shown by EA ID; ' +
+      'VPCL IDs are private and never shown here.</p>' +
+      listHTML('scorer', 'Top scorer', 'Goals, then assists, then average rating.',
+        historical ? [] : lead.scorer, empty) +
+      listHTML('assistant', 'Top assistant',
+        'Assists, then goals, then average rating.',
+        historical ? [] : lead.assistant, empty) +
+      listHTML('goalkeeper', 'Best goalkeeper',
+        'Clean sheets as goalkeeper, then saves, then average rating.',
+        historical ? [] : lead.goalkeeper, empty) +
+      listHTML('mostMvp', 'Most MVP', 'Match MVP count, then average rating.',
+        historical ? [] : lead.mostMvp, empty) +
+      listHTML('rating', 'Best rating',
+        'Average rating, minimum ' + lead.ratingMinimum +
+        ' match(es) in this division, then goals and assists.',
+        historical ? [] : lead.rating, empty) +
+      criteriaHTML(lead.ratingMinimum);
+
+    document.getElementById('ps-season').addEventListener('change', function () {
+      state.season = this.value;
+      state.division = season().divisions[0];
+      location.hash = '#player-stats/' + state.season + '/' +
+        encodeURIComponent(state.division);
+      render();
+    });
+    document.getElementById('ps-division').addEventListener('change', function () {
+      state.division = this.value;
+      location.hash = '#player-stats/' + state.season + '/' +
+        encodeURIComponent(state.division);
+      render();
+    });
+    if (window.__vpclHydrateLogos) window.__vpclHydrateLogos();
+  }
+  function load() {
+    if (!cfg.url) { state.rows = []; render(); return; }
+    fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/vpcl_public_player_stats', {
+      method: 'POST',
+      headers: { apikey: cfg.anonKey, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.message || j.msg || ('HTTP ' + r.status));
+        return j;
+      });
+    }).then(function (rows) {
+      state.rows = rows || []; state.error = null; render();
+    }).catch(function (e) {
+      state.rows = []; state.error = e.message; render();
+    });
+  }
+  window.addEventListener('hashchange', function () {
+    if (/^#player-stats(\/|$)/.test(location.hash)) render();
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { render(); load(); });
+  } else { render(); load(); }
+})();

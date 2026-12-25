@@ -2505,7 +2505,7 @@ function renderCompetition(kind,comp,seasonKey){
     var d=comp;
     var totalMatches=d.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     html+='<div class="stats"><div class="stat"><b class="champname">'+crestImg(d.leader)+'<span>'+esc(d.leader)+'</span></b><span>'+
-      (d.finished?'Champions':'Leader')+'</span><b class="champpoints">'+d.leaderPts+'</b></div>'+
+      (d.finished?'Champions':'Leader')+'</span><b class="champpoints">pts '+d.leaderPts+'</b></div>'+
       '<div class="stat"><b>'+d.clubs+'</b><span>Clubs</span></div>'+
       '<div class="stat"><b>'+totalMatches+'</b><span>Matches</span></div></div>';
     html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+

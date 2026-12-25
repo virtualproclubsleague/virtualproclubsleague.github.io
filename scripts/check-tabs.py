@@ -11,7 +11,7 @@ checks = {
  'profile': 'view-profile', 'news': 'view-news', 'shop': 'view-shop',
  'transparency': 'view-transparency', 'contact': 'view-contact',
  'privacy': 'view-privacy', 'terms': 'view-terms',
- 'player-stats': 'player-stats-app', 'og-png': 'og-image.png',
+ 'player-stats': 'player-stats-app', 'og-png': 'og-image.svg',
  'no-heaver-desc': None, 'lazy-bots': 'VPCL_loadBots',
 }
 fail = []
@@ -22,7 +22,7 @@ for name, marker in checks.items():
         ok = marker in html
     print(('OK  ' if ok else 'FAIL'), name)
     if not ok: fail.append(name)
-for asset in ['player-stats.js', 'clubs.js', 'og-image.png']:
+for asset in ['player-stats.js', 'clubs.js', 'og-image.svg']:
     try:
         r = urllib.request.urlopen(base + asset, timeout=30)
         print('OK  ', asset, r.status)

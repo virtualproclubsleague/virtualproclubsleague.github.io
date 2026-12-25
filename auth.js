@@ -110,6 +110,16 @@
   function gateAdmin(role){
     updateAuthNav(!!session());
     var isAdmin=role==='admin';
+    /* Season VII private while in testing: only a server-verified admin
+       session reveals its tab (index/player-stats/ea-live check this). */
+    var wasAdmin=window.VPCL_IS_ADMIN===true;
+    window.VPCL_IS_ADMIN=isAdmin;
+    document.documentElement.classList.toggle('vpcl-admin',isAdmin);
+    if(wasAdmin!==isAdmin){
+      if(window.VPCL_PLAYER_STATS&&window.VPCL_PLAYER_STATS.refreshAdminGate)window.VPCL_PLAYER_STATS.refreshAdminGate();
+      if(window.vpclRoute)window.vpclRoute();
+      if(window.VPCL_EA_LIVE_REFRESH)window.VPCL_EA_LIVE_REFRESH();
+    }
     var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
     document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
     document.querySelectorAll('.auth-logout-btn').forEach(function(out){out.hidden=!session();});

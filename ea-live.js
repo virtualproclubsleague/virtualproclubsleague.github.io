@@ -46,6 +46,8 @@
   function renderPublic() {
     var box = document.getElementById('ea-live-results');
     if (!box) return;
+    /* Season VII private while in testing: no public fixtures/results. */
+    if (window.VPCL_IS_ADMIN !== true) { box.innerHTML = ''; return; }
     sb('/rest/v1/vpcl_results?order=scheduled_at.desc&limit=60&select=*')
       .then(function (rows) {
         if (!rows || !rows.length) {
@@ -292,6 +294,7 @@
     });
   }
 
+  window.VPCL_EA_LIVE_REFRESH = renderPublic;
   function init() {
     renderPublic();
     bindAdmin();

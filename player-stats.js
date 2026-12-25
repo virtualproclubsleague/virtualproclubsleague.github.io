@@ -103,7 +103,11 @@
   window.VPCL_PLAYER_STATS = api;
 
   var cfg = window.VPCL_SUPABASE || {};
-  var state = { season: 'vii', division: 'Premier', rows: null, error: null, viRows: null, viLoading: false };
+  function isAdmin() { return window.VPCL_IS_ADMIN === true; }
+  function visibleSeasons() {
+    return SEASONS.filter(function (x) { return x.key !== 'vii' || isAdmin(); });
+  }
+  var state = { season: 'vi', division: 'Premier', rows: null, error: null, viRows: null, viLoading: false };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -114,8 +118,8 @@
     return window.crestImg ? window.crestImg(club) : '';
   }
   function season() {
-    return SEASONS.filter(function (s) { return s.key === state.season; })[0] ||
-      SEASONS[0];
+    return visibleSeasons().filter(function (s) { return s.key === state.season; })[0] ||
+      visibleSeasons()[0];
   }
   function divisionsFor(s) {
     var out = s.divisions.slice();
@@ -130,8 +134,10 @@
   function fromHash() {
     var parts = String(location.hash || '').replace(/^#/, '').split('/');
     if (parts[0] !== 'player-stats') return;
-    if (parts[1] && SEASONS.some(function (s) { return s.key === parts[1]; })) {
+    if (parts[1] && visibleSeasons().some(function (s) { return s.key === parts[1]; })) {
       state.season = parts[1];
+    } else if (parts[1] === 'vii' && !isAdmin()) {
+      state.season = 'vi';
     }
     if (parts[2]) {
       var wanted = decodeURIComponent(parts.slice(2).join('/')).toLowerCase();
@@ -147,24 +153,31 @@
     state.viLoading = true;
     var sc = document.createElement('script');
     sc.src = 'season-vi-eafcstats-data.js';
+    var settled = false;
+    function finish(rows) {
+      if (settled) return;
+      settled = true;
+      state.viRows = rows; state.viLoading = false; render();
+      document.querySelectorAll('[data-vi-stats-embed]').forEach(function (el) {
+        renderEmbed(el, 'vi', el.getAttribute('data-vi-stats-embed'));
+      });
+    }
     sc.onload = function () {
       var data = window.VPCL_SEASON_VI_EAFCSTATS || {};
-      state.viRows = [];
+      var rows = [];
       (data.competitions || []).forEach(function (c) {
         var md = 0;
         (c.matches || []).forEach(function (m) { md = Math.max(md, num(m.matchday)); });
         (c.player_rows || []).forEach(function (r) {
           var row = Object.assign({}, r);
           row.competition = c.name; row.competition_matchdays = md;
-          state.viRows.push(row);
+          rows.push(row);
         });
       });
-      state.viLoading = false; render();
-      document.querySelectorAll('[data-vi-stats-embed]').forEach(function (el) {
-        renderEmbed(el, 'vi', el.getAttribute('data-vi-stats-embed'));
-      });
+      finish(rows);
     };
-    sc.onerror = function () { state.viRows = []; state.viLoading = false; render(); };
+    sc.onerror = function () { finish([]); };
+    setTimeout(function () { finish([]); }, 8000);
     document.head.appendChild(sc);
   }
   function rowsForSelection() {
@@ -262,7 +275,7 @@
 
     box.innerHTML =
       '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
-      '<label>Season <select id="ps-season">' + SEASONS.map(function (x) {
+      '<label>Season <select id="ps-season">' + visibleSeasons().map(function (x) {
         return '<option value="' + x.key + '"' +
           (x.key === state.season ? ' selected' : '') + '>' + esc(x.label) +
           '</option>';
@@ -329,6 +342,7 @@
     if (!el) return;
     var s = SEASONS.filter(function (x) { return x.key === seasonKey; })[0];
     if (!s) { el.innerHTML = ''; return; }
+    if (s.key === 'vii' && !isAdmin()) { el.innerHTML = ''; el.hidden = true; return; }
     var division = canonicalCompetition(divisionName);
     var historical = s.key !== 'vii' && s.key !== 'vi';
     if (s.key === 'vi') { el.setAttribute('data-vi-stats-embed', division); loadVi(); }
@@ -373,7 +387,17 @@
     }
   }
   api.renderEmbed = renderEmbed;
+  api.refreshAdminGate = function () {
+    if (!isAdmin() && state.season === 'vii') state.season = 'vi';
+    if (isAdmin() && state.rows === null) load();
+    render();
+    document.querySelectorAll('[data-player-stats-embed]').forEach(function (el) {
+      el.hidden = false;
+      renderEmbed(el, el.dataset.season, el.dataset.division);
+    });
+  };
   function load() {
+    if (!isAdmin()) { state.rows = []; render(); return; }
     if (!cfg.url) { state.rows = []; render(); return; }
     fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/vpcl_public_player_stats', {
       method: 'POST',

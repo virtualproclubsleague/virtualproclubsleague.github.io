@@ -236,6 +236,7 @@ footer .footnote{border-top:1px solid var(--line);padding-top:22px}
 .cookie-banner{position:fixed;left:18px;right:18px;bottom:18px;z-index:100;max-width:920px;margin:0 auto;background:rgba(16,16,24,.98);border:1px solid var(--pink);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 .cookie-banner[hidden]{display:none}
 [data-admin-only][hidden]{display:none!important}
+html:not(.vpcl-admin) [data-vii-private]{display:none!important}
 .auth-logout-btn[hidden]{display:none!important}
 [data-auth-nav][hidden]{display:none!important}
 html.auth-has-profile [data-auth-nav="register"]{display:none!important}
@@ -1172,7 +1173,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <article class="country"><span class="flag">ES · Spain</span><h2>VPCL España</h2>
       <p>Season VII registrations open: starts 18 January 2027, Monday to Wednesday at 22:20 CET. Season VI tables and full history I-VI inside. The Spain section, including its rules (normativa) and official statements, is in Spanish.</p>
       <ul><li>Main competitions: Premier · Championship · One · Two · National League · Copa VPCL · Supercopa VPCL</li><li>Sub-competitions: promotion play-offs · qualifying league · VPCL Tournament with Heaver League (Italy)</li><li>Full history I–VI</li></ul>
-      <a class="btn" href="#spain">Enter VPCL Spain</a> <a class="btn ghost" href="#player-stats/vii/Premier">Player statistics by division</a></article>
+      <a class="btn" href="#spain">Enter VPCL Spain</a> <a class="btn ghost" href="#player-stats/vi/Premier">Player statistics by division</a></article>
     <article class="country"><span class="flag">IT · Italy</span><h2>Italy</h2>
       <p>Season 1: in preparation, starts 25 January 2027 on eProClubs, free registration.</p>
       <ul><li>Premier · one division only</li><li>Coppa VPCL Italia</li><li>Tables and results on eProClubs</li></ul>
@@ -1308,9 +1309,11 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 <!-- ================= CALENDAR (EN) ================= -->
 <section class="view" id="view-calendar" lang="en"><div class="wrap">
   <section class="block">
+    <div data-vii-private>
     <h3 class="subhead">Season VII · Automatic EA results</h3>
     <p class="note">VPCL fixtures are reported automatically from EA after each match, with full player stats. The admin can also enter or change any result by hand, draws included.</p>
     <div id="ea-live-results"><p class="note">Loading fixtures…</p></div>
+    </div>
     <h3 class="subhead">Latest Results</h3>
     <div id="cal-latest"></div>
     <div class="hero"><h1>ALL MATCHDAYS</h1></div>
@@ -2279,9 +2282,13 @@ function archiveSeasons(compNames){
     .map(archiveSeason)
     .sort(function(x,y){return ROMAN[y.roman]-ROMAN[x.roman];});
 }
+/* Season VII is private while in testing (Didac, 2026-12-25): only the
+   admin session sees its tab; everyone else lands on Season VI. */
+function vpclViiVisible(){return window.VPCL_IS_ADMIN===true;}
 function divisionSeasons(d){
   var seasons=[{key:'vii',roman:'VII',label:'Season VII',short:'VII',current:true,upcoming:true,division:d},
     {key:'vi',roman:'VI',label:'Season VI',short:'VI',division:d}];
+  if(!vpclViiVisible())seasons=seasons.filter(function(x){return x.key!=='vii';});
   return seasons.concat(archiveSeasons([d.name]));
 }
 function playerStatsEmbedHTML(seasonKey,divisionName){
@@ -2450,7 +2457,9 @@ function pointSanctionsHTML(comp,s){
     '<b class="sanction">Sanction −X pts</b>: '+sanctions+'</p>';
 }
 function renderCompetition(kind,comp,seasonKey){
-  var seasons=kind==='division'?divisionSeasons(comp):comp.seasons;
+  var seasons=kind==='division'?divisionSeasons(comp)
+    :comp.seasons.filter(function(x){return x.key!=='vii'||vpclViiVisible();});
+  if(seasonKey==='vii'&&!vpclViiVisible())seasonKey='vi';
   var s=seasons.filter(function(x){return x.key===seasonKey;})[0]||seasons[0];
   ACTIVE_LOGOS=s.archive?(s.logos||{}):null;
   var base='#'+kind+'/'+comp.id;
@@ -3368,13 +3377,13 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="players.js?v=20261223-bots-stats" defer></script>
 <script src="clubs.js?v=20261225-divisiones-fix" defer></script>
 <script src="player-profile.js?v=20261225-palmares" defer></script>
-<script src="auth.js?v=20261225-manager-view-socials-eaid" defer></script>
-<script src="ea-live.js?v=20261225-manual-results" defer></script>
+<script src="auth.js?v=20261225-vii-private" defer></script>
+<script src="ea-live.js?v=20261225-vii-private" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
-<script src="player-stats.js?v=20261225-season-vi-eafcstats" defer></script>
+<script src="player-stats.js?v=20261225-vii-private-loading-fix" defer></script>
 <script src="award-registry.js?v=20261225-award-registry" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

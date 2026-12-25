@@ -184,6 +184,21 @@
     sc.onerror = function () { state.viRankings = {}; finish([]); };
     setTimeout(function () { state.viRankings = state.viRankings || {}; finish([]); }, 8000);
     document.head.appendChild(sc);
+    var ts = document.createElement('script');
+    ts.src = 'totw-vi-data.js?v=20261226-totw-vi';
+    ts.onload = function () { render(); };
+    document.head.appendChild(ts);
+  }
+  function totwHTML(division) {
+    var all = window.VPCL_TOTW_VI || {};
+    var weeks = all[canonicalCompetition(division)] || [];
+    if (!weeks.length) return '';
+    return '<section class="block" style="padding-top:8px"><h3 class="subhead">TOTW · Team of the Week · Season VI</h3>' +
+      '<p class="note">Published TOTWs from EAFC Stats for this division (' + weeks.length + '). TOTS is empty in EAFC Stats; MVP has no list there.</p>' +
+      weeks.map(function (w) {
+        return '<p class="note"><b>' + esc(w.title) + '</b><br>' +
+          w.players.map(function (n) { return '<span class="notranslate" translate="no">' + esc(n) + '</span>'; }).join(' · ') + '</p>';
+      }).join('') + '</section>';
   }
   function rowsForSelection() {
     if (state.season === 'vi') {
@@ -330,6 +345,7 @@
           : 'Average rating, minimum ' + lead.ratingMinimum +
             ' match(es) in this division, then goals and assists.',
         historical ? [] : lead.rating, empty) +
+      (state.season === 'vi' ? totwHTML(state.division) : '') +
       criteriaHTML(lead.ratingMinimum);
 
     document.getElementById('ps-season').addEventListener('change', function () {

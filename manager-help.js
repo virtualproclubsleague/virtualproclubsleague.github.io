@@ -265,7 +265,8 @@
         '2. To leave one VPCL club and join another, the departure must be processed through the manager or official representative of the club being left, and VPCL España must authorise it first. Do not field the player for the new club before that authorisation.\n' +
         '3. Changing club without that authorisation means one full month without playing official VPCL matches.\n' +
         '4. Nobody may change club to dodge, reduce or avoid a pending sanction.\n' +
-        '5. Once the market move is authorised and the player is registered with the new club, the new manager sends them contracts like any registered player; only an accepted contract for that match lets them play.\n' +
+        '5. On this website, in your profile under Manager - Squad market, you will see whether the market is open or closed and your registered count out of 25. When it is open, search free registered players by EA ID and send a signing offer; the player accepts or rejects it in their own profile before joining. To release a player, use Request release next to them in your squad: it stays pending until Didac authorises it, and only then is the player free and their future match contracts cancelled.\n' +
+        '6. Once the player is in your squad, send them contracts like any registered player; only an accepted contract for that match lets them play.\n' +
         'This closed market is Didac\u2019s current criterion for Season VII on this website; the normativa v2.1 PDF still says open market in point 2.3 and has not been rewritten yet, so follow the closed-market rule Didac announces and ask him through the official channel before any move.',
       source: 'Didac criterion for Season VII; normativa v2.1 points 2.2–2.3',
       link: ['#profile', 'Open my profile']

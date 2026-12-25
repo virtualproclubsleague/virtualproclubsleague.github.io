@@ -271,6 +271,69 @@
     });
     if (window.__vpclHydrateLogos) window.__vpclHydrateLogos();
   }
+
+  function compactList(kind, title, rows, empty) {
+    var body = rows.length ? '<div class="tablewrap"><table class="standings"><thead><tr>' +
+      '<th>#</th><th class="l">Player (EA ID)</th><th class="l">Club</th><th>Value</th><th>Matches</th>' +
+      '</tr></thead><tbody>' + rows.slice(0, 5).map(function (a, i) {
+        return '<tr><td>' + (i + 1) + '</td><td class="l teamname">' +
+          '<a class="notranslate" translate="no" style="color:#fff;font-weight:800" href="#player/' +
+          encodeURIComponent(a.ea_id) + '">' + esc(a.ea_id) + '</a></td>' +
+          '<td class="l"><span class="tname">' + crest(a.club) +
+          '<span class="notranslate" translate="no">' + esc(a.club || '') + '</span></span></td>' +
+          '<td><b>' + esc(valueText(kind, a)) + '</b></td><td>' + num(a.matches) + '</td></tr>';
+      }).join('') + '</tbody></table></div>'
+      : '<p class="note">' + esc(empty) + '</p>';
+    return '<h3 class="subhead">' + esc(title) + '</h3>' + body;
+  }
+  /* Embedded beside the standings in each division view (Didac,
+     2026-12-25): standings left, these individual stats right,
+     matchdays below. Historical lists stay honestly empty until
+     TransferPlay/EAFC Stats rows are loaded into this same place. */
+  function renderEmbed(el, seasonKey, divisionName) {
+    if (!el) return;
+    var s = SEASONS.filter(function (x) { return x.key === seasonKey; })[0];
+    if (!s) { el.innerHTML = ''; return; }
+    var division = canonicalCompetition(divisionName);
+    if (s.key === 'vi' && division === 'VPCL Two') division = 'Two';
+    var historical = s.key !== 'vii';
+    var rows = historical || !state.rows ? [] : state.rows.filter(function (r) {
+      return canonicalCompetition(r.competition) === division;
+    });
+    var lead = leaders(rows);
+    var empty = historical
+      ? 'No reliable individual data in the loaded source for ' + s.label + ' · ' +
+        division + ' yet.'
+      : (state.rows === null
+        ? 'Loading Season VII player statistics from the VPCL website…'
+        : 'No Season VII player statistics yet for ' + division +
+          '. They appear automatically after the first VPCL matchday with EA ' +
+          'player stats and accepted contracts.');
+    el.innerHTML = '<p class="eyebrow">Player statistics · ' + esc(s.label) + '</p>' +
+      '<h2 class="title">Individual <em>stats</em></h2>' +
+      '<p class="note">Source: <b>' + esc(s.source) + '</b>. Players by EA ID; ' +
+      'VPCL IDs are private and never shown.</p>' +
+      compactList('scorer', 'Top scorer', historical ? [] : lead.scorer, empty) +
+      compactList('assistant', 'Top assistant', historical ? [] : lead.assistant, empty) +
+      compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper, empty) +
+      compactList('mostMvp', 'Most MVP', historical ? [] : lead.mostMvp, empty) +
+      compactList('rating', 'Best rating', historical ? [] : lead.rating, empty) +
+      '<p class="note"><a href="#player-stats/' + s.key + '/' +
+      encodeURIComponent(division) + '">Full player statistics · ' +
+      esc(division) + ' · ' + esc(s.label) + ' →</a></p>';
+    if (window.__vpclHydrateLogos) window.__vpclHydrateLogos();
+    if (!historical && state.rows === null) {
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (state.rows !== null || tries > 40 || !document.body.contains(el)) {
+          clearInterval(timer);
+          if (document.body.contains(el)) renderEmbed(el, seasonKey, divisionName);
+        }
+      }, 250);
+    }
+  }
+  api.renderEmbed = renderEmbed;
   function load() {
     if (!cfg.url) { state.rows = []; render(); return; }
     fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/vpcl_public_player_stats', {

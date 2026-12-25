@@ -298,6 +298,10 @@ details.round.it[open ] summary .when{color:#c8f2dc}
   letter-spacing:.07em;text-transform:uppercase}
 .match .tag.def{color:var(--dim)}
 .divlayout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.divlayout .player-stats-embed{min-width:0}
+.divlayout .player-stats-embed .tablewrap{overflow-x:auto}
+.matchdays-below{margin-top:26px}
+
 .updated{display:inline-block;border:1px solid #3a1224;background:#1a0a12;color:var(--pink2);
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:7px 12px;border-radius:999px;margin:0 0 18px}
 .seasonbar{position:sticky;top:64px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
@@ -349,6 +353,7 @@ details.norma .nbody li b{color:var(--text)}
 @media (min-width:1180px){
   .divlayout{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   .divlayout aside{position:sticky;top:132px}
+  .divlayout .player-stats-embed th.opt,.divlayout .player-stats-embed td.opt{display:none}
   .divlayout aside th.opt,.divlayout aside td.opt{display:none}
 }
 @media (max-width:820px){
@@ -2271,8 +2276,78 @@ function archiveSeasons(compNames){
     .sort(function(x,y){return ROMAN[y.roman]-ROMAN[x.roman];});
 }
 function divisionSeasons(d){
-  var seasons=[{key:'vi',roman:'VI',label:'Season VI',short:'VI',current:true,division:d}];
+  var seasons=[{key:'vii',roman:'VII',label:'Season VII',short:'VII',current:true,upcoming:true,division:d},
+    {key:'vi',roman:'VI',label:'Season VI',short:'VI',division:d}];
   return seasons.concat(archiveSeasons([d.name]));
+}
+function playerStatsEmbedHTML(seasonKey,divisionName){
+  return '<section class="block player-stats-embed" style="padding-top:8px" '+
+    'data-player-stats-embed data-season="'+esc(seasonKey)+'" data-division="'+
+    esc(divisionName)+'"><p class="note">Loading player statistics…</p></section>';
+}
+function wirePlayerStatsEmbeds(root){
+  if(!window.VPCL_PLAYER_STATS||!window.VPCL_PLAYER_STATS.renderEmbed)return;
+  root.querySelectorAll('[data-player-stats-embed]').forEach(function(el){
+    window.VPCL_PLAYER_STATS.renderEmbed(el,el.dataset.season,el.dataset.division);
+  });
+}
+/* Season VII division view through this website: standings and matchdays
+   are computed from VPCL fixtures/results (EA automatic + admin manual),
+   never invented. No fixtures yet = honest empty state. */
+function loadViiDivision(root,divisionName){
+  var tableBox=root.querySelector('[data-vii-table]');
+  var roundsBox=root.querySelector('[data-vii-rounds]');
+  if(!tableBox||!roundsBox)return;
+  var cfg=window.VPCL_SUPABASE||{};
+  if(!cfg.url)return;
+  fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/vpcl_results?season=eq.VII&order=scheduled_at.asc&limit=1000&select=competition,matchday,scheduled_at,home_club,away_club,home_score,away_score,status,is_manual_result',
+    {headers:{apikey:cfg.anonKey}}).then(function(r){return r.json();}).then(function(rows){
+    var canon=function(n){n=String(n||'').trim();var l=n.toLowerCase();
+      if(l==='two'||l==='vpcl two')return 'VPCL Two';
+      if(l==='national')return 'National League';
+      if(/^copa/.test(l))return 'Copa VPCL';return n;};
+    rows=(rows||[]).filter(function(r){return canon(r.competition)===canon(divisionName);});
+    if(!rows.length){
+      tableBox.innerHTML='<p class="note">Season VII starts on 18 January 2027. '+
+        'The standings for '+esc(divisionName)+' will be built here automatically '+
+        'from VPCL fixtures and EA results created on this website.</p>';
+      roundsBox.innerHTML='<p class="note">Matchdays will appear here once the '+
+        'Season VII fixtures for '+esc(divisionName)+' are created on this website.</p>';
+      return;
+    }
+    var clubs={};
+    function club(n){if(!clubs[n])clubs[n]={name:n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};return clubs[n];}
+    rows.forEach(function(r){club(r.home_club);club(r.away_club);
+      if(r.home_score==null||r.away_score==null)return;
+      var h=club(r.home_club),a=club(r.away_club);
+      h.p++;a.p++;h.gf+=r.home_score;h.ga+=r.away_score;a.gf+=r.away_score;a.ga+=r.home_score;
+      if(r.home_score>r.away_score){h.w++;a.l++;h.pts+=3;}
+      else if(r.home_score<r.away_score){a.w++;h.l++;a.pts+=3;}
+      else{h.d++;a.d++;h.pts++;a.pts++;}});
+    var table=Object.keys(clubs).map(function(k){var c=clubs[k];
+      return [c.name,c.p,c.w,c.d,c.l,c.gf,c.ga,c.pts];})
+      .sort(function(x,y){return y[7]-x[7]||(y[5]-y[6])-(x[5]-x[6])||y[5]-x[5]||x[0].localeCompare(y[0]);});
+    tableBox.innerHTML=tableHTML(table);
+    var groups={},order=[];
+    rows.forEach(function(r){var k=r.matchday||String(r.scheduled_at||'').slice(0,10);
+      if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(r);});
+    roundsBox.innerHTML=order.map(function(k,i){
+      return '<details class="round"'+(i===0?' open':'')+'><summary><span>'+
+        esc(/^\d+$/.test(k)?'Matchday '+k:k)+'</span></summary><div class="matches-grid">'+
+        groups[k].map(function(r){
+          var played=r.home_score!=null&&r.away_score!=null;
+          return '<div class="match"><span class="team"><span class="notranslate">'+
+            esc(r.home_club)+'</span></span><span class="score">'+
+            (played?r.home_score+'–'+r.away_score:'vs')+'</span>'+
+            '<span class="team away"><span class="notranslate">'+esc(r.away_club)+'</span></span>'+
+            (r.is_manual_result?'<span class="tag">Manual result by admin</span>':'')+'</div>';
+        }).join('')+'</div></details>';
+    }).join('');
+    if(window.__vpclHydrateLogos)window.__vpclHydrateLogos();
+  }).catch(function(){
+    tableBox.innerHTML='<p class="note">Season VII standings are being activated on this website.</p>';
+    roundsBox.innerHTML='<p class="note">Season VII matchdays are being activated on this website.</p>';
+  });
 }
 var TOURNAMENTS=[
   {id:'supercopa',name:'Supercopa VPCL',tier:'Main competition · Supercopa VPCL',
@@ -2311,7 +2386,8 @@ var TOURNAMENTS=[
        s.key=s.key+'-'+target.split(' ')[1].toLowerCase();
        s.label=s.label+' · '+target; s.short=s.roman+' · '+target; return s;}))},
   {id:'copa',name:'Copa VPCL',tier:'Main competition · Copa VPCL',
-   seasons:[{key:'vi',roman:'VI',label:'Season VI',short:'VI',current:true,cancelled:true,
+   seasons:[{key:'vii',roman:'VII',label:'Season VII',short:'VII',current:true,upcoming:true,teams:[],tables:[],rounds:[]},
+     {key:'vi',roman:'VI',label:'Season VI',short:'VI',cancelled:true,
      note:'Historical note: the Copa VPCL was not played in Season VI. Choose an earlier edition to see its history.',
      teams:[],tables:[],rounds:[]}]
      .concat(archiveSeasons(['Copa VPCL']))},
@@ -2379,10 +2455,14 @@ function renderCompetition(kind,comp,seasonKey){
   var html='<p class="crumbs"><a href="#spain">← VPCL Spain</a> / '+esc(name)+' / '+esc(s.label)+'</p>'+
     '<div class="hero" style="padding-top:18px">'+
     '<p class="eyebrow">'+esc(tier)+' · '+esc(s.label)+(s.seasonNote?' · '+esc(s.seasonNote):'')+
-    (s.current&&comp.clubs?' · '+comp.clubs+' clubs':'')+
-    (s.current&&comp.finished?' · League finished':'')+'</p>'+
+    (s.key==='vi'&&comp.clubs?' · '+comp.clubs+' clubs':'')+
+    (s.key==='vi'&&comp.finished?' · League finished':'')+'</p>'+
     '<h1>'+esc(name)+'<em>.</em></h1>';
-  if(kind==='division'&&s.current){
+  if(s.upcoming){
+    html+='<p class="sub">Season VII starts on <b style="color:#fff">18 January 2027</b>. '+
+      'Standings and individual statistics sit together at the top; every matchday '+
+      'goes below, all through this website with EA results reported automatically.</p>';
+  }else if(kind==='division'&&s.key==='vi'){
     var total=comp.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     html+='<p class="sub">'+(comp.finished?'Champion':'Leader')+': <b style="color:#fff">'+esc(comp.leader)+'</b> with '+comp.leaderPts+
       ' points. The full standings and every matchday ('+total+' matches), according to EAFC Stats (final standings).</p>'+
@@ -2397,7 +2477,17 @@ function renderCompetition(kind,comp,seasonKey){
   html+='</div>'+seasonBar(base,seasons,s.key);
   if(s.cancelled){
     html+='<p class="note">'+esc(s.note)+'</p>';
-  }else if(kind==='division'&&s.current){
+  }else if(s.upcoming){
+    html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
+      '<p class="eyebrow">Standings · Season VII</p><h2 class="title">Table</h2>'+
+      '<div data-vii-table><p class="note">Loading Season VII standings…</p></div>'+
+      '<p class="note">Source: <b>VPCL website · EA match data</b>. Manual results '+
+      'entered by the admin win over EA.</p></section></aside>'+
+      playerStatsEmbedHTML('vii',name)+'</div>'+
+      '<section class="block matchdays-below" style="padding-top:8px">'+
+      '<p class="eyebrow">Matches · every matchday</p><h2 class="title">Matchday by <em>matchday</em></h2>'+
+      '<div data-vii-rounds><p class="note">Loading Season VII matchdays…</p></div></section>';
+  }else if(kind==='division'&&s.key==='vi'){
     var d=comp;
     var totalMatches=d.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     var totalGoals=d.table.reduce(function(a,t){return a+t[5];},0);
@@ -2420,15 +2510,15 @@ function renderCompetition(kind,comp,seasonKey){
       '<span><i class="lg-default"></i>Default</span></div>'+
       '<p class="note">Divisions have <b>14 clubs</b>; if 15 appear in the table, a club dropped out (default) and a replacement came in during the season.</p>'+
       ''+
-      '</section></aside>';
-    html+='<section class="block" style="padding-top:8px">'+
+      '</section></aside>'+playerStatsEmbedHTML('vi',name)+'</div>';
+    html+='<section class="block matchdays-below" style="padding-top:8px">'+
       '<p class="eyebrow">Matches · every matchday</p><h2 class="title">Matchday by <em>matchday</em></h2>'+
       toolbarHTML(d.table.map(function(t){return t[0];}),d.rounds)+roundsHTML(d.rounds,3)+
-      (d.extra?'<p class="note">'+esc(d.extra)+'</p>':'')+'</section></div>';
+      (d.extra?'<p class="note">'+esc(d.extra)+'</p>':'')+'</section>';
   }else{
     html+=seasonStats(s);
     if(s.note)html+='<p class="note">'+esc(s.note)+'</p>';
-    var roundsSection='<section class="block" style="padding-top:8px">'+
+    var roundsSection='<section class="block matchdays-below" style="padding-top:8px">'+
       '<p class="eyebrow">Matches · '+(s.isLeague?'every matchday':'every round')+'</p>'+
       '<h2 class="title">'+(s.isLeague?'Matchday by <em>matchday</em>':'Round by <em>round</em>')+'</h2>'+
       toolbarHTML(s.teams.slice().sort(),s.rounds,s.isLeague?'matchdays':'rounds')+
@@ -2438,11 +2528,18 @@ function renderCompetition(kind,comp,seasonKey){
         '<p class="eyebrow">Final standings · '+esc(s.label)+'</p><h2 class="title">Table</h2>'+
         archiveTablesHTML(s)+pointSanctionsHTML(comp,s)+
         ''+
-        '</section></aside>'+roundsSection+'</div>';
+        '</section></aside>'+playerStatsEmbedHTML(s.key,name)+'</div>'+roundsSection;
     }else{
       if(s.tables.length){
-        html+='<section class="block" style="padding-top:8px"><p class="eyebrow">Group stage</p>'+
-          '<h2 class="title">Groups</h2>'+archiveTablesHTML(s)+'</section>';
+        html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
+          '<p class="eyebrow">Group stage</p><h2 class="title">Groups</h2>'+
+          archiveTablesHTML(s)+'</section></aside>'+
+          (comp.id==='copa'?playerStatsEmbedHTML(s.key,name):'')+'</div>';
+      }else if(comp.id==='copa'){
+        html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
+          '<p class="eyebrow">Standings · '+esc(s.label)+'</p><h2 class="title">Table</h2>'+
+          '<p class="note">Knockout competition: no league standings.</p></section></aside>'+
+          playerStatsEmbedHTML(s.key,name)+'</div>';
       }
       html+=roundsSection;
     }
@@ -2453,12 +2550,22 @@ function renderCompetition(kind,comp,seasonKey){
     DIVISIONS.map(function(d){return '<a class="btn small'+(kind==='division'&&d.id===comp.id?'':' ghost')+'" href="#division/'+d.id+'/vi">'+esc(d.tier)+' · '+esc(d.name)+'</a>';}).join('')+
     '<a class="btn small ghost" href="#player-stats/'+s.key+'/'+encodeURIComponent(name)+'">Player statistics · '+esc(name)+' · '+esc(s.label)+'</a>'+
     '<a class="btn small ghost" href="#spain">← VPCL Spain</a></div>'+
-    '<p class="note">Data taken from '+(s.source?'<b>'+esc(s.source)+'</b>':(s.archive?'<b>TransferPlay</b>, official platform for Seasons I–V':'<b>EAFC Stats</b>, official platform from Season VI'))+
+    '<p class="note">Data taken from '+(s.source?'<b>'+esc(s.source)+'</b>':(s.upcoming?'<b>VPCL website · EA match data</b>, Season VII through this website':(s.archive?'<b>TransferPlay</b>, official platform for Seasons I–V':'<b>EAFC Stats</b>, official platform, Season VI')))+
     ' · '+esc(s.label)+'.</p></section>';
   var root=document.getElementById('division-root');
   root.innerHTML=html;
   ACTIVE_LOGOS=null;
   if(!s.cancelled)wireToolbar(root);
+  wirePlayerStatsEmbeds(root);
+  if(!window.VPCL_PLAYER_STATS){
+    var embedTries=0;
+    var embedTimer=setInterval(function(){
+      embedTries++;
+      if(window.VPCL_PLAYER_STATS||embedTries>40){clearInterval(embedTimer);
+        if(window.VPCL_PLAYER_STATS)wirePlayerStatsEmbeds(root);}
+    },250);
+  }
+  if(s.upcoming)loadViiDivision(root,name);
 }
 function fmtDate(iso){
   if(!iso)return '';
@@ -3263,7 +3370,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261225-automatic-awards" defer></script>
-<script src="player-stats.js?v=20261225-public-player-stats" defer></script>
+<script src="player-stats.js?v=20261225-division-layout" defer></script>
 <script src="award-registry.js?v=20261225-award-registry" defer></script>
 <script src="analytics.js?v=20261224-analytics" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>

@@ -555,6 +555,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .stat b.champname{display:flex;align-items:center;gap:10px}
 .stat b.champname .crest{width:40px;height:40px;border-radius:10px}
 .stat .champpoints{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1;margin-top:6px}
+.stat .champpoints .ptslabel{font-size:12.5px;font-weight:400;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:6px;vertical-align:baseline}
 .hist-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .hist-tools input{flex:1;min-width:200px;background:var(--panel2);color:var(--text);border:1px solid var(--line);
   border-radius:10px;padding:11px 13px;font:600 15px system-ui,sans-serif}
@@ -2505,7 +2506,7 @@ function renderCompetition(kind,comp,seasonKey){
     var d=comp;
     var totalMatches=d.rounds.reduce(function(a,r){return a+r.matches.length;},0);
     html+='<div class="stats"><div class="stat"><b class="champname">'+crestImg(d.leader)+'<span>'+esc(d.leader)+'</span></b><span>'+
-      (d.finished?'Champions':'Leader')+'</span><b class="champpoints">pts '+d.leaderPts+'</b></div>'+
+      (d.finished?'Champions':'Leader')+'</span><b class="champpoints"><span class="ptslabel">pts</span>'+d.leaderPts+'</b></div>'+
       '<div class="stat"><b>'+d.clubs+'</b><span>Clubs</span></div>'+
       '<div class="stat"><b>'+totalMatches+'</b><span>Matches</span></div></div>';
     html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+

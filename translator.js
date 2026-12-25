@@ -18,6 +18,68 @@ current=BASE;
    German (de-CH). */
 var GT={ch:'de'};function gt(l){return GT[l]||l;}
 
+/* Controlled sports labels. Google Translate renders the ambiguous
+   "Honours"/"Competitions" as honours/contests in some languages, so these
+   four labels are never left to it: every offered language has its exact
+   sporting equivalent here (es: Palmarés / Competiciones /
+   Subcompeticiones), and tagged elements are marked notranslate. */
+var LABEL_KEYS=['honours','competitions','subcompetitions','mainCompetitions'];
+var LABELS={
+en:['Honours','Competitions','Sub-competitions','Main competitions'],
+es:['Palmarés','Competiciones','Subcompeticiones','Competiciones principales'],
+ca:['Palmarès','Competicions','Subcompeticions','Competicions principals'],
+eu:['Palmaresa','Lehiaketak','Azpilehiaketak','Lehiaketa nagusiak'],
+gl:['Palmarés','Competicións','Subcompeticións','Competicións principais'],
+it:['Palmarès','Competizioni','Competizioni secondarie','Competizioni principali'],
+fr:['Palmarès','Compétitions','Sous-compétitions','Compétitions principales'],
+pt:['Palmarés','Competições','Subcompetições','Competições principais'],
+de:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe'],
+ch:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe'],
+nl:['Erelijst','Competities','Subcompetities','Hoofdcompetities'],
+lb:['Palmarès','Kompetitiounen','Ënnerkompetitiounen','Haaptkompetitiounen'],
+ga:['Onóracha','Comórtais','Fo-chomórtais','Príomhchomórtais'],
+cy:['Anrhydeddau','Cystadlaethau','Is-gystadlaethau','Prif gystadlaethau'],
+da:['Titler','Turneringer','Underturneringer','Hovedturneringer'],
+sv:['Meriter','Tävlingar','Undertävlingar','Huvudtävlingar'],
+no:['Meritter','Konkurranser','Underkonkurranser','Hovedkonkurranser'],
+fi:['Saavutukset','Kilpailut','Alakilpailut','Pääkilpailut'],
+is:['Afrek','Keppnir','Undirkeppnir','Aðalkeppnir'],
+et:['Tiitlid','Võistlused','Alamvõistlused','Põhivõistlused'],
+lv:['Tituli','Sacensības','Apakšsacensības','Galvenās sacensības'],
+lt:['Titulai','Varžybos','Antrinės varžybos','Pagrindinės varžybos'],
+pl:['Sukcesy','Rozgrywki','Rozgrywki podrzędne','Główne rozgrywki'],
+cs:['Úspěchy','Soutěže','Podsoutěže','Hlavní soutěže'],
+sk:['Úspechy','Súťaže','Podsúťaže','Hlavné súťaže'],
+sl:['Lovorike','Tekmovanja','Podtekmovanja','Glavna tekmovanja'],
+hr:['Trofeji','Natjecanja','Podnatjecanja','Glavna natjecanja'],
+bs:['Trofeji','Takmičenja','Podtakmičenja','Glavna takmičenja'],
+sr:['Трофеји','Такмичења','Подтакмичења','Главна такмичења'],
+sq:['Trofe','Garat','Nën-garat','Garat kryesore'],
+mk:['Трофеи','Натпреварувања','Поднатпреварувања','Главни натпреварувања'],
+bg:['Трофеи','Състезания','Подсъстезания','Основни състезания'],
+ro:['Palmares','Competiții','Subcompetiții','Competiții principale'],
+hu:['Trófeák','Versenyek','Alversenyek','Főversenyek'],
+el:['Τίτλοι','Διοργανώσεις','Υποδιοργανώσεις','Κύριες διοργανώσεις'],
+mt:['Unuri','Kompetizzjonijiet','Subkompetizzjonijiet','Kompetizzjonijiet ewlenin'],
+tr:['Başarılar','Müsabakalar','Alt müsabakalar','Ana müsabakalar'],
+uk:['Трофеї','Змагання','Підзмагання','Основні змагання'],
+ru:['Трофеи','Соревнования','Подсоревнования','Основные соревнования'],
+be:['Трафеі','Спаборніцтвы','Падспаборніцтвы','Асноўныя спаборніцтвы'],
+hy:['Գավաթներ','Մրցումներ','Ենթամրցումներ','Հիմնական մրցումներ'],
+ka:['ტიტულები','შეჯიბრებები','ქვეშეჯიბრებები','ძირითადი შეჯიბრებები'],
+az:['Kuboklar','Yarışlar','Alt yarışlar','Əsas yarışlar']};
+function applyLabels(){
+  var vals=LABELS[current]||LABELS.en;
+  document.querySelectorAll('[data-vpcl-label]').forEach(function(el){
+    var i=LABEL_KEYS.indexOf(el.getAttribute('data-vpcl-label'));
+    if(i<0)return;
+    el.classList.add('notranslate');el.setAttribute('translate','no');
+    if(el.textContent!==vals[i])el.textContent=vals[i];
+    if(el.hasAttribute('data-vpcl-label-aria'))el.setAttribute('aria-label',vals[i]);
+  });
+}
+window.vpclApplyLabels=applyLabels;
+
 /* Page translation only: kill Google's word popup/tooltip and highlight,
    so hovering or tapping a translated word shows nothing. */
 var style=document.createElement('style');
@@ -126,6 +188,7 @@ function wrapNames(root){
 var protecting=false;
 function protect(){if(protecting)return;protecting=true;
   try{
+    applyLabels();
     document.querySelectorAll(
       '.ea-id,.clubchip,.langsel,a[href^="#club/"],a[href^="#player/"]'
       ).forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});
@@ -207,5 +270,5 @@ var saved=stored(),initial;
 if(saved){initial=saved;}
 else if(window.matchMedia&&window.matchMedia('(max-width:820px)').matches){initial=mobileLocationLang();}
 else{initial=deviceLang();}
-setLang(initial,false);
+setLang(initial,false);applyLabels();
 })();

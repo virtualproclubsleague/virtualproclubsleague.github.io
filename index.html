@@ -696,7 +696,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
       <p class="sub">Registration is open for <b style="color:#fff">Season VII</b>: it starts on <b style="color:#fff">18 January 2027</b>, with matchdays <b style="color:#fff">Monday to Wednesday at 22:20 CET</b>, and free registration until 15 January 2027. Below, the Season VI standings and history.
       Open your division to see <b style="color:#fff">the full standings</b> and every matchday.</p>
       <p class="updated">Season VII from 18 January 2027 · Season VI and Seasons I–VI history on EAFC Stats</p>
-      <div class="cta" style="margin-bottom:22px"><a class="btn small" href="#spain/normativa">Regulations v2.1</a><a class="btn small ghost" href="#spain/comunicados">Official statements</a><a class="btn small ghost" href="#spain/historico">History with crests</a></div>
+      <div class="cta" style="margin-bottom:22px"><a class="btn small" href="#spain/normativa">Regulations v2.1</a><a class="btn small ghost" href="#spain/comunicados">Official statements</a></div>
     </div>
 
     <section class="block">
@@ -711,7 +711,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     </section>
 
     <section class="block">
-      <p class="eyebrow">Main competitions</p>
+      <p class="eyebrow" data-vpcl-label="mainCompetitions">Main competitions</p>
       <h2 class="title">Copa and <em>Supercopa</em></h2>
       <p class="intro">VPCL Spain's main competitions are only the <b>five divisions</b> above, the <b>Copa VPCL</b> and the <b>Supercopa VPCL</b>; no others. Open each one and choose a season: its rounds, champion and stats load.</p>
       <div class="tourneygrid">
@@ -727,7 +727,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     </section>
 
     <section class="block">
-      <p class="eyebrow">Sub-competitions</p>
+      <p class="eyebrow" data-vpcl-label="subcompetitions">Sub-competitions</p>
       <h2 class="title">Play-offs, qualifying league and <em>VPCL Tournament</em></h2>
       <p class="intro">They are kept with their full history, but separate from the main competitions: they do not count as a main title. The <b>VPCL Tournament</b> was a collaborative tournament with <b>Heaver League</b>, an Italian league.</p>
       <div class="tourneygrid">
@@ -748,15 +748,15 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
     <section class="block" id="spain-historico">
       <p class="eyebrow">VPCL History · Seasons I–VI</p>
-      <h2 class="title">History with <em>crests</em></h2>
-      <p class="intro">Every club with <b>its own crest</b>: Seasons I–V from <b>TransferPlay</b>,
+      <h2 class="title">Seasons <em>I–VI</em></h2>
+      <p class="intro">Seasons I–V from <b>TransferPlay</b>,
       the official platform for those seasons, and Season VI from <b>EAFC Stats</b>.
       Inside each division and tournament, when you choose a season, the standings and matches
       show the crest each club had in that competition.</p>
-      <h3 class="subhead">Honours · Winners I–VI</h3>
+      <h3 class="subhead"><span data-vpcl-label="honours">Honours</span> · Winners I–VI</h3>
       <div class="tabs" role="group" aria-label="Competitions or sub-competitions" style="margin-bottom:14px">
-        <button class="tabbtn on" type="button" data-palmares="main" aria-pressed="true">Competitions</button>
-        <button class="tabbtn" type="button" data-palmares="sub" aria-pressed="false">Sub-competitions</button>
+        <button class="tabbtn on" type="button" data-palmares="main" aria-pressed="true" data-vpcl-label="competitions">Competitions</button>
+        <button class="tabbtn" type="button" data-palmares="sub" aria-pressed="false" data-vpcl-label="subcompetitions">Sub-competitions</button>
       </div>
       <p class="intro" id="palmares-intro-main">Only the five divisions, the Copa VPCL and the Supercopa VPCL. Only these winners count as <b>titles</b> in the honours list; no other competition is a main one.</p>
       <p class="intro" id="palmares-intro-sub" hidden>Promotion play-offs, the qualifying league and the VPCL Tournament — a collaborative tournament with Heaver League, an Italian league. They are highlighted separately: <b>they do not count as a title</b> in a main competition.</p>
@@ -1990,7 +1990,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
       pack.done=true;pack.loading=false;hydrate();
       document.dispatchEvent(new Event(pack.event));
       /* A club/division view rendered before historic crests arrived
-         re-renders once so crest history is complete. */
+         re-renders once so club history is complete. */
       if(name==='historico'&&/^#(club|division|torneo|archivo)\//.test(location.hash)&&window.vpclRoute)window.vpclRoute();
     };
     el.onerror=function(){pack.loading=false;};
@@ -2121,7 +2121,7 @@ function crestKey(name){
     .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 }
 /* Merged clubs (2026-12-24): canonical name -> crest-map spellings, so
-   honours/crest history stay merged (Ave Fénix = Aurum Gold, etc.). */
+   honours and history stay merged (Ave Fénix = Aurum Gold, etc.). */
 var CREST_ALIASES={'ave fenix':['AVE  FENIX  FC','Ave Fénix FC'],'aurum gold':[],'black hawks fc':['Black Hawks'],'black hawks':['Black Hawks FC'],'golden lions fc':['Golden Lions','GoldenLions FC'],'golden lions':['Golden Lions FC','GoldenLions FC'],'singuerlin cp':['SINGUERLIN CF'],'troit1a lgf':['TROIT1A LGF','TroiT1 FC','Troit1 FC'],'nothingan prisa':['Nothingam Prisas','Notinghan Prisa'],'notinghan prisa':['Nothingam Prisas'],'moon wolf esports':['Moon Wolf'],'canateam esports':['Canateam','Canateam eSports'],'r c recreativo esports':['RC Recreativo H','R.C Recreativo eSports'],'black owls fc':['Blacks Owls FC'],'vozka juniors cf':['VOZKA JUNIOR CF'],'vpcl default':['Default','VPCL Defualt','-'],'chile eu':['Chile'],'chile':['Chile EU']};
 function crestLookup(map,name){
   if(!map)return '';
@@ -3255,8 +3255,8 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>window.VPCL_TURNSTILE_SITEKEY="0x4AAAAAAG5IrQG8eVA7Slv6";window.VPCL_SUPABASE={url:"https://zlekvukjmjuxslxpacio.supabase.co",anonKey:"sb_publishable_vjV4C0tUzILyRgeBv4Kc6Q_qMmapdkz"};</script>
 <script src="player-bots.js?v=20261221-bots" defer></script>
 <script src="players.js?v=20261223-bots-stats" defer></script>
-<script src="clubs.js?v=20261225-club-socials" defer></script>
-<script src="player-profile.js?v=20261224-mantenimiento" defer></script>
+<script src="clubs.js?v=20261225-sin-escudos" defer></script>
+<script src="player-profile.js?v=20261225-palmares" defer></script>
 <script src="auth.js?v=20261225-manager-view-socials-eaid" defer></script>
 <script src="ea-live.js?v=20261225-manual-results" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
@@ -3402,6 +3402,6 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
   window.addEventListener('hashchange',close);
 })();
 </script>
-<script src="translator.js?v=20261224-equipos"></script>
+<script src="translator.js?v=20261225-palmares"></script>
 </body>
 </html>

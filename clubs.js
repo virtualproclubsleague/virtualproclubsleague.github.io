@@ -1,4 +1,4 @@
-/* Club profiles: intro/ELO, players with C/MG roles, honours, crest history and progress. */
+/* Club profiles: intro/ELO, players with C/MG roles, honours and progress. */
 (function(){
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();}
@@ -249,70 +249,6 @@
   return '<span class="club-trophy-wrap"><img class="club-trophy" data-trophy-key="'+key+'"'+(src?' src="'+src+'"':'')+' alt="Trofeo '+esc(comp)+'" loading="lazy" decoding="async">'+
    (playoff?'<span class="club-trophy-arrow" aria-hidden="true">⬆</span>':'')+'</span>';
  }
- function crestHistoryFor(club){
-  /* One card per crest variant: the same crest used in several competitions
-     or seasons is grouped, labelled month/year from when it first appears
-     in VPCL until it changes, or "actualidad" if it is the current crest. */
-  var variants={},order=[];
-  function add(season,src,start,end,current){
-   if(!src)return;
-   var v=variants[src];
-   if(!v){v=variants[src]={src:src,start:start||'',end:end||'',current:false,seasons:[]};order.push(v);}
-   if(start&&(!v.start||start<v.start))v.start=start;
-   if(end&&(!v.end||end>v.end))v.end=end;
-   if(current)v.current=true;
-   if(season&&v.seasons.indexOf(season)<0)v.seasons.push(season);
-  }
-  (window.ARCHIVE||[]).forEach(function(a){
-   var idx=-1;
-   (a.teams||[]).forEach(function(t,i){if(sameClub(t,club.name))idx=i;});
-   if(idx<0)return;
-   var logos=(window.HIST_LOGOS||{})[a.comp+'|'+a.season]||{};
-   var src=window.crestLookup?(window.crestLookup(logos,club.name)||window.crestLookup(logos,a.teams[idx])):'';
-   if(!src)return;
-   var dates=[];
-   (a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
-    if(/^\d{4}-\d{2}-\d{2}/.test(m[0]||'')&&(m[1]===idx||m[3]===idx))dates.push(m[0].slice(0,7));
-   });});
-   if(!dates.length)(a.rounds||[]).forEach(function(r){(r.matches||[]).forEach(function(m){
-    if(/^\d{4}-\d{2}-\d{2}/.test(m[0]||''))dates.push(m[0].slice(0,7));
-   });});
-   dates.sort();
-   add(a.season,src,dates[0]||'',dates[dates.length-1]||'',false);
-  });
-  var months={ene:'01',feb:'02',mar:'03',abr:'04',may:'05',jun:'06',jul:'07',ago:'08',sep:'09',oct:'10',nov:'11',dic:'12'};
-  var viDates=[];
-  (club.division.rounds||[]).forEach(function(r){
-   var m=/(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/.exec(r.date||'');
-   if(!m)return;
-   if((r.matches||[]).some(function(x){return sameClub(x[0],club.name)||sameClub(x[2],club.name);}))viDates.push('2026-'+months[m[1]]);
-  });
-  viDates.sort();
-  if(club.current&&canonical(club.name)==='ave fenix'){
-   /* Didac confirmed 2026-12-24: Aurum Gold name/crest only in Season VI;
-      Ave Fénix is back to its first crest from December 2026. */
-   add('Temporada VI',window.crestSrc?window.crestSrc('Aurum Gold'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
-   add('',window.crestSrc?window.crestSrc('Ave Fénix'):'','2026-12','',true);
-  }else if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
-  var names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function monthYear(ym){
-   var p=/^(\d{4})-(\d{2})$/.exec(ym||'');
-   return p?names[+p[2]-1]+' '+p[1]:'';
-  }
-  order.forEach(function(v){
-   v.seasons.sort(function(a,b){return seasonOrder(a)-seasonOrder(b);});
-   var from=monthYear(v.start),to=v.current?'present':monthYear(v.end);
-   v.period=from&&to&&from!==to?from+' – '+to:(from||to||v.seasons.join(' · '));
-  });
-  if(canonical(club.name)==='ave fenix')order.forEach(function(v){
-   if(v.current)v.period=(v.start&&v.start<'2026-12'?monthYear(v.start)+' – '+monthYear(v.end)+' · ':'')+'Dec 2026 – present';
-   else if(v.seasons.indexOf('Temporada VI')>=0)v.period='Oct 2026 – Dec 2026';
-  });
-  /* Current crest first, then older crests going down. */
-  return order.sort(function(a,b){
-   return (b.current?1:0)-(a.current?1:0)||(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.start||'').localeCompare(a.start||'');
-  });
- }
  function progressFor(club){
   var rows=[];
   (window.ARCHIVE||[]).forEach(function(a){
@@ -538,9 +474,8 @@
    '.club-tabs{position:sticky;top:0;z-index:5;background:rgba(8,8,14,.94);padding:14px 0;border-bottom:1px solid var(--line)}'+
    '.club-role{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font:900 11px system-ui,sans-serif;vertical-align:2px}'+
    '.club-default{display:inline-flex;align-items:center;background:#5a5a69;color:#fff;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-founder{display:inline-flex;align-items:center;background:#ffd21f;color:#000;border:2px solid #000;border-radius:999px;padding:5px 12px;font:900 12px system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;white-space:nowrap}.club-role-c{background:#ffd21f;color:#111}.club-role-mg{background:#fff;color:#111;border:1px solid #ddd}'+
-   '.club-honours,.club-crests,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
+   '.club-honours,.club-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}'+
    '.club-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.club-card b{font-size:20px}.club-card span{display:block;color:var(--muted);margin-top:6px}'+
-   '.club-crest-card{text-align:center}.club-crest-card img{width:112px;height:112px;object-fit:contain;margin:8px auto 14px;display:block}'+
    '.club-honour-card{text-align:center}.club-trophy-wrap{position:relative;display:block}.club-trophy{height:170px;width:auto;max-width:100%;object-fit:contain;display:block;margin:2px auto 12px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}.club-trophy-arrow{position:absolute;top:2px;right:12%;width:42px;height:42px;border-radius:50%;background:#35d46a;color:#07130b;font:900 24px/42px system-ui,sans-serif}'+
    '.club-honour-playoff{border:2px solid #35d46a;background:linear-gradient(160deg,rgba(53,212,106,.20),var(--panel) 55%);box-shadow:0 0 0 1px rgba(53,212,106,.35),0 12px 32px rgba(53,212,106,.14)}'+
    '.club-trophy-copa{filter:drop-shadow(0 0 14px rgba(255,0,95,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.6))}'+
@@ -623,7 +558,7 @@
   var root=document.getElementById('club-root'); if(!root)return false;
   var club=findClub(key);
   if(!club){root.innerHTML='<section class="block"><h1>Club not found</h1><p><a href="#rankings">View clubs</a></p></section>';return true;}
-  var r=club.row,squad=squadFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
+  var r=club.row,squad=squadFor(club),titles=titlesFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
   var eaClubId=squad.length?squad[0].eaClubId:'';
   var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);
   var assignedRoles=squad.reduce(function(n,b){return n+rolesFor(club,b).length;},0);
@@ -655,19 +590,16 @@
   playersHTML+='</section>';
 
   var promotions=promotionsFor(club);
-  var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">VPCL honours · Spain</p><h2 class="title">'+titles.length+(titles.length===1?' title':' titles')+'</h2>'+
-   (titles.length?'<h3 class="subhead">Main competitions</h3><div class="club-honours">'+
+  var honoursHTML='<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">VPCL <span data-vpcl-label="honours">Honours</span> · Spain</p><h2 class="title">'+titles.length+(titles.length===1?' title':' titles')+'</h2>'+
+   (titles.length?'<h3 class="subhead" data-vpcl-label="mainCompetitions">Main competitions</h3><div class="club-honours">'+
      groupedTitles(titles).map(function(t,i){return '<article class="club-card club-honour-card">'+trophyImg(t.comp,false)+'<b>'+esc(compEn(t.comp))+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>Champion · '+esc(seasonEn(t.seasons.join(' · ')))+'</span></article>';}).join('')+
     '</div>':'')+
-   (promotions.length?'<h3 class="subhead">Sub-competitions</h3><div class="club-honours">'+
+   (promotions.length?'<h3 class="subhead" data-vpcl-label="subcompetitions">Sub-competitions</h3><div class="club-honours">'+
      groupedTitles(promotions).map(function(t,i){var clas=t.kind==='clasificatoria',tour=t.kind==='tournament';return '<article class="club-card club-honour-card club-honour-playoff"><span class="club-playoff-badge">'+(clas?'Champion':(tour?'Sub-competition won':'⬆ Promotion won'))+'</span>'+trophyImg(t.comp,!clas&&!tour)+'<b>'+esc(compEn(t.comp))+(t.seasons.length>1?' ×'+t.seasons.length:'')+'</b><span>'+(clas?'Liga clasificatoria · campeón':(tour?'Torneo colaborativo con Heaver League (liga italiana) · ganador':'Play-off de ascenso ganado'))+' · '+esc(seasonEn(t.seasons.join(' · ')))+'</span></article>';}).join('')+
     '</div>':'')+
    ((!titles.length&&!promotions.length)?'<p class="note">This club has no titles or sub-competitions won in VPCL Spain yet.</p>':'')+
    (promotions.length?'<p class="note">Sub-competitions (promotion play-offs, Qualifying League and VPCL Tournament with Heaver League) are highlighted in green; they do not count as main competition titles. Only the five divisions, Copa VPCL and Supercopa VPCL count.</p>':'')+'</section>';
 
-  var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow">Crest history</p><h2 class="title">Crests in VPCL</h2>'+
-   (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="'+esc(club.name)+' crest · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'+
-   '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
 
   var standings=standingsFor(club);
   /* Progress, by season, all managed by ONE season dropdown (no selector
@@ -723,17 +655,16 @@
    '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" title="Default club in Season VI">DEFAULT</span>':'')+'</h1>'+
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
-   (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
+   (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours and history are merged in this profile.</p>':'')+
    '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p><div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
    '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isDefaultClub(club)?'<p class="note">Default club in Season VI: no squad or bots pending.</p>':'<p class="note">EA Clubs squad still to load.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Matches',r[1]],['Wins',r[2]],['Draws',r[3]],['Losses',r[4]],['GF',r[5]],['GA',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Season VI':esc(seasonEn(club.latestSeason||'history')))+'</span></div>';}).join('')+'</div>'+
    '<div class="tabs club-tabs" role="tablist" aria-label="Club profile">'+
    '<button class="tabbtn on" type="button" role="tab" aria-selected="true" data-club-tab="players">Players</button>'+
-   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours">Honours</button>'+
-   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="crests">Crests</button>'+
+   '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours" data-vpcl-label="honours">Honours</button>'+
    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="progress">Progress</button></div>'+
-   playersHTML+honoursHTML+crestsHTML+progressHTML;
+   playersHTML+honoursHTML+progressHTML;
 
   root.querySelectorAll('[data-club-tab]').forEach(function(button){
    button.addEventListener('click',function(){

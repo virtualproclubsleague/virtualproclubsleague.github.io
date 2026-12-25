@@ -7,7 +7,7 @@ html = urllib.request.urlopen(base, timeout=30).read().decode('utf-8', 'replace'
 checks = {
  'home': 'Virtual Pro Clubs League', 'spain': 'view-spain', 'italy': 'view-italy',
  'competitions': 'view-competitions', 'calendar': 'view-calendar',
- 'register': 'view-register', 'elo': 'view-elo', 'admin': 'view-admin',
+ 'register': 'view-register', 'elo': 'data-nav="rankings"', 'admin': 'view-admin',
  'profile': 'view-profile', 'news': 'view-news', 'shop': 'view-shop',
  'transparency': 'view-transparency', 'contact': 'view-contact',
  'privacy': 'view-privacy', 'terms': 'view-terms',

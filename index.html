@@ -121,9 +121,9 @@ nav.main a.on{color:#16000a;background:var(--pink)}
 .country ul{list-style:none;margin:0 0 20px;padding:0;color:#d8d8e6;font-size:14.5px;line-height:2}
 .country li::before{content:"— ";color:var(--pink);font-weight:800}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:16px;
+.stats{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;border:1px solid var(--line);border-radius:16px;
   overflow:hidden;margin:22px 0}
-.stat{padding:18px 22px;border-right:1px solid var(--line);background:var(--panel)}
+.stat{padding:18px 22px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;justify-content:center;min-height:104px}
 .stat:last-child{border-right:0}
 .stat b{display:block;font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1}
 .stat span{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
@@ -2503,12 +2503,11 @@ function renderCompetition(kind,comp,seasonKey){
   }else if(kind==='division'&&s.key==='vi'){
     var d=comp;
     var totalMatches=d.rounds.reduce(function(a,r){return a+r.matches.length;},0);
-    var totalGoals=d.table.reduce(function(a,t){return a+t[5];},0);
     html+='<div class="stats"><div class="stat"><b class="champname">'+crestImg(d.leader)+'<span>'+esc(d.leader)+'</span></b><span>'+
-      (d.finished?'Champion':'Leader')+' · '+d.leaderPts+' pts</span></div>'+
+      (d.finished?'Champions':'Leader')+'</span></div>'+
       '<div class="stat"><b>'+d.clubs+'</b><span>Clubs</span></div>'+
       '<div class="stat"><b>'+totalMatches+'</b><span>Matches</span></div>'+
-      '<div class="stat"><b>'+totalGoals+'</b><span>Goals recorded</span></div></div>';
+      '<div class="stat"><b>'+d.leaderPts+'</b><span>Points</span></div></div>';
     html+='<div class="divlayout"><aside><section class="block" style="padding-top:8px">'+
       '<p class="eyebrow">Final standings · Season VI</p><h2 class="title">Table</h2>'+
       tableHTML(d.table, d.id==='national-league'?{'Clan Mendoza':'(−3)'}:null,

@@ -201,9 +201,16 @@
     if (!state.viRankings) return null;
     var r = state.viRankings[canonicalCompetition(division)];
     if (!r) return null;
+    var min = canonicalCompetition(division) === 'National League' ? 6 : 9;
+    var rating = (r.rating || []).slice().sort(function (a, b) {
+      var ea = num(a.matches) >= min ? 0 : 1;
+      var eb = num(b.matches) >= min ? 0 : 1;
+      return ea - eb || num(b.avg_rating) - num(a.avg_rating) ||
+        num(b.matches) - num(a.matches) || byEa(a, b);
+    });
     return { scorer: r.scorer || [], assistant: r.assistant || [],
-      goalkeeper: r.goalkeeper || [], mostMvp: [], rating: r.rating || [],
-      ratingMinimum: 0 };
+      goalkeeper: r.goalkeeper || [], mostMvp: [], rating: rating,
+      ratingMinimum: min };
   }
   function valueText(kind, a) {
     if (kind === 'scorer') return num(a.goals) + ' goals';
@@ -319,7 +326,7 @@
         state.season === 'vi' ? 'No MVP data in the EAFC Stats team export for Season VI; this list is not invented.' : empty) +
       listHTML('rating', 'Best rating',
         state.season === 'vi'
-          ? 'Average rating from EAFC Stats, all players in this division, then matches, goals and assists.'
+          ? 'Average rating from EAFC Stats. Players with at least ' + lead.ratingMinimum + ' matches in this division rank first; every player is still listed below.'
           : 'Average rating, minimum ' + lead.ratingMinimum +
             ' match(es) in this division, then goals and assists.',
         historical ? [] : lead.rating, empty) +

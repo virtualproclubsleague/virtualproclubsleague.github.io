@@ -54,3 +54,9 @@ $$);
 - Partidos VPCL = amistosos de club (`friendlyMatch`) por defecto; si una
   competición se juega en otro modo, cambiar el tipo en el fixture.
 - Club IDs cambian cada juego anual: reverificar al cambiar de EA FC.
+
+## Prueba en Temporada VII (decisión Didac, 2026-12-26)
+
+La prueba de partido real del reporte automático EA se hará durante la Temporada VII, junto a EAFC Stats, comparando ambos. No preparar amistoso previo. Pendiente de temporada, no fallo.
+
+Si la Temporada VII va bien, la Temporada VIII se usará ya solo con la web de VPCL (decisión Didac, 2026-12-26).

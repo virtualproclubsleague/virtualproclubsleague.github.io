@@ -908,7 +908,7 @@
         'troit1 fc':'TroiT1A LGF','troit1a':'TroiT1A LGF',
         'moon wolf':'Moon Wolf eSports','canateam':'Canateam Esports',
         'canateam esports esports':'Canateam Esports',
-        'axia esports':'Axia Esports','drakotitans':'Drakotitans CF',
+        'axia esports':'Axia Esports','drakotitans':'Helltitans CF','helltitans':'Helltitans CF','helltitans cf':'Helltitans CF',
         'malakito':'Malakito FC','venus':'Venus Esports',
         'vozka juniors':'Vozka Juniors CF','vozka junior cf':'Vozka Juniors CF',
         'chile':'Chile EU'}[key];

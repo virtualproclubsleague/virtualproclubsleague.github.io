@@ -152,7 +152,7 @@
     if (state.viRows !== null || state.viLoading) return;
     state.viLoading = true;
     var sc = document.createElement('script');
-    sc.src = 'season-vi-eafcstats-data.js?v=20261225-helltitans';
+    sc.src = 'season-vi-eafcstats-data.js?v=20261225-drakotitans-vi';
     var settled = false;
     function finish(rows) {
       if (settled) return;

@@ -8,7 +8,7 @@
  function compEn(x){return {'Liga clasificatoria':'Qualifying League','Play-off a Primera':'Promotion play-off to Premier','Play-off a Segunda':'Promotion play-off to Championship','Play-off a Championship':'Promotion play-off to Championship','Play-off a One':'Promotion play-off to One','Play-off a VPCL Two':'Promotion play-off to VPCL Two','Supercopa':'Supercopa VPCL','Histórico VPCL':'VPCL history'}[x]||x;}
  var aliases={'notinghan prisa':'nothingan prisa','nothingam prisas':'nothingan prisa','exile':'exile reapers','rikisimo':'rikisimo splash','chile':'chile eu','black hawks':'black hawks fc','nastel fc':'nastel','nyto esports':'nyto','rovella esports':'rovella','doom reapers tv':'doom reapers','singuerlin cf':'singuerlin cp','r c recreativo esports':'r c recreativo esports','rc recreativo h':'r c recreativo esports','canateam':'canateam esports','canateam esports':'canateam esports','canateam esports esports':'canateam esports','aurum gold':'ave fenix','gladiators evo':'purple gang','purple gang':'purple gang','aguilas doradas':'aguilas doradas','axia esports':'axia esports','bl4ck arrow':'bl4ck arrow','cordoba legends':'cordoba legends','drakotitans':'helltitans cf','drakotitans cf':'helltitans cf','helltitans':'helltitans cf','la perla turca':'la perla turca','malakito':'malakito fc','maldicion dacci':'maldicion dacci','venus':'venus esports','ave fenix fc':'ave fenix','golden lions':'golden lions fc','goldenlions fc':'golden lions fc','golden lions fc fc':'golden lions fc','blacks owls fc':'black owls fc','vozka junior cf':'vozka juniors cf','troit1 fc':'troit1a lgf','troit1a':'troit1a lgf','moon wolf':'moon wolf esports','default':'vpcl default','vpcl defualt':'vpcl default','aguilas doradas':'aguilas doradas'};
  var canonicalDisplay={'purple gang':'Purple Gang','aguilas doradas':'Águilas Doradas','axia esports':'Axia Esports','bl4ck arrow':'Bl4ck Arrow','cordoba legends':'Córdoba Legends','helltitans cf':'Helltitans CF','la perla turca':'La Perla Turca','malakito fc':'Malakito FC','maldicion dacci':'Maldición Dacci','venus esports':'Venus Esports','black hawks fc':'Black Hawks FC','chile eu':'Chile EU','ave fenix':'Ave Fénix','golden lions fc':'Golden Lions FC','singuerlin cp':'Singuerlin CP','troit1a lgf':'TroiT1A LGF','nothingan prisa':'Nothingan Prisa','moon wolf esports':'Moon Wolf eSports','canateam esports':'Canateam Esports','r c recreativo esports':'R.C Recreativo Esports','black owls fc':'Black Owls FC','vozka juniors cf':'Vozka Juniors CF','vpcl default':'VPCL Default'};
- function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';if(canonical(name)==='helltitans cf'&&seasonOrder(season)<=5)return 'Drakotitans CF';return name;}
+ function displayNameForSeason(name,season){if(canonical(name)==='chile eu'&&seasonOrder(season)<=3)return 'Chile';if(canonical(name)==='helltitans cf'&&seasonOrder(season)<=6)return 'Drakotitans CF';return name;}
  function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
     on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.
@@ -294,9 +294,9 @@
    add('Temporada VI',window.crestSrc?window.crestSrc('Aurum Gold'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
    add('',window.crestSrc?window.crestSrc('Ave Fénix'):'','2026-12','',true);
   }else if(club.current&&canonical(club.name)==='helltitans cf'){
-   /* Didac 2026-12-25: renamed from Drakotitans CF; history unchanged. */
+   /* Didac 2026-12-25: Drakotitans CF through Season VI; Helltitans CF from Season VII. */
    add('Temporada VI',window.crestSrc?window.crestSrc('Drakotitans CF'):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'2026-12',false);
-   add('',window.crestSrc?window.crestSrc('Helltitans CF'):'','2026-12','',true);
+   add('Temporada VII',window.crestSrc?window.crestSrc('Helltitans CF'):'','2027-01','',true);
   }else if(club.current)add('Temporada VI',window.crestSrc?window.crestSrc(club.name):'',viDates[0]||'2026-10',viDates[viDates.length-1]||'',true);
   var names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function monthYear(ym){
@@ -588,7 +588,7 @@
   var value=document.getElementById('club-elo-value'),meta=document.getElementById('club-elo-meta');
   if(!value||!window.fetch)return;
   var season=club.current?'Temporada VI':(club.latestSeason||'Temporada VI');
-  fetch('elo.json?v=20261225-2848').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
+  fetch('elo.json?v=20261225-drakotitans-vi').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(data){
    var list=(data.seasons&&data.seasons[season])||data.clubs||[];
    var found=list.filter(function(c){return sameClub(c.club,club.name);})[0];
    var total=0,totalPlayed=0,seasonsCount=0;

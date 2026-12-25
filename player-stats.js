@@ -302,7 +302,7 @@
           esc(d) + '</option>';
       }).join('') + '</select></label></div>' +
       '<p class="note"><b>' + esc(s.label) + ' · ' + esc(state.division) +
-      '</b> · Source: <b>' + esc(s.source) + '</b>. Players are shown by EA ID; ' +
+      '</b>. Players are shown by EA ID; ' +
       'VPCL IDs are private and never shown here.</p>' +
       listHTML('scorer', 'Top scorer', 'Goals, then assists, then average rating.',
         historical ? [] : lead.scorer, empty) +
@@ -387,8 +387,7 @@
             'player stats and accepted contracts.'));
     el.innerHTML = '<p class="eyebrow">Player statistics · ' + esc(s.label) + '</p>' +
       '<h2 class="title">Individual <em>stats</em></h2>' +
-      '<p class="note">Source: <b>' + esc(s.source) + '</b>. Players by EA ID; ' +
-      'VPCL IDs are private and never shown.</p>' +
+'' +
       compactList('scorer', 'Top scorer', historical ? [] : lead.scorer, empty) +
       compactList('assistant', 'Top assistant', historical ? [] : lead.assistant, empty) +
       compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper,

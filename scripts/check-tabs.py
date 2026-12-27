@@ -11,7 +11,7 @@ checks = {
  'profile': 'view-profile', 'news': 'view-news', 'shop': 'view-shop',
  'transparency': 'view-transparency', 'contact': 'view-contact',
  'privacy': 'view-privacy', 'terms': 'view-terms',
- 'player-stats': 'player-stats-app', 'og-png': 'og-image.svg',
+ 'player-stats': 'player-stats-app', 'og-png': 'og-image.png',
  'no-heaver-desc': None, 'lazy-bots': 'VPCL_loadBots',
 }
 fail = []

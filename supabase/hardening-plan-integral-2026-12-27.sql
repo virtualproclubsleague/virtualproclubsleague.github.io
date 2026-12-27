@@ -68,3 +68,74 @@ exception when others then null; end $$;
 create index if not exists vpcl_callups_closes_idx on public.vpcl_callups(closes_at);
 
 notify pgrst, 'reload schema';
+
+-- P0 call-ups: player answer also closes at -30m, accepted identity frozen,
+-- closes_at not null, reschedule moves closure, server timestamps.
+alter table public.vpcl_callups add column if not exists closes_at_overridden boolean not null default false;
+update public.vpcl_callups c set closes_at=f.scheduled_at-interval '30 minutes'
+ from public.vpcl_fixtures f where f.id=c.fixture_id and not c.closes_at_overridden
+ and c.closes_at is distinct from f.scheduled_at-interval '30 minutes';
+alter table public.vpcl_callups alter column closes_at set not null;
+create or replace function public.vpcl_fixture_reschedule_callups()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ if new.scheduled_at is distinct from old.scheduled_at then
+  update public.vpcl_callups set closes_at=new.scheduled_at-interval '30 minutes',
+   updated_at=clock_timestamp() where fixture_id=new.id and not closes_at_overridden;
+ end if; return new;
+end $$;
+drop trigger if exists vpcl_fixture_reschedule_callups on public.vpcl_fixtures;
+create trigger vpcl_fixture_reschedule_callups after update of scheduled_at
+ on public.vpcl_fixtures for each row execute function public.vpcl_fixture_reschedule_callups();
+create or replace function public.vpcl_contract_deadline_freeze()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare cu public.vpcl_callups; v_now timestamptz:=clock_timestamp();
+begin
+ select * into cu from public.vpcl_callups where id=new.callup_id for share;
+ if not found then raise exception 'Call-up not found'; end if;
+ if tg_op='INSERT' then new.sent_at:=v_now; new.created_at:=v_now; new.responded_at:=null; end if;
+ if public.is_admin() or auth.uid() is null then return new; end if;
+ if v_now>=cu.closes_at then raise exception 'Call-up closed 30 minutes before kickoff; only the admin can change it now'; end if;
+ if tg_op='UPDATE' and old.status='accepted' and
+   (new.profile_id is distinct from old.profile_id or new.ea_id is distinct from old.ea_id
+    or new.position is distinct from old.position or new.squad_role is distinct from old.squad_role
+    or new.slot is distinct from old.slot)
+ then new.status:='pending'; new.responded_at:=null; end if;
+ if new.status<>'cancelled' and not exists(select 1 from public.profiles pr
+   where pr.id=new.profile_id and pr.club=cu.club and pr.link_state='Approved'
+   and lower(btrim(pr.ea_id))=lower(btrim(new.ea_id)))
+ then raise exception 'That player is not an approved member of this club squad'; end if;
+ return new;
+end $$;
+drop trigger if exists vpcl_contract_deadline_freeze on public.vpcl_callup_contracts;
+create trigger vpcl_contract_deadline_freeze before insert or update
+ on public.vpcl_callup_contracts for each row execute function public.vpcl_contract_deadline_freeze();
+
+-- P0 EA sync lease + per-fixture state (Edge Function must claim lease).
+update public.vpcl_ea_sync_runs set status='error',finished_at=coalesce(finished_at,now())
+ where status='running' and started_at<now()-interval '15 minutes';
+alter table public.vpcl_ea_sync_runs add column if not exists heartbeat_at timestamptz,
+ add column if not exists worker_id text;
+create unique index if not exists vpcl_ea_sync_one_running
+ on public.vpcl_ea_sync_runs ((true)) where status='running';
+alter table public.vpcl_fixtures add column if not exists ea_sync_state text not null default 'pending',
+ add column if not exists ea_sync_attempts int not null default 0,
+ add column if not exists ea_last_attempt_at timestamptz,
+ add column if not exists ea_last_error text,
+ add column if not exists ea_next_retry_at timestamptz;
+
+-- Migrations ledger + backup manifest.
+create table if not exists public.vpcl_migrations(name text primary key,applied_at timestamptz not null default now(),note text);
+alter table public.vpcl_migrations enable row level security;
+revoke all on public.vpcl_migrations from anon,authenticated;
+insert into public.vpcl_migrations(name) values('2026-12-27-hardening') on conflict do nothing;
+create table if not exists public.vpcl_backup_manifest(
+ id bigint generated always as identity primary key,taken_at timestamptz not null default now(),
+ kind text not null check(kind in('logical_dump','supabase_auto','restore_drill')),
+ location text,sha256 text,size_bytes bigint,ok boolean not null default false,note text);
+alter table public.vpcl_backup_manifest enable row level security;
+drop policy if exists "backup manifest admin read" on public.vpcl_backup_manifest;
+create policy "backup manifest admin read" on public.vpcl_backup_manifest for select to authenticated using(public.is_admin());
+revoke all on public.vpcl_backup_manifest from anon,authenticated;
+grant select on public.vpcl_backup_manifest to authenticated;
+notify pgrst,'reload schema';

@@ -125,7 +125,38 @@
     var el = document.getElementById('ea-admin-status');
     if (el) el.textContent = msg;
   }
+
+  function renderSyncMonitor() {
+    var el = document.getElementById('ea-sync-monitor');
+    if (!el) return;
+    sb('/rest/v1/vpcl_ea_sync_runs?order=started_at.desc&limit=5&select=started_at,finished_at,status,fixtures_checked,clubs_queried,matches_stored,detail')
+      .then(function (rows) {
+        if (!rows || !rows.length) { el.innerHTML = '<p class="note">EA Sync: no runs recorded yet.</p>'; return; }
+        el.innerHTML = '<h4>EA Sync monitor</h4>' + rows.map(function (r) {
+          var errs = r.detail && Array.isArray(r.detail.errors) ? r.detail.errors : [];
+          return '<p class="note">' + esc(when(r.started_at)) + ' · ' + esc(r.status) +
+            ' · fixtures ' + esc(r.fixtures_checked) + ' · clubs ' + esc(r.clubs_queried) +
+            ' · matches stored ' + esc(r.matches_stored) +
+            (errs.length ? ' · errors: ' + esc(errs.join('; ')) : '') + '</p>';
+        }).join('');
+      })
+      .catch(function () { el.innerHTML = '<p class="note">EA Sync monitor unavailable (admin session required).</p>'; });
+  }
+  function exportCsv() {
+    sb('/rest/v1/vpcl_results?order=scheduled_at.asc&limit=2000&select=season,competition,matchday,scheduled_at,home_club,away_club,home_score,away_score,status')
+      .then(function (rows) {
+        var cols = ['season','competition','matchday','scheduled_at','home_club','away_club','home_score','away_score','status'];
+        var q = function (v) { var t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+        var csv = cols.join(',') + '\n' + (rows || []).map(function (r) {
+          return cols.map(function (c) { return q(r[c]); }).join(',');
+        }).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'vpcl-results.csv'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},4000); if(rows&&rows.length>=2000)adminStatus('Exported first 2000 rows (limit reached).');
+      }).catch(function (e) { adminStatus('Export failed: ' + e.message); });
+  }
   function renderAdmin() {
+    renderSyncMonitor();
     var list = document.getElementById('ea-admin-list');
     if (!list) return;
     sb('/rest/v1/vpcl_results?order=scheduled_at.desc&limit=60&select=*')
@@ -280,6 +311,8 @@
         renderAdmin(); renderPublic();
       }).catch(function (e) { adminStatus('Fixture failed: ' + e.message); });
     });
+    var exportBtn = document.getElementById('ea-export-csv');
+    if (exportBtn) exportBtn.addEventListener('click', exportCsv);
     var syncBtn = document.getElementById('ea-sync-now');
     if (syncBtn) syncBtn.addEventListener('click', function () {
       adminStatus('Syncing from EA…');

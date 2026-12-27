@@ -614,7 +614,7 @@
       esc(state.month || '') + '</h3><p class="note">Minimum ' + potmMin +
       ' match(es) in one same position this month (' + monthMatchdays.length +
       ' matchday(s) with EA stats; minimum is 4, or half the matchdays if fewer).' +
-      (potm ? ' Position: ' + potm.position + '.' : ' Nobody reaches the minimum in one position yet, so there is no POTM.') + '</p>' +
+      (potm ? ' Position: ' + esc(potm.position) + '.' : ' Nobody reaches the minimum in one position yet, so there is no POTM.') + '</p>' +
       playerLine(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs),
         aggDetail(corrected('potm:' + compSlug + ':' + state.month, potm, monthAggs))) +
       '</section>' +

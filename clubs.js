@@ -613,7 +613,7 @@
     if(!row)return;
     var nets=[['twitch','Twitch'],['youtube','YouTube'],['tiktok','TikTok'],
               ['instagram','Instagram'],['x','X']];
-    var links=nets.filter(function(n){return !!row[n[0]];}).map(function(n){
+    var links=nets.filter(function(n){return /^https:\/\/(www\.)?(twitch\.tv|youtube\.com|tiktok\.com|instagram\.com|x\.com)\//.test(row[n[0]]||'');}).map(function(n){
      return '<a href="'+esc(row[n[0]])+'" target="_blank" rel="noopener noreferrer">'+
        esc(n[1])+' <span aria-hidden="true">↗</span></a>';
     });

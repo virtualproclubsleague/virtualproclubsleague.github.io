@@ -2,7 +2,7 @@
 (function(){
  var host=document.getElementById('rank-players'); if(!host)return;
  var bots=window.VPCL_PLAYER_BOTS||[];
- function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  var clubs=[...new Set(bots.map(function(b){return b.club;}))].sort();
  host.innerHTML='<p class="note"><b>'+bots.length+' pre-created player profiles</b> with VPCL club; position is provisional until VPCL line-ups confirm it. The EA ID shown is the game ID of each person. Register with your exact EA ID; Didac assigns/replaces your bot account from the admin panel. Statistics shown are VPCL club matches only.</p>'+
  '<div class="toolbar"><label>Search player <input id="pl-search" type="search" placeholder="EA ID"></label> <label>Club <select id="pl-club"><option value="">All clubs</option>'+clubs.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select></label></div><div id="pl-list"></div>';

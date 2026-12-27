@@ -1,10 +1,10 @@
 # Plan integral — estado 2026-12-27
-Hecho en código: CSP parcial (object/base/form), monitor EA Sync admin,
-exportación CSV resultados, SQL hardening (audit log, sync_state,
-retención 180/90d, índice cierre convocatorias), workflow backup diario.
-Ya existía: cierre convocatorias 30m en BD (triggers), Turnstile, RLS,
-resultado manual gana a EA, analítica sin cookies con rechazo.
-Pendiente Didac/externo: ejecutar SQL hardening en Supabase, secret
-SUPABASE_DB_URL para backup, 2FA GitHub/Supabase/Cloudflare/correo/redes,
-entorno pruebas Supabase aparte, og:image PNG (binario, subir por GitHub),
-normativa v2.2 (Didac), dominio propio (aparcado por Didac).
+Hecho: CSP, monitor EA Sync, CSV, OG PNG vivo, pestañas OK, JS OK.
+EA Sync: partido incompleto se reintenta (sync_state incomplete→complete,
+tolerante si SQL aún no ejecutado). Copia local web 2026-12-27 en
+~/workspace/vpcl-backups/ (código, no BD).
+Pendiente Didac/externo: ejecutar hardening SQL en Supabase (sin sesión
+desde aquí), secret SUPABASE_DB_URL + workflow backup (GitHub rechazó
+workflows), redesplegar Edge Function ea-sync tras SQL, 2FA, entorno
+pruebas Supabase aparte, prueba móvil login/captcha/traductor,
+normativa v2.2 (Didac), dominio propio aparcado.

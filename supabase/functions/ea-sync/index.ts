@@ -72,9 +72,18 @@ Deno.serve(async (req) => {
       `&status=neq.void&order=scheduled_at.asc&select=*`);
     fixturesChecked = fixtures.length;
 
-    const existing = await sb('/vpcl_ea_matches?select=ea_match_id,fixture_id,manual_locked');
-    const taken = new Set(existing.map((m: any) => String(m.ea_match_id)));
-    const doneFixtures = new Set(existing.filter((m: any) => m.fixture_id).map((m: any) => m.fixture_id));
+    // sync_state exists only after hardening SQL; tolerate its absence.
+    let existing: any[];
+    try {
+      existing = await sb('/vpcl_ea_matches?select=ea_match_id,fixture_id,manual_locked,sync_state');
+    } catch {
+      existing = await sb('/vpcl_ea_matches?select=ea_match_id,fixture_id,manual_locked');
+    }
+    const taken = new Set(existing.filter((m: any) => !m.sync_state || m.sync_state === 'complete')
+      .map((m: any) => String(m.ea_match_id)));
+    const doneFixtures = new Set(existing
+      .filter((m: any) => m.fixture_id && (!m.sync_state || m.sync_state === 'complete'))
+      .map((m: any) => m.fixture_id));
     const pending = fixtures.filter((f: any) => !doneFixtures.has(f.id));
 
     // One EA request per club+type, sequential with a pause (EA rate limits).
@@ -118,11 +127,14 @@ Deno.serve(async (req) => {
       taken.add(norm.match.ea_match_id);
       // Upsert EA fields only: override_* / manual_locked are never sent,
       // so an admin correction can never be overwritten by a later sync.
-      await sb('/vpcl_ea_matches?on_conflict=ea_match_id', {
+      const upsertMatch = (extra: Record<string, unknown>) => sb('/vpcl_ea_matches?on_conflict=ea_match_id', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(norm.match),
+        body: JSON.stringify({ ...norm.match, ...extra }),
       });
+      // Incomplete first: if player import fails, next run retries this fixture.
+      try { await upsertMatch({ sync_state: 'incomplete' }); }
+      catch { await upsertMatch({}); }
       if (norm.players.length) {
         await sb('/vpcl_ea_match_players?on_conflict=ea_match_id,ea_club_id,ea_player_id', {
           method: 'POST',
@@ -130,6 +142,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify(norm.players),
         });
       }
+      try { await upsertMatch({ sync_state: 'complete' }); } catch { /* pre-SQL */ }
       await sb(`/vpcl_fixtures?id=eq.${f.id}`, {
         method: 'PATCH', headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ status: 'reported', updated_at: new Date().toISOString() }),

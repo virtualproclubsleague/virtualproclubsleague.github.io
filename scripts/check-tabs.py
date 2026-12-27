@@ -22,6 +22,17 @@ for name, marker in checks.items():
         ok = marker in html
     print(('OK  ' if ok else 'FAIL'), name)
     if not ok: fail.append(name)
+# News rule (Didac, 27 Dec 2026): maximum 10 post cards, always; adding a
+# new post at the top means deleting the last card, and the same post on
+# several networks is one card with one link per network.
+try:
+    news = html[html.index('id="view-news"'):html.index('id="view-shop"')]
+    news_cards = news.count('<article class="newscard')
+    ok = news_cards <= 10
+    print(('OK  ' if ok else 'FAIL'), 'news-max-10', news_cards)
+    if not ok: fail.append('news-max-10')
+except ValueError:
+    print('FAIL', 'news-max-10', 'section not found'); fail.append('news-max-10')
 for asset in ['player-stats.js', 'clubs.js', 'og-image.svg']:
     try:
         r = urllib.request.urlopen(base + asset, timeout=30)

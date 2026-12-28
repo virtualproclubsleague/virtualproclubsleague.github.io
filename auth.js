@@ -264,7 +264,7 @@
           'when the admin creates your Season VII fixtures</a>');
         cards.push('<a class="mycomp" href="#division/'+esc(d.id)+'/vi"><small>VPCL Spain · Season VI · history</small>'+
           crest(hit.name)+'<b>'+esc(d.name)+' · '+esc(d.tier)+'</b>'+
-          esc(hit.name)+' · '+hit.position+'.º · '+r[7]+' pts · '+r[1]+' PJ</a>');
+          esc(hit.name)+' · '+hit.position+' · '+r[7]+' pts · '+r[1]+' played</a>');
         (window.TOURNAMENTS||[]).forEach(function(t){
           var season=(t.seasons||[]).filter(function(x){return x.current&&!x.cancelled;})[0];
           if(season&&(season.teams||[]).some(function(name){return clubKey(name)===clubKey(hit.name);}))
@@ -273,7 +273,7 @@
         });
       }else if(/ital/i.test(s.country||'')){
         cards.push('<a class="mycomp" href="#italy"><small>VPCL Italy · Season 1</small>'+crest(club)+
-          '<b>Premier</b>'+esc(club)+' · 25 gennaio 2027 · eProClubs</a>');
+          '<b>Premier</b>'+esc(club)+' · 25 January 2027 · eProClubs</a>');
         cards.push('<a class="mycomp" href="#italy"><small>VPCL Italy · Season 1</small>'+crest(club)+
           '<b>Coppa VPCL Italia</b>'+esc(club)+'</a>');
       }else{

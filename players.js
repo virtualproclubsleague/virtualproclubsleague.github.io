@@ -12,7 +12,7 @@
    .sort(function(a,b){return a.eaId.localeCompare(b.eaId);}).slice(0,100);
   function clubRow(name){var out=null;(window.DIVISIONS||[]).forEach(function(d){(d.table||[]).forEach(function(r){if(r[0].toLowerCase()===String(name).toLowerCase()||r[0].toLowerCase().indexOf(String(name).toLowerCase()+' ')===0)out=r;});});return out;}
   document.getElementById('pl-list').innerHTML='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Player (EA ID)</th><th class="l">Club</th><th class="l">Position*</th><th>Club VPCL matches</th><th>VPCL points</th></tr></thead><tbody>'+
-   rows.map(function(b){var r=clubRow(b.club);return '<tr><td class="l teamname"><a class="ea-id notranslate" translate="no" style="color:#fff;font-weight:800" href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a></td><td class="l">'+esc(b.club)+'</td><td class="l">'+esc((b.positions||[]).join(' · ')||'VPCL position to be confirmed')+'</td><td>'+esc(r?r[1]:'—')+'</td><td><b>'+esc(r?r[7]:'—')+'</b></td></tr>';}).join('')+
+   rows.map(function(b){var r=clubRow(b.club);return '<tr><td class="l teamname"><a class="ea-id notranslate" translate="no" style="color:#fff;font-weight:800" href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a></td><td class="l notranslate" translate="no">'+esc(b.club)+'</td><td class="l">'+esc((b.positions||[]).join(' · ')||'VPCL position to be confirmed')+'</td><td>'+esc(r?r[1]:'—')+'</td><td><b>'+esc(r?r[7]:'—')+'</b></td></tr>';}).join('')+
    '</tbody></table></div><p class="note">Showing '+rows.length+' players. Statistics are VPCL club matches only. *Position provisional until confirmed from VPCL line-ups.</p>';
  }
  document.getElementById('pl-search').addEventListener('input',draw);

@@ -204,18 +204,88 @@ function protect(){if(protecting)return;protecting=true;
 /* Views render after navigation (club/player/search/calendar/ELO):
    re-protect team names in new content before the translator touches it.
    Google Translate's own <font> mutations are ignored to avoid loops. */
-var protectTimer=null;
+var protectTimer=null,retransTimer=null,lastRetrans=0;
+function scheduleRetranslate(){
+  if(current===BASE||!loaded)return;
+  clearTimeout(retransTimer);
+  var wait=Math.max(800,4000-(Date.now()-lastRetrans));
+  retransTimer=setTimeout(function(){
+    lastRetrans=Date.now();protect();apply(current,10);translateAttrs();
+  },wait);
+}
 if(window.MutationObserver&&document.body){
   new MutationObserver(function(muts){
     if(protecting)return;
     var relevant=muts.some(function(mu){
+      if(mu.type==='characterData'){
+        var par=mu.target.parentElement;
+        return par&&!par.closest('font,.notranslate,script,style,#reg-countdown,.langsel');
+      }
       return Array.prototype.some.call(mu.addedNodes,function(node){
         return node.nodeType===1&&node.tagName!=='FONT'&&
           !(node.classList&&node.classList.contains('notranslate'))&&
           !(node.closest&&node.closest('.notranslate'));});});
     if(!relevant)return;
     clearTimeout(protectTimer);protectTimer=setTimeout(protect,120);
-  }).observe(document.body,{childList:true,subtree:true});
+    /* Content that arrives late (Supabase, search, consent, profile):
+       re-translate it too, not only on hashchange. */
+    scheduleRetranslate();
+  }).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+/* Attributes (placeholder/title/aria-label/alt) and the tab title are not
+   translated by the page widget, so translate them through the same
+   Google service, cached per language. Team names inside an attribute
+   are masked before sending and restored afterwards, never translated. */
+var ATTRS=['placeholder','title','aria-label','alt'],attrBusy=false,origTitle=null,lastTitle=null;
+function attrKey(a){return 'vpclOrig'+a.replace(/-([a-z])/g,function(m,c){return c.toUpperCase();});}
+function maskTeams(t){var found=[];
+  (teamNames||[]).forEach(function(n){if(t.indexOf(n)>=0){found.push(n);t=t.split(n).join('\uE000'+(found.length-1)+'\uE001');}});
+  return {text:t,found:found};}
+function unmaskTeams(t,found){found.forEach(function(n,i){t=t.split('\uE000'+i+'\uE001').join(n);});return t;}
+function translateAttrs(){
+  var jobs=[],seen={};
+  document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(function(el){
+    if(el.closest('.notranslate,.langsel,#google_translate_element'))return;
+    ATTRS.forEach(function(a){
+      if(!el.hasAttribute(a))return;
+      var k=attrKey(a);
+      if(el.dataset[k]==null)el.dataset[k]=el.getAttribute(a);
+      var orig=el.dataset[k];
+      if(current===BASE){if(el.getAttribute(a)!==orig)el.setAttribute(a,orig);return;}
+      if(!/[A-Za-zÀ-ÿ]/.test(orig)||orig.indexOf('@')>=0||/^https?:/.test(orig))return;
+      if(teamNames&&teamNames.indexOf(orig.trim())>=0)return;
+      jobs.push({el:el,a:a,orig:orig});seen[orig]=1;
+    });
+  });
+  if(origTitle==null||(document.title!==lastTitle&&document.title!==origTitle)){origTitle=document.title;}
+  if(current===BASE){if(origTitle&&document.title!==origTitle)document.title=origTitle;lastTitle=document.title;return;}
+  if(origTitle&&/[A-Za-zÀ-ÿ]/.test(origTitle)){jobs.push({title:true,orig:origTitle});seen[origTitle]=1;}
+  if(!jobs.length||attrBusy)return;
+  var cache={};try{cache=JSON.parse(localStorage.getItem('vpcl_attr_'+current)||'{}');}catch(e){}
+  var missing=Object.keys(seen).filter(function(t){return !cache[t];});
+  function paint(){
+    jobs.forEach(function(j){
+      var tr=cache[j.orig];if(!tr)return;
+      if(j.title){document.title=tr;lastTitle=tr;}
+      else if(j.el.getAttribute(j.a)!==tr)j.el.setAttribute(j.a,tr);
+    });
+  }
+  paint();
+  if(!missing.length)return;
+  attrBusy=true;
+  var masked=missing.map(maskTeams);
+  var q=masked.map(function(m){return m.text;}).join('\n');
+  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+BASE+'&tl='+gt(current)+'&dt=t&q='+encodeURIComponent(q))
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var out=(data&&data[0]||[]).map(function(seg){return seg[0];}).join('');
+      var lines=out.split('\n');
+      if(lines.length===missing.length){
+        missing.forEach(function(t,i){cache[t]=unmaskTeams(lines[i],masked[i].found);});
+        try{localStorage.setItem('vpcl_attr_'+current,JSON.stringify(cache));}catch(e){}
+        paint();
+      }
+    }).catch(function(){}).then(function(){attrBusy=false;});
 }
 function apply(l,tries){var combo=document.querySelector('.goog-te-combo');
   if(combo){combo.value=(l===BASE)?'':gt(l);combo.dispatchEvent(new Event('change'));return;}
@@ -225,7 +295,7 @@ window.vpclTranslateInit=function(){
     includedLanguages:CODES.map(gt).filter(function(c,i,a){return a.indexOf(c)===i;}).join(','),
     autoDisplay:false},'google_translate_element');
   if(pending&&pending!==BASE)apply(pending,20);};
-function load(l){protect();pending=l;if(loaded){apply(l,20);return;}loaded=true;
+function load(l){protect();translateAttrs();pending=l;if(loaded){apply(l,20);return;}loaded=true;
   var sc=document.createElement('script');
   sc.src='https://translate.google.com/translate_a/element.js?cb=vpclTranslateInit';
   sc.async=true;document.head.appendChild(sc);}
@@ -236,13 +306,13 @@ function setLang(l,save){if(CODES.indexOf(l)<0)l=BASE;var prev=current;current=l
      translated cleanly in one language and no view keeps loose words from
      the previous one. */
   if(save&&prev!==l){window.location.reload();return;}
-  if(l===BASE){if(loaded)apply(BASE,5);return;}
+  if(l===BASE){translateAttrs();if(loaded)apply(BASE,5);return;}
   load(l);}
 sel.addEventListener('change',function(){setLang(sel.value,true);});
 function reapply(){protect();if(current===BASE||!loaded)return;clearTimeout(reTimer);
   /* A new view of the page (club/player/ELO/search) renders after the
      navigation; re-translate the whole view once it is on screen. */
-  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10);},ms);});}
+  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10);translateAttrs();},ms);});}
 window.addEventListener('hashchange',reapply);
 document.addEventListener('change',function(e){
   if(e.target&&e.target!==sel&&e.target.tagName==='SELECT')reapply();});

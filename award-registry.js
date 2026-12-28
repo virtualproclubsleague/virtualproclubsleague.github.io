@@ -53,8 +53,8 @@
         var total = rows.reduce(function (a, r) { return a + (+r.elo_bonus || 0); }, 0);
         box.innerHTML = '<h3 class="subhead">Registered awards · +' + total + ' ELO</h3>' +
           '<div class="pp-traj">' + rows.map(function (r) {
-            return '<div><b class="notranslate" translate="no">' + esc(r.award_type) +
-              '</b> · Season ' + esc(r.season) + ' · <span class="notranslate" translate="no">' +
+            return '<div><b>' + esc(r.award_type) +
+              '</b> · Season ' + esc(r.season) + ' · <span>' +
               esc(r.competition) + '</span>' +
               (r.matchday ? ' · Matchday ' + r.matchday : '') +
               ' · ' + esc(r.award_date) + ' · <b>+' + (+r.elo_bonus || 0) + ' ELO</b></div>';
@@ -132,7 +132,7 @@
         : rows.length ? rows.map(function (r) {
             return '<article class="step" style="margin-bottom:8px"><p style="margin:0">' +
               '<b>' + esc(r.award_type) + '</b> · Season ' + esc(r.season) + ' · ' +
-              '<span class="notranslate" translate="no">' + esc(r.competition) + '</span> · ' +
+              '<span>' + esc(r.competition) + '</span> · ' +
               esc(r.period_key) + (r.matchday ? ' · MD ' + r.matchday : '') + ' · ' +
               '<b class="notranslate" translate="no">' + esc(r.ea_id) + '</b>' +
               (r.club ? ' <span class="notranslate" translate="no">(' + esc(r.club) + ')</span>' : '') +

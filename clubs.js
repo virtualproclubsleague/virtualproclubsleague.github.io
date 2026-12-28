@@ -12,7 +12,7 @@
  function canonical(x){var n=norm(x);return aliases[n]||n;}
  /* Role assignment source. Add verified assignments here or as clubRole/isCaptain/isManager
     on a player-bot record: { "Club": { "EA ID": ["C","MG"] } }.
-    C = Capitán (encargado del equipo); MG = Manager (gestiona el equipo).
+    C = Captain (in charge of the team); MG = Manager (runs the team).
     No badge is guessed when no assignment is recorded. */
  window.VPCL_CLUB_ROLES=window.VPCL_CLUB_ROLES||{};
  /* Season squads are separate: a player in Temporada III is not mixed with
@@ -175,7 +175,7 @@
   });
  }
  function founderBadge(club){
-  return isFounder(club)?' <span class="club-founder" title="VPCL founding club"><span class="notranslate" translate="no">EQUIPO FUNDADOR</span></span>':'';
+  return isFounder(club)?' <span class="club-founder" title="VPCL founding club"><span>FOUNDING TEAM</span></span>':'';
  }
  var trophiesLoading=false;
  function loadTrophies(root){

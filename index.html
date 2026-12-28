@@ -2105,9 +2105,28 @@ function crestSrc(name){
   }
   return '';
 }
+function crestPath(name){
+  var clean=String(name).replace(/^.*\):\s*/,'');
+  var maps=ACTIVE_LOGOS?[ACTIVE_LOGOS,HIST_LOGOS_ALL,CLUB_LOGOS]:[CLUB_LOGOS,HIST_LOGOS_ALL];
+  for(var i=0;i<maps.length;i++){
+    var maps2=[maps[i]];
+    for(var j=0;j<maps2.length;j++){
+      var map=maps2[j],v=map[name]||map[clean];
+      if(!v){var key=crestKey(name);for(var k in map){if(crestKey(k)===key){v=map[k];break;}}}
+      if(!v){var vars=CREST_ALIASES[crestKey(name)]||[];for(var a=0;a<vars.length&&!v;a++){v=map[vars[a]];if(!v){var vk=crestKey(vars[a]);for(var k2 in map){if(crestKey(k2)===vk){v=map[k2];break;}}}}}
+      if(v&&v.indexOf('assets/')===0)return v;
+    }
+  }
+  return '';
+}
 function crestImg(name, cls){
   var src=crestSrc(name),label=String(name||'VPCL').replace(/^.*\):\s*/,'').trim();
-  if(src)return '<img class="'+(cls||'crest')+'" src="'+src+'" alt="'+esc(label)+'" title="'+esc(label)+'" loading="lazy" decoding="async">';
+  if(src)return '<img class="'+(cls||'crest')+' notranslate" translate="no" src="'+src+'" alt="'+esc(label)+'" title="'+esc(label)+'" loading="lazy" decoding="async">';
+  /* Assets load async: emit a hydratable img instead of initials, so the
+     Latest Results ticker (rendered before assets.js arrives) gets its
+     logos as soon as hydrate() runs. */
+  var path=crestPath(name);
+  if(path)return '<img class="'+(cls||'crest')+' notranslate" translate="no" src="data:," data-asset="'+esc(path)+'" alt="'+esc(label)+'" title="'+esc(label)+'" loading="lazy" decoding="async">';
   var ini=label.split(/\s+/).slice(0,2).map(function(x){return x.charAt(0);}).join('').toUpperCase()||'VP';
   return '<span class="crest-fallback '+(cls||'crest')+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+esc(ini)+'</span>';
 }

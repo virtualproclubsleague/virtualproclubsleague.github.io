@@ -274,7 +274,7 @@ nav.main .auth-logout-btn svg{width:18px;height:18px;fill:none;stroke:currentCol
 @media(max-width:820px){footer .footgrid{grid-template-columns:1fr 1fr}.cookie-banner{left:12px;right:12px;bottom:12px}}
 @media(max-width:520px){footer .footgrid{grid-template-columns:1fr}}
 .view{display:none}
-#spain-normativa,#spain-comunicados,#spain-historico{scroll-margin-top:118px}
+#spain-normativa,#spain-comunicados,#spain-historico,#italy-regolamento{scroll-margin-top:118px}
 .view.on{display:block}
 
 .toolbar{position:sticky;top:64px;z-index:20;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
@@ -1080,6 +1080,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <a class="btn" href="https://www.instagram.com/vpcl_italia" target="_blank" rel="noopener">@vpcl_italia on Instagram</a>
         <a class="btn ghost" href="https://www.tiktok.com/@vpcl_italia" target="_blank" rel="noopener">@vpcl_italia on TikTok</a>
         <a class="btn ghost" href="https://x.com/VPCL_Italia" target="_blank" rel="noopener">@VPCL_Italia on X</a>
+        <a class="btn" href="vpcl-italia/regolamento/">Regolamento in italiano v2.1</a>
         <a class="btn ghost" href="#home">← Back to the global home</a>
       </div>
     </div>
@@ -1100,13 +1101,16 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         <a class="btn ghost" href="https://x.com/VPCL_Italia/status/2133544222745600509" target="_blank" rel="noopener">Registration post · X</a>
       </div>
     </section>
-    <section class="block">
-      <p class="eyebrow">Rules · summary</p>
-      <h2 class="title">The rules, <em>in brief</em></h2>
+    <section class="block" id="italy-regolamento">
+      <p class="eyebrow">Regolamento · Rules in Italian</p>
+      <h2 class="title">The rules, <em>in Italian</em></h2>
       <p class="note">VPCL Italy Season 1 clubs will have the <b><span>FOUNDING TEAM</span></b> label on their profile, like the VPCL Spain Season I clubs.</p>
-      <p class="intro">Operational summary of Season 1. The full rulebook will be
-      published here before the start; in case of doubt, the official communication
-      from VPCL Italy prevails.</p>
+      <p class="intro">Operational summary of Season 1. The full rulebook is now
+      published in Italian: <b>Regolamento VPCL España — Traduzione in italiano,
+      versione 2.1</b>. It is a courtesy translation for VPCL Italy clubs:
+      <b>in case of divergence, the official Spanish text prevails</b> and remains
+      the only binding text.</p>
+      <div class="cta" style="margin-bottom:22px"><a class="btn" href="vpcl-italia/regolamento/">Read the Regolamento in italiano v2.1</a><a class="btn ghost" href="#spain/normativa">Official Spanish text v2.1 (PDF)</a></div>
       <div class="grid2">
         <article class="card"><h3>Registration and squad</h3>
           <p><b>Free</b> registration on <b><a href="https://app.eproclubs.com/league/vpcl" target="_blank" rel="noopener">eProClubs</a></b>, with a manager or official
@@ -1182,7 +1186,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     <article class="country"><span class="flag">IT · Italy</span><h2>Italy</h2>
       <p>Season 1: in preparation, starts 25 January 2027 on <a href="https://app.eproclubs.com/league/vpcl" target="_blank" rel="noopener">eProClubs</a>, free registration.</p>
       <ul><li>Premier · one division only</li><li>Coppa VPCL Italia</li><li>Tables and results on eProClubs</li></ul>
-      <a class="btn" href="#italy">Enter VPCL Italy</a></article>
+      <a class="btn" href="#italy">Enter VPCL Italy</a> <a class="btn ghost" href="vpcl-italia/regolamento/">Regolamento in italiano</a></article>
   </div></div>
 </div></section>
 
@@ -3318,6 +3322,7 @@ function route(){
   }else if(parts[0]==='player-stats'){view='player-stats';nav='competitions';}
   else if(h==='historia'||h==='spain'){view='spain';nav='competitions';}
   else if(h==='spain/normativa'||h==='normativa'){view='spain';nav='competitions';scrollToId='spain-normativa';}
+  else if(h==='italy/regolamento'||h==='italy/normativa'||h==='regolamento'){view='italy';nav='italy';scrollToId='italy-regolamento';}
   else if(h==='spain/comunicados'||h==='comunicados'){view='spain';nav='competitions';scrollToId='spain-comunicados';}
   else if(h==='spain/historico'||h==='historico'){view='spain';nav='competitions';scrollToId='spain-historico';}
   else if(LEGACY[h]){view=LEGACY[h];nav=LEGACY[h];}
@@ -3413,6 +3418,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
     });
     competitions.push(
       {group:'Competitions',title:'VPCL Spain · Season VII',sub:'Starts 18 January 2027 · Monday–Wednesday 22:20 CET',href:'#spain',logo:'VPCL España',keys:'vpcl espana temporada vii liga competicion'},
+      {group:'Competitions',title:'Regolamento VPCL in italiano v2.1',sub:'Traduzione in italiano · in caso di divergenza prevale il testo ufficiale spagnolo',href:'vpcl-italia/regolamento/',logo:'VPCL Italia',keys:'regolamento normativa italiano italia rules traduzione v2.1'},
       {group:'Competitions',title:'VPCL Italy · Season 1',sub:'25 January 2027 · Premier · Coppa VPCL Italia · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'vpcl italia stagione 1 premier coppa competizione'},
       {group:'Competitions',title:'All competitions',sub:'Spain and Italy divisions, cups and history',href:'#competitions',logo:'VPCL',keys:'competitions competiciones divisiones ligas copas'},
       {group:'Competitions',title:'Player statistics by division',sub:'Top scorer, top assistant, best goalkeeper, most MVP and best rating by season and division',href:'#player-stats/vii/Premier',logo:'VPCL',keys:'player statistics estadisticas jugadores goleador asistente portero mvp rating division temporada'},

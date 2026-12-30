@@ -39,4 +39,22 @@ for asset in ['player-stats.js', 'clubs.js', 'og-image.svg']:
         print('OK  ', asset, r.status)
     except Exception as e:
         print('FAIL', asset, e); fail.append(asset)
+
+# Logo guard + Italia regolamento (Didac, 30 Dec 2026)
+for name, ok in [
+    ('logo-guard', '__vpclLogoGuard' in html and 'MutationObserver' in html),
+    ('no-data-comma-img', 'src="data:," data-asset' not in html),
+    ('no-same-identity-box', 'Same identity' not in html and 'Own channels' not in html),
+]:
+    print(('OK  ' if ok else 'FAIL'), name)
+    if not ok: fail.append(name)
+try:
+    reg = urllib.request.urlopen(base + 'vpcl-italia/regolamento/', timeout=30).read().decode('utf-8', 'replace')
+    ok = ('Regolamento VPCL Italia' in reg and 'eProClubs' in reg
+          and 'VPCL España' not in reg and 'EAFC Stats' not in reg)
+    print(('OK  ' if ok else 'FAIL'), 'regolamento-italia')
+    if not ok: fail.append('regolamento-italia')
+except Exception as e:
+    print('FAIL', 'regolamento-italia', e); fail.append('regolamento-italia')
+
 sys.exit(1 if fail else 0)

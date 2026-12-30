@@ -2,7 +2,7 @@
    - One selector, shared by every page of the site (home + SEO pages).
    - It translates the whole page into the chosen language, nothing else:
      no word-by-word popup/tooltip, no loose-word translation, and proper
-     names (clubs, EA IDs) are never translated.
+     names (clubs, EA IDs, VPCL division names) are never translated.
    - Mobile auto-detects the device time zone/region when no choice is saved;
      desktop keeps the saved choice or the browser language. */
 (function(){
@@ -127,6 +127,16 @@ function cookie(l){var v='/'+BASE+'/'+gt(l);var hosts=['',location.hostname,'.'+
    archive, tournaments, player bots) and wrap each occurrence in a
    notranslate span, wherever it appears. EA IDs stay untranslated too:
    they are identifiers, and translating one would break the profile. */
+/* Division names are proper names and stay exactly as written in every
+   language (Didac, 30 Dec 2026): VPCL Premier, VPCL Championship,
+   VPCL One, VPCL Two and VPCL National League. The bare labels Premier,
+   Championship and National League are protected everywhere too; bare
+   One/Two are protected in division context (headings, cards, tables,
+   selectors, search results and division lists) so ordinary uses of
+   the words one/two elsewhere still translate. */
+var DIVISION_NAMES=['VPCL Premier','VPCL Championship','VPCL One',
+  'VPCL Two','VPCL National League'];
+var DIVISION_LABELS=['Premier','Championship','One','Two','National League'];
 var teamNames=null,teamRe=null,teamSig='';
 function addName(set,n){n=String(n==null?'':n).trim();
   if(n.length>=3&&n!=='—'&&n!=='-'&&n!=='Default')set[n]=1;}
@@ -135,6 +145,8 @@ function harvest(){
     (window.TOURNAMENTS||[]).length,(window.VPCL_PLAYER_BOTS||[]).length].join('/');
   if(teamRe&&sig===teamSig)return;
   var set={};
+  DIVISION_NAMES.forEach(function(n){addName(set,n);});
+  ['Premier','Championship','National League'].forEach(function(n){addName(set,n);});
   (window.DIVISIONS||[]).forEach(function(d){
     (d.table||[]).forEach(function(r){addName(set,r[0]);});
     addName(set,d.leader);});
@@ -182,8 +194,42 @@ function wrapNames(root){
   /* Club names inside <select> options cannot hold a span; mark the
      option itself so the translator leaves it alone. */
   document.querySelectorAll('option').forEach(function(o){
-    if(teamNames.indexOf(o.textContent.trim())>=0){
+    var t=o.textContent.trim();
+    if(teamNames.indexOf(t)>=0||DIVISION_LABELS.indexOf(t)>=0||
+       DIVISION_NAMES.indexOf(t)>=0){
       o.classList.add('notranslate');o.setAttribute('translate','no');}});
+}
+/* Bare One/Two as division labels: wrap only where the surrounding
+   element or text makes the division meaning clear. */
+var bareDivisionRe=/(?<![\p{L}\p{N}])(One|Two)(?![\p{L}\p{N}])/gu;
+function wrapDivisionLabels(root){
+  if(!root)return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+    var p=node.parentElement;
+    if(!p||!node.nodeValue||!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    if(p.closest('.notranslate,script,style,textarea,select,option,.langsel,#google_translate_element'))
+      return NodeFilter.FILTER_REJECT;
+    bareDivisionRe.lastIndex=0;
+    if(!bareDivisionRe.test(node.nodeValue))return NodeFilter.FILTER_REJECT;
+    if(p.closest('h1,h2,h3,h4,.teamname,.divcard,.search-item,a.btn,button,td,th'))
+      return NodeFilter.FILTER_ACCEPT;
+    var host=p.closest('li,p,b,span,a,div');
+    var ctx=host?host.textContent:'';
+    if(ctx.length<=400&&/\b(Premier|Championship|National League|Division|Season|champions?|promotion|play-off)\b/i.test(ctx))
+      return NodeFilter.FILTER_ACCEPT;
+    return NodeFilter.FILTER_REJECT;}});
+  var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(node){
+    var text=node.nodeValue,frag=document.createDocumentFragment(),last=0,m;
+    bareDivisionRe.lastIndex=0;
+    while((m=bareDivisionRe.exec(text))){
+      if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+      var span=document.createElement('span');
+      span.className='notranslate vpcl-division';span.setAttribute('translate','no');
+      span.textContent=m[1];frag.appendChild(span);
+      last=m.index+m[1].length;}
+    if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag,node);});
 }
 var protecting=false;
 function protect(){if(protecting)return;protecting=true;
@@ -192,14 +238,14 @@ function protect(){if(protecting)return;protecting=true;
     document.querySelectorAll(
       '.ea-id,.clubchip,.langsel,a[href^="#club/"],a[href^="#player/"]'
       ).forEach(function(el){el.classList.add('notranslate');el.setAttribute('translate','no');});
-    /* .teamname is also reused for division labels (Premier, Copa VPCL…),
-       which must translate like everything else; only a team cell (crest
-       or club link inside) is protected whole, as a safety net for club
-       names not yet in the harvested list. */
+    /* .teamname is also reused for division labels; division names are
+       protected by name below, and only a team cell (crest or club link
+       inside) is protected whole, as a safety net for club names not
+       yet in the harvested list. */
     document.querySelectorAll('.teamname').forEach(function(el){
       if(el.querySelector('img.crest,a[href^="#club/"]')){
         el.classList.add('notranslate');el.setAttribute('translate','no');}});
-    harvest();wrapNames(document.body);
+    harvest();wrapNames(document.body);wrapDivisionLabels(document.body);
   }finally{protecting=false;}}
 /* Views render after navigation (club/player/search/calendar/ELO):
    re-protect team names in new content before the translator touches it.
@@ -240,6 +286,11 @@ var ATTRS=['placeholder','title','aria-label','alt'],attrBusy=false,origTitle=nu
 function attrKey(a){return 'vpclOrig'+a.replace(/-([a-z])/g,function(m,c){return c.toUpperCase();});}
 function maskTeams(t){var found=[];
   (teamNames||[]).forEach(function(n){if(t.indexOf(n)>=0){found.push(n);t=t.split(n).join('\uE000'+(found.length-1)+'\uE001');}});
+  /* Bare One/Two in an attribute/title only when the same text carries
+     a division cue, mirroring wrapDivisionLabels. */
+  if(/\b(Premier|Championship|National League|Division|Season|champions?|promotion|play-off)\b/i.test(t)){
+    t=t.replace(/(?<![\p{L}\p{N}])(One|Two)(?![\p{L}\p{N}])/gu,function(m){
+      found.push(m);return '\uE000'+(found.length-1)+'\uE001';});}
   return {text:t,found:found};}
 function unmaskTeams(t,found){found.forEach(function(n,i){t=t.split('\uE000'+i+'\uE001').join(n);});return t;}
 function translateAttrs(){
@@ -254,6 +305,8 @@ function translateAttrs(){
       if(current===BASE){if(el.getAttribute(a)!==orig)el.setAttribute(a,orig);return;}
       if(!/[A-Za-zÀ-ÿ]/.test(orig)||orig.indexOf('@')>=0||/^https?:/.test(orig))return;
       if(teamNames&&teamNames.indexOf(orig.trim())>=0)return;
+      if(DIVISION_LABELS.indexOf(orig.trim())>=0||
+         DIVISION_NAMES.indexOf(orig.trim())>=0)return;
       jobs.push({el:el,a:a,orig:orig});seen[orig]=1;
     });
   });

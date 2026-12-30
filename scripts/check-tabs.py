@@ -57,4 +57,20 @@ try:
 except Exception as e:
     print('FAIL', 'regolamento-italia', e); fail.append('regolamento-italia')
 
+# Division names never translated (Didac, 30 Dec 2026): the translator
+# must protect all five official names plus the bare labels, and the
+# home page must load that translator version (no stale cache).
+try:
+    tr = urllib.request.urlopen(
+        base + 'translator.js?v=20261230-divisiones', timeout=30).read().decode('utf-8', 'replace')
+    names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
+             'VPCL National League']
+    ok = (all(n in tr for n in names) and 'DIVISION_LABELS' in tr
+          and 'wrapDivisionLabels' in tr
+          and 'translator.js?v=20261230-divisiones' in html)
+    print(('OK  ' if ok else 'FAIL'), 'divisions-notranslate')
+    if not ok: fail.append('divisions-notranslate')
+except Exception as e:
+    print('FAIL', 'divisions-notranslate', e); fail.append('divisions-notranslate')
+
 sys.exit(1 if fail else 0)

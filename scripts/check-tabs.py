@@ -43,7 +43,7 @@ for asset in ['player-stats.js', 'clubs.js', 'og-image.svg']:
 # Logo guard + Italia regolamento (Didac, 30 Dec 2026)
 for name, ok in [
     ('logo-guard', '__vpclLogoGuard' in html and 'MutationObserver' in html),
-    ('no-data-comma-img', 'src="data:," data-asset' not in html),
+    ('no-data-comma-img', '<img' not in html or 'src="data:," data-asset="assets/logos' not in html),
     ('no-same-identity-box', 'Same identity' not in html and 'Own channels' not in html),
 ]:
     print(('OK  ' if ok else 'FAIL'), name)

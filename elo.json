@@ -118,19 +118,9 @@
      "club": "Black Hawks FC",
      "gain": 16,
      "elo": 159
-    },
-    {
-     "club": "TroiT1A LGF",
-     "gain": -16,
-     "elo": 48
     }
    ],
    "fallers": [
-    {
-     "club": "TroiT1A LGF",
-     "gain": -16,
-     "elo": 48
-    },
     {
      "club": "Black Hawks FC",
      "gain": 16,
@@ -1005,121 +995,6 @@
     "club": "Strongest Team",
     "elo": 53,
     "played": 18
-   },
-   {
-    "club": "Botardos Legends",
-    "elo": 50,
-    "played": 4
-   },
-   {
-    "club": "TroiT1A LGF",
-    "elo": 48,
-    "played": 6
-   },
-   {
-    "club": "Les Bleus FC",
-    "elo": 25,
-    "played": 3
-   },
-   {
-    "club": "BLUE DEMONS FC",
-    "elo": 25,
-    "played": 3
-   },
-   {
-    "club": "Outcast eSports",
-    "elo": 24,
-    "played": 3
-   },
-   {
-    "club": "Moon Wolf eSports",
-    "elo": 20,
-    "played": 3
-   },
-   {
-    "club": "La Perla Turca",
-    "elo": 4,
-    "played": 2
-   },
-   {
-    "club": "AEC Manlleu",
-    "elo": 1,
-    "played": 2
-   },
-   {
-    "club": "UEFeSports",
-    "elo": 0,
-    "played": 2
-   },
-   {
-    "club": "Wotan eSports",
-    "elo": 0,
-    "played": 2
-   },
-   {
-    "club": "Cuacua Esports",
-    "elo": 0,
-    "played": 2
-   },
-   {
-    "club": "Thunder Academy",
-    "elo": -1,
-    "played": 2
-   },
-   {
-    "club": "Virus Gaming",
-    "elo": -1,
-    "played": 2
-   },
-   {
-    "club": "Chile EU",
-    "elo": -13,
-    "played": 1
-   },
-   {
-    "club": "Aguilarenze CF",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Ultímate Devils",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "PUMAS FC TEAM",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Gozón Warriors",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Genios Unidos",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Éxito Team",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Córdoba Legends",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Payo Vallecano",
-    "elo": -20,
-    "played": 1
-   },
-   {
-    "club": "Mundillo Futbol FC",
-    "elo": -21,
-    "played": 1
    },
    {
     "club": "ZANGANOS SPORS",

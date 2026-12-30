@@ -31,6 +31,14 @@ DISPLAY = {"black hawks fc": "Black Hawks FC", "chile eu": "Chile EU", "doom rea
            "maldicion dacci": "Maldición Dacci", "venus esports": "Venus Esports",
            "axia esports": "Axia Esports", "bl4ck arrow": "Bl4ck Arrow"}
 SEASON_ORDER = ["Temporada I","Temporada II","Temporada III","Temporada IV","Temporada V","Temporada VI"]
+# Season I started with these 10 founding clubs (Premier I). Clubs that only
+# entered the Copa I are not Season I league clubs and are not ranked in the
+# Season I ELO list (Didac, 2026-12-30: "no salen los 10 clubes de inicio,
+# salen 33"). Their matches still count in the 2,848 total.
+SEASON_I_FOUNDERS = {"kady city", "cdc esports", "the expend4bles",
+                     "strongest team", "zanganos spors", "easy money cf",
+                     "inazum4 eleven", "puebloblancotm", "nazgul nation",
+                     "black hawks fc"}
 def norm(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().strip().lower()
     n = " ".join(n.split())
@@ -117,7 +125,9 @@ def main():
         # VPCL Default rows are distinct placeholder slots, not one club:
         # they stay renamed in tables but are not ranked as a club in ELO.
         seasons[season] = [{"club": names[k], "elo": round(v), "played": played[k]}
-                           for k, v in sorted(elo.items(), key=lambda x: -x[1]) if k != "vpcl default"]
+                           for k, v in sorted(elo.items(), key=lambda x: -x[1])
+                           if k != "vpcl default"
+                           and (season != "Temporada I" or k in SEASON_I_FOUNDERS)]
     latest = "Temporada VI"
     def weekly_for(season):
         dated = [g for g in gains if g[1] == season and re.match(r"\d{4}-\d{2}-\d{2}", g[0])]
@@ -132,7 +142,9 @@ def main():
                 weekly[k] = weekly.get(k, 0) + g
         elo_season = {norm(c["club"]): c["elo"] for c in seasons[season]}
         rows = [{"club": wnames[k], "gain": round(v), "elo": elo_season.get(k, 0)}
-                for k, v in sorted(weekly.items(), key=lambda x: -x[1]) if k != "vpcl default"]
+                for k, v in sorted(weekly.items(), key=lambda x: -x[1])
+                if k != "vpcl default"
+                and (season != "Temporada I" or k in SEASON_I_FOUNDERS)]
         return {"season": season, "from": str(week_start), "to": str(last),
                 "clubs": rows[:10], "fallers": list(reversed(rows[-10:]))}
     weekly_by_season = {season: weekly_for(season) for season in SEASON_ORDER}

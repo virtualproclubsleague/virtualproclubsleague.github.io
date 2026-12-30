@@ -73,4 +73,19 @@ try:
 except Exception as e:
     print('FAIL', 'divisions-notranslate', e); fail.append('divisions-notranslate')
 
+# Division titles (Didac, 30 Dec 2026): full official name with VPCL in
+# front, no trailing dot, and no description under the division title.
+try:
+    names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
+             'VPCL National League']
+    ok = ("var displayName=kind==='division'?'VPCL '+name:name;" in html
+          and "esc(displayName)+(kind==='division'?'':'<em>.</em>')" in html
+          and 'No description under a division title' in html
+          and all(('<h3>' + n + '</h3>') in html for n in names)
+          and all(('<td class="l teamname">' + n + '</td>') in html for n in names))
+    print(('OK  ' if ok else 'FAIL'), 'division-titles')
+    if not ok: fail.append('division-titles')
+except Exception as e:
+    print('FAIL', 'division-titles', e); fail.append('division-titles')
+
 sys.exit(1 if fail else 0)

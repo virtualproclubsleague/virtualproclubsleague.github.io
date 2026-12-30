@@ -1305,9 +1305,10 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     (function(){
       function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
       function slug(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+      function logo(name){return window.crestImg?window.crestImg(name):'';}
       function table(head,rows){return '<div class="tablewrap"><table class="standings"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';}
-      (function(){return new Promise(function(resolve,reject){var x=new XMLHttpRequest();x.open('GET','elo.json?v=20261230-elo-i-fundadores');x.onload=function(){try{resolve(JSON.parse(x.responseText));}catch(e){reject(e);}};x.onerror=reject;x.send();});})().then(function(data){
-        function clubRow(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td><b>'+c.elo+'</b></td><td>'+c.played+'</td></tr>';}
+      new Promise(function(res){if(document.readyState!=='loading')res();else document.addEventListener('DOMContentLoaded',res);}).then(function(){return new Promise(function(resolve,reject){var x=new XMLHttpRequest();x.open('GET','elo.json?v=20261230-elo-i-fundadores');x.onload=function(){try{resolve(JSON.parse(x.responseText));}catch(e){reject(e);}};x.onerror=reject;x.send();});})().then(function(data){
+        function clubRow(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><span class="tname">'+logo(c.club)+'<a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></span></td><td><b>'+c.elo+'</b></td><td>'+c.played+'</td></tr>';}
         document.getElementById('elo-top-clubs').innerHTML='<p class="note">'+esc((data.season||'Temporada VI').replace('Temporada','Season'))+' · every club starts at 0 this season.</p>'+
           table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">ELO</th><th scope="col">Matches</th>',data.clubs.slice(0,10).map(clubRow).join(''))+
           '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">View full ELO ('+data.clubs.length+' clubs)</summary>'+
@@ -1317,7 +1318,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
             table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">ELO</th><th scope="col">Matches</th>',data.seasons[s].map(clubRow).join(''))+'</details>';}).join('');
         function weeklyTable(rows){
           return table('<th scope="col">#</th><th scope="col" class="l">Club</th><th scope="col">Gain</th><th scope="col">Match ELO</th><th scope="col">Award bonus</th><th scope="col">MVP bonus</th><th scope="col">Total ELO</th>',
-           rows.map(function(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></td><td class="'+(c.gain<0?'elo-fall':'elo-gain')+'">'+(c.gain>0?'+':'')+c.gain+'</td><td><b>'+c.elo+'</b></td></tr>';}).join(''));
+           rows.map(function(c,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><span class="tname">'+logo(c.club)+'<a href="#club/'+slug(c.club)+'">'+esc(c.club)+'</a></span></td><td class="'+(c.gain<0?'elo-fall':'elo-gain')+'">'+(c.gain>0?'+':'')+c.gain+'</td><td><b>'+c.elo+'</b></td></tr>';}).join(''));
         }
         function weeklyHTML(w,label){
           if(!w||!(w.clubs||[]).length)return '';
@@ -1360,7 +1361,7 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         if(!bots.length){if(++playerTries>20){document.getElementById('elo-top-players').innerHTML='<p class="note">Player ELO is not available right now.</p>';return;}setTimeout(renderPlayers,600);return;}
         var ranked=bots.map(function(b){return {b:b,elo:playerElo(b),bonus:b._awardBonus||0,mvpBonus:b._mvpBonus||0};}).filter(function(x){return x.elo!==null;}).sort(function(a,b){return (b.elo+b.bonus+b.mvpBonus)-(a.elo+a.bonus+a.mvpBonus);});
         var unclassified=bots.length-ranked.length;
-        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l">'+esc(x.b.club)+'</td><td>'+x.elo+'</td><td>+'+x.bonus+'</td><td>+'+x.mvpBonus+'</td><td><b>'+(x.elo+x.bonus+x.mvpBonus)+'</b></td></tr>';}
+        function playerRow(x,i){return '<tr><td>'+(i+1)+'</td><td class="l teamname notranslate" translate="no"><a href="#player/'+encodeURIComponent(x.b.eaId)+'">'+esc(x.b.eaId)+'</a></td><td class="l teamname notranslate" translate="no"><span class="tname">'+logo(x.b.club)+'<span>'+esc(x.b.club)+'</span></span></td><td>'+x.elo+'</td><td>+'+x.bonus+'</td><td>+'+x.mvpBonus+'</td><td><b>'+(x.elo+x.bonus+x.mvpBonus)+'</b></td></tr>';}
         document.getElementById('elo-top-players').innerHTML='<p class="note">Provisional index from accumulated EA Clubs statistics (21–23 Dec 2026), not VPCL match-by-match ELO. Everyone starts at 0; it can go negative. '+unclassified+' players with 0 EA matches are unclassified, not ranked last. Each person’s EA ID is shown. Total ELO = match ELO + registered award bonus (TOTW +4, POTW +5, POTM +10, TOTS +15, POTS +20 per appearance, decided privately by the admin and registered on the website) + MVP bonus (+2 per match MVP).</p>'+table('<th scope="col">#</th><th scope="col" class="l">Player (EA ID)</th><th scope="col" class="l">Club</th><th scope="col">Match ELO</th><th scope="col">Award bonus</th><th scope="col">MVP bonus</th><th scope="col">Total ELO</th>',
           ranked.slice(0,10).map(playerRow).join(''))+
           '<details style="margin-top:12px"><summary class="btn small ghost" style="cursor:pointer">View full ELO ('+ranked.length+' players)</summary>'+
@@ -1966,7 +1967,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
   }
   window.__vpclLoadHistorico=function(){loadPack('historico');};
   window.__vpclLoadNormativa=function(){loadPack('normativa');};
-  function needsHistorico(h){return /^#(spain|historia|historico|competitions|competiciones|calendar|calendario|club|division|torneo|archivo)(\/|$)/.test(h||'');}
+  function needsHistorico(h){return /^#(spain|historia|historico|competitions|competiciones|calendar|calendario|club|division|torneo|archivo|elo|rankings)(\/|$)/.test(h||'');}
   function checkRoute(){
     if(needsHistorico(location.hash))loadPack('historico');
     if(/normativa/.test(location.hash))loadPack('normativa');

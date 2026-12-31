@@ -88,4 +88,18 @@ try:
 except Exception as e:
     print('FAIL', 'division-titles', e); fail.append('division-titles')
 
+# Intuitive tabs/navigation (Didac, 31 Dec 2026): visible labels, mobile
+# bottom bar and consistent selected state must not regress to icon-only.
+try:
+    labels = ['Leagues', 'News', 'Calendar', 'ELO', 'Admins', 'Join', 'Profile']
+    ok = (all(('class="nav-label">' + x + '</span>') in html for x in labels)
+          and 'Intuitive tabs/navigation' in html
+          and 'position:fixed;left:0;right:0;bottom:0' in html
+          and "a.setAttribute('aria-current','page')" in html
+          and 'Intuitive tabs: consistent selected state' in html)
+    print(('OK  ' if ok else 'FAIL'), 'intuitive-tabs')
+    if not ok: fail.append('intuitive-tabs')
+except Exception as e:
+    print('FAIL', 'intuitive-tabs', e); fail.append('intuitive-tabs')
+
 sys.exit(1 if fail else 0)

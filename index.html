@@ -380,7 +380,6 @@ td.teamname .tname{gap:7px}
 nav.main a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:11px}
 nav.main a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .newscard{border:1px solid var(--line);border-radius:16px;padding:22px;background:linear-gradient(165deg,var(--panel2),var(--panel))}
 .newscard small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pink2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .newscard h3{margin:8px 0;font-size:20px;font-weight:900;line-height:1.2}
@@ -2222,7 +2221,27 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
      (0.7 MB) used to block every first visit inside assets.js. They now
      load only when a view that needs them is opened (or hovered). */
   var packs={
-    historico:{src:'assets-historico.js?v=20261231-dogny"#"]');if(!a)return;
+    historico:{src:'assets-historico.js?v=20261231-dogny',loaded:false},
+    normativa:{src:'assets-normativa.js?v=20261231-mantenimiento',loaded:false}
+  };
+  function loadPack(name){
+    var p=packs[name];if(!p||p.loaded)return;p.loaded=true;
+    var sc=document.createElement('script');sc.src=p.src;
+    sc.onload=function(){hydrate();if(window.vpclRoute)window.vpclRoute();hydrate();};
+    sc.onerror=function(){p.loaded=false;};
+    document.head.appendChild(sc);
+  }
+  function needsHistorico(href){
+    return !!href&&/#(spain\/historico|division\/[^/]+\/(i|ii|iii|iv|v)(\/|$)|elo(\/|$)|club\/|player\/)/.test(href);
+  }
+  function packsForHash(){
+    if(needsHistorico(location.hash))loadPack('historico');
+    if(/normativa/.test(location.hash))loadPack('normativa');
+  }
+  window.addEventListener('hashchange',packsForHash);
+  packsForHash();
+  document.addEventListener('mouseover',function(ev){
+    var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(!a)return;
     if(needsHistorico(a.getAttribute('href')))loadPack('historico');
     if(/normativa/.test(a.getAttribute('href')))loadPack('normativa');
   },{passive:true});

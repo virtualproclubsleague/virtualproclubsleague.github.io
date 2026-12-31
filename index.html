@@ -494,6 +494,29 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .adm-swatches{display:flex;gap:8px}
 .adm-swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .adm-swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--adm-accent)}
+.adm-site{border:2px solid var(--pink);background:var(--panel);border-radius:18px;padding:18px;margin:0 0 20px}
+.adm-site-head{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:start}
+.adm-site h3{margin:0 0 6px;font-size:22px}
+.adm-site-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:14px}
+.adm-site fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.adm-site legend{font-weight:900;color:var(--pink2);padding:0 6px}
+.adm-site label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:700}
+.adm-site input,.adm-site textarea{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px;font:inherit}
+.adm-site input[type=color]{height:44px;padding:3px}
+.adm-site-check{flex-direction:row!important;align-items:center;font-size:14px!important;color:var(--text)!important}
+.adm-site-check input{width:22px;height:22px;accent-color:var(--pink)}
+.adm-site-presets{display:flex;flex-wrap:wrap;gap:7px}
+body.vpcl-editing-text *:hover{outline:2px dashed var(--pink);outline-offset:2px}
+.xi-pitch{position:relative;max-width:720px;margin:16px auto;aspect-ratio:4/5;border:2px solid rgba(255,255,255,.55);border-radius:18px;background:repeating-linear-gradient(0deg,#0d5c2e 0 12.5%,#0a4f27 12.5% 25%);overflow:hidden;box-shadow:inset 0 0 0 6px rgba(255,255,255,.08)}
+.xi-pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.55)}
+.xi-pitch:after{content:"";position:absolute;left:50%;top:50%;width:28%;aspect-ratio:1;border:2px solid rgba(255,255,255,.55);border-radius:50%;transform:translate(-50%,-50%)}
+.xi-pitch-title{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 2px 8px #000;z-index:2}
+.xi-player{position:absolute;z-index:2;transform:translate(-50%,-50%);width:23%;max-width:150px;text-align:center;background:rgba(5,10,8,.82);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 4px;color:#fff}
+.xi-player.filled{border-color:var(--pink);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.xi-player b{display:block;font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}
+.xi-player small{display:block;font-size:10.5px;color:#d8e6dc;line-height:1.2}
+.xi-pos{display:inline-block;background:var(--pink);color:#16000a;font-weight:900;font-size:10px;border-radius:999px;padding:1px 7px;margin-bottom:3px}
+@media(max-width:560px){.xi-player{width:27%;padding:4px 2px}.xi-player b{font-size:10.5px}.xi-player small{font-size:9px}}
 .adminpanel.adm-compact .qitem,.adminpanel.adm-compact .queue{gap:6px}
 .adminpanel.adm-compact .qitem{padding:10px 12px}
 .adminpanel.adm-compact h3.subhead{margin:16px 0 8px}
@@ -1692,7 +1715,8 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   <div id="adm-panel-wrap" hidden>
   <div class="hero"><p class="eyebrow">VPCL · Admin panel · only your account, Didac</p>
   <h1>Admin<br><em>panel.</em></h1>
-  <p class="sub">Registrations, profile photos, clubs, matches, call-ups, awards and market — in their own tab, separate from Administrators.</p></div>
+  <p class="sub">Personalise the whole website, registrations, profile photos, clubs, matches, call-ups, awards and market — everything from this tab, nothing external.</p></div>
+  <section class="adm-site" id="adm-sec-website"><div id="adm-site-editor"></div></section>
   <section class="block">
   <div class="step adminpanel" id="adm-panel" hidden>
     <div class="step-head"><span class="step-num" aria-hidden="true">⚙</span><div>
@@ -1700,7 +1724,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <p id="adm-role-note">Didac Mariscal is the <b>only admin</b> and can approve registrations and edit everything here.
       <b>Mods</b> have a limited panel: approve/reject and edit ordinary profile data, never roles or admin access.
       Every new registration starts as a <b>Player</b>; Manager and Mod are granted here, never at sign-up.</p></div></div>
-    <div class="adm-custom" aria-label="Personalise admin panel"><b>Personalise</b><span>Accent</span><span class="adm-swatches"><button type="button" class="adm-swatch" data-adm-accent="#ff005f" style="background:#ff005f" aria-label="VPCL pink" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#38bdf8" style="background:#38bdf8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#f59e0b" style="background:#f59e0b" aria-label="Gold" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#ef4444" style="background:#ef4444" aria-label="Red" aria-pressed="false"></button></span><span>Density</span><button type="button" class="btn ghost small" data-adm-density="comfortable">Comfortable</button><button type="button" class="btn ghost small" data-adm-density="compact">Compact</button><span class="note" style="margin:0">Saved on this device.</span></div><nav class="seasonbar" aria-label="Admin panel sections" style="position:sticky;top:64px;z-index:5;background:var(--bg,#0b0b12)"><span class="sb-label">Admin</span><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-registrations">Registrations</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-profiles">Profiles</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-photos">Photos</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-matches">Matches</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-callups">Call-ups</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-awards">Awards</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-market">Market</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-clubs">Clubs</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-placeholders">Historical IDs</a></nav><h3 class="subhead" id="adm-sec-registrations" style="margin-top:4px">Live registrations · people trying to register</h3>
+    <div class="adm-custom" aria-label="Personalise admin panel"><b>Personalise</b><span>Accent</span><span class="adm-swatches"><button type="button" class="adm-swatch" data-adm-accent="#ff005f" style="background:#ff005f" aria-label="VPCL pink" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#38bdf8" style="background:#38bdf8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#f59e0b" style="background:#f59e0b" aria-label="Gold" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#ef4444" style="background:#ef4444" aria-label="Red" aria-pressed="false"></button></span><span>Density</span><button type="button" class="btn ghost small" data-adm-density="comfortable">Comfortable</button><button type="button" class="btn ghost small" data-adm-density="compact">Compact</button><span class="note" style="margin:0">Saved on this device.</span></div><nav class="seasonbar" aria-label="Admin panel sections" style="position:sticky;top:64px;z-index:5;background:var(--bg,#0b0b12)"><span class="sb-label">Admin</span><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-website">Website editor</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-registrations">Registrations</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-profiles">Profiles</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-photos">Photos</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-matches">Matches</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-callups">Call-ups</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-awards">Awards</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-market">Market</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-clubs">Clubs</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-placeholders">Historical IDs</a></nav><h3 class="subhead" id="adm-sec-registrations" style="margin-top:4px">Live registrations · people trying to register</h3>
     <p class="note" id="adm-live-summary">Loading live registrations…</p>
     <p class="note">This updates automatically every 15 seconds while the panel is open (it pauses while you are editing a field). Every registration attempt appears here — including captcha not completed, failed signup and email confirmation pending — and you can edit every field, mark it approved/rejected/ignored or delete it. Only you, the admin, can see this.</p>
     <div class="queue" id="adm-attempts"><p class="note" style="margin:0">Loading registration attempts…</p></div>
@@ -3789,10 +3813,11 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
 <script src="market.js?v=20261231-admin-panel-tab" defer></script>
-<script src="awards.js?v=20261231-totw-tots-xi" defer></script>
+<script src="awards.js?v=20261231-formaciones-fc27" defer></script>
 <script src="player-stats.js?v=20261231-vii-oculta" defer></script>
 <script src="award-registry.js?v=20261228-completo" defer></script>
 <script src="analytics.js?v=20261231-dominio" defer></script>
+<script src="admin-site.js?v=20261231-editor-web" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Administrators — VPCL',admins:'Administrators — VPCL','admin-panel':'Admin panel — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){

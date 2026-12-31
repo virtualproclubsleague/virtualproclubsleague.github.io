@@ -250,7 +250,7 @@
     competition: 'Premier', matchday: '', month: '',
     xiType: 'TOTW', xiComp: 'Premier',
     xiDate: new Date().toISOString().slice(0, 10), xiMatchday: '',
-    xiSel: ['', '', '', '', '', '', '', '', '', '', ''],
+    xiSel: ['', '', '', '', '', '', '', '', '', '', ''], xiFormation: '4-3-3',
     xiStatus: '', xiRegistering: false, xiDoneKey: '' };
 
   function esc(s) {
@@ -531,7 +531,7 @@
       if (weeks.length) return (weeks[0].players || []).slice(0, 11);
     }
     var used = {};
-    return SLOTS.map(function (slot) {
+    return xiSlots().map(function (slot) {
       var pick = pool.filter(function (a) {
         return !used[String(a.ea_id).toLowerCase()] &&
           exactPosition({ ea_position: a.position }) === slot.pos &&
@@ -543,6 +543,42 @@
       if (pick) used[String(pick.ea_id).toLowerCase()] = 1;
       return pick ? pick.ea_id : '';
     });
+  }
+
+  /* EA FC 27 formations for the TOTW/TOTS drawing (Didac, 31 Dec 2026):
+     pitch coordinates x/y in %, goalkeeper at the bottom. */
+  var FORMATIONS = {
+    '4-3-3': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MC',30,52],['MCD',50,60],['MC',70,52],['EI',16,24],['DC',50,14],['ED',84,24]],
+    '4-2-3-1': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MCD',36,60],['MCD',64,60],['MI',16,38],['MCO',50,36],['MD',84,38],['DC',50,14]],
+    '4-4-2': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MI',14,46],['MC',38,52],['MC',62,52],['MD',86,46],['DC',36,16],['DC',64,16]],
+    '4-1-2-1-2': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MCD',50,62],['MC',30,48],['MC',70,48],['MCO',50,34],['DC',36,14],['DC',64,14]],
+    '3-5-2': [['POR',50,92],['DFC',26,76],['DFC',50,80],['DFC',74,76],['MI',10,48],['MC',34,54],['MCD',50,62],['MC',66,54],['MD',90,48],['DC',36,16],['DC',64,16]],
+    '3-4-2-1': [['POR',50,92],['DFC',26,76],['DFC',50,80],['DFC',74,76],['MI',10,50],['MC',38,56],['MC',62,56],['MD',90,50],['MCO',34,30],['MCO',66,30],['DC',50,13]],
+    '5-3-2': [['POR',50,92],['LI',8,68],['DFC',30,78],['DFC',50,81],['DFC',70,78],['LD',92,68],['MC',30,50],['MCD',50,58],['MC',70,50],['DC',36,16],['DC',64,16]],
+    '4-3-2-1': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MC',28,54],['MCD',50,60],['MC',72,54],['MCO',34,30],['MCO',66,30],['DC',50,13]],
+    '4-2-2-2': [['POR',50,92],['LI',14,74],['DFC',38,78],['DFC',62,78],['LD',86,74],['MCD',36,60],['MCD',64,60],['MCO',28,36],['MCO',72,36],['DC',36,14],['DC',64,14]],
+    '3-4-3': [['POR',50,92],['DFC',26,76],['DFC',50,80],['DFC',74,76],['MI',10,50],['MC',38,56],['MC',62,56],['MD',90,50],['EI',16,22],['DC',50,13],['ED',84,22]]
+  };
+  function xiSlots() {
+    return (FORMATIONS[state.xiFormation] || FORMATIONS['4-3-3']).map(function (f) {
+      return { pos: f[0], line: lineOf(f[0]), x: f[1], y: f[2] };
+    });
+  }
+  function xiPitchHTML(byEa) {
+    var slots = xiSlots();
+    return '<div class="xi-pitch" role="img" aria-label="' + esc(state.xiType) + ' ' +
+      esc(state.xiFormation) + ' formation drawing">' +
+      '<div class="xi-pitch-title">' + esc(state.xiType) + ' · ' + esc(state.xiComp) +
+      ' · ' + esc(state.xiFormation) + '</div>' +
+      slots.map(function (slot, i) {
+        var ea = state.xiSel[i] || '';
+        var a = byEa[String(ea).toLowerCase()];
+        return '<div class="xi-player' + (ea ? ' filled' : '') + '" style="left:' + slot.x +
+          '%;top:' + slot.y + '%"><span class="xi-pos">' + esc(slot.pos) + '</span>' +
+          (ea ? '<b class="notranslate">' + esc(ea) + '</b><small>' + crest(a && a.club) + ' ' +
+            esc((a && a.club) || '') + (a ? ' · ' + fmt(a.avg_rating) : '') + '</small>'
+            : '<b>—</b><small>select below</small>') + '</div>';
+      }).join('') + '</div>';
   }
   function xiPeriod() {
     return state.xiType === 'TOTS' ? 'season'
@@ -632,8 +668,12 @@
       '<label>Date <input id="aw-xi-date" type="date" value="' + esc(state.xiDate) + '"></label>' +
       '<label>Matchday (optional) <input id="aw-xi-md" type="number" min="1" max="40" value="' +
       esc(state.xiMatchday) + '" placeholder="—"></label>' +
+      '<label>Formation (EA FC 27) <select id="aw-xi-formation">' +
+      Object.keys(FORMATIONS).map(function (f) {
+        return '<option' + (f === state.xiFormation ? ' selected' : '') + '>' + f + '</option>';
+      }).join('') + '</select></label>' +
       '<button class="btn ghost small" type="button" id="aw-xi-suggested">' +
-      'Put suggested XI</button></div>' +
+      'Put suggested XI</button></div>' + xiPitchHTML(byEa) +
       '<p class="note">Suggested XI (' + esc(state.xiComp) + '): ' +
       suggested.filter(Boolean).map(function (ea) {
         var a = byEa[String(ea).toLowerCase()];
@@ -641,7 +681,7 @@
           (a ? ' (' + stat(a) + ')' : '');
       }).join(' · ') + '</p>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">' +
-      SLOTS.map(function (slot, i) {
+      xiSlots().map(function (slot, i) {
         var cur = state.xiSel[i] || '';
         var a = byEa[String(cur).toLowerCase()];
         return '<div><label for="aw-xi-' + i + '">' + (i + 1) + '. ' + esc(slot.pos) +
@@ -669,6 +709,10 @@
       });
     };
     onMeta('aw-xi-type', 'xiType'); onMeta('aw-xi-comp', 'xiComp');
+    var form = document.getElementById('aw-xi-formation');
+    if (form) form.addEventListener('change', function () {
+      state.xiFormation = form.value; render();
+    });
     var date = document.getElementById('aw-xi-date');
     if (date) date.addEventListener('change', function () {
       state.xiDate = date.value; render();

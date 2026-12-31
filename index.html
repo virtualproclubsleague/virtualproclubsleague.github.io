@@ -1836,7 +1836,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
         <p class="note" style="margin-top:16px">No account yet? <button type="button" id="auth-create" class="linklike" style="font-weight:700">Create your account</button></p>
         <div class="profilecard" id="auth-profile" hidden></div>
         <div id="auth-reset" hidden style="margin-top:14px"><label for="auth-newpass">New password (from your reset email link)</label>
-          <input id="auth-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">
+          <input id="auth-newpass" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters">
           <div class="cta" style="margin-top:10px"><button class="btn small" type="button" id="auth-reset-btn">Set new password</button></div></div>
       </div>
     <form id="reg-form" novalidate hidden>
@@ -1847,12 +1847,12 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
           <div style="grid-column:1/-1"><label for="reg-email">Email</label>
             <input id="reg-email" type="email" required autocomplete="email" placeholder="you@email.com"></div>
           <div><label for="reg-pass">Password</label>
-            <div class="passwrap"><input id="reg-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+            <div class="passwrap"><input id="reg-pass" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters">
             <button class="showpass" type="button" id="reg-showpass" aria-label="Show or hide password">Show</button></div>
             <div class="strength" aria-hidden="true"><i id="reg-strength"></i></div>
-            <p class="fieldhint" id="reg-strength-txt">Use at least 8 characters, with letters and numbers.</p></div>
+            <p class="fieldhint" id="reg-strength-txt">Use at least 12 characters, with letters and numbers. Passwords are hashed by Supabase Auth and never stored in plain text.</p></div>
           <div><label for="reg-pass2">Repeat your password</label>
-            <input id="reg-pass2" type="password" required minlength="8" autocomplete="new-password" placeholder="The same password">
+            <input id="reg-pass2" type="password" required minlength="12" autocomplete="new-password" placeholder="The same password">
             <p class="fieldhint">Your password is not included in the card and is not sent to anyone.</p></div>
         </div>
       </div>
@@ -3553,7 +3553,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       if(/[a-zA-Z]/.test(pw)&&/[0-9]/.test(pw))score++;
       if(/[^a-zA-Z0-9]/.test(pw))score++;
       el('reg-strength').style.width=(score*25)+'%';
-      el('reg-strength-txt').textContent=!pw?'Use at least 8 characters, with letters and numbers.':
+      el('reg-strength-txt').textContent=!pw?'Use at least 12 characters, with letters and numbers. Passwords are hashed by Supabase Auth and never stored in plain text.':
         score<=1?'Weak password: add more characters, numbers or symbols.':
         score===2?'Valid password. 12+ characters or a symbol makes it stronger.':
         score===3?'Good password.':'Strong password.';
@@ -3570,7 +3570,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
       var errors=[],first=null;
       function check(id,bad,msg){var e=mark(id,bad);if(bad){errors.push(msg);if(!first)first=e;}}
       check('reg-email',!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('reg-email')),'enter a valid email');
-      check('reg-pass',el('reg-pass').value.length<8,'the password needs at least 8 characters');
+      check('reg-pass',el('reg-pass').value.length<12,'the password needs at least 12 characters');
       check('reg-pass2',el('reg-pass2').value!==el('reg-pass').value||!el('reg-pass2').value,'the two passwords do not match');
       if(regType==='player'){
         var ident=window.__vpclIdentity();
@@ -3819,7 +3819,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="clubs.js?v=20261231-10barca-logo" defer></script>
 <script src="player-career.js?v=20261231-estadisticas-trayectoria" defer></script>
 <script src="player-profile.js?v=20261231-foto-verificada" defer></script>
-<script src="auth.js?v=20261231-panel-horas-madrid" defer></script>
+<script src="auth.js?v=20261231-encrypted-private-data" defer></script>
 <script src="ea-live.js?v=20261231-reloj-escribible" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>

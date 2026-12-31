@@ -294,7 +294,7 @@
      (accent colour, density, default tab, show contacts) is
      saved on this device per VPCL ID; no server data is changed. */
   function profilePrefs(s){
-    var key='vpcl_profile_prefs_'+(s.vpclId||s.email||'me'),p={};
+    var key='vpcl_profile_prefs_'+(s.vpclId||s.id||'me');try{if(s.email)localStorage.removeItem('vpcl_profile_prefs_'+s.email);}catch(e){}var p={};
     try{p=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
     return {key:key,accent:p.accent||'#ff005f',density:p.density||'comfortable',
       tab:p.tab||'overview',contacts:p.contacts!==false};
@@ -843,9 +843,16 @@
         if(!r.ok)throw new Error(j.msg||j.message||('HTTP '+r.status));return j;});
     });
   }
-  function pendingProfile(email){
+  function pendingProfile(email,userId){
     try{var x=JSON.parse(sessionStorage.getItem('vpcl_pending_profile')||'null');
-      return (x&&x.email&&x.email.toLowerCase()===String(email).toLowerCase())?x:null;}catch(e){return null;}
+      if(!x)return null;
+      if(x.ownerId)return userId&&x.ownerId===userId?x:null;
+      return (x.email&&x.email.toLowerCase()===String(email).toLowerCase())?x:null;}catch(e){return null;}
+  }
+  function storePendingProfile(ownerId,extra){
+    var safe=Object.assign({},extra);delete safe.email;delete safe.discord;delete safe.twitter;delete safe.instagram;delete safe.phone;
+    safe.ownerId=ownerId||null;
+    try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(safe));}catch(e){}
   }
   function playerId(){
     if(window.__vpclPlayerId)return window.__vpclPlayerId();
@@ -869,8 +876,12 @@
   }
   function normId(x){return String(x||'').trim().toLowerCase();}
   var PROFILE_COLS='id,vpcl_id,ea_id,club,bot_id,ea_stats,role,link_state,created_at,situation,identity_type,platform,platform_id,platform_state,player_bot_id,positions,country,email_approved,email_approved_at';
-  function savePrivateContacts(userId,extra){var row={id:userId,discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,updated_at:new Date().toISOString()};if(!row.discord&&!row.twitter&&!row.instagram&&!row.phone)return Promise.resolve(null);return sb('/rest/v1/private_contacts?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)}).catch(function(){return null;});}
-  function loadPrivateContacts(userId){return sb('/rest/v1/private_contacts?id=eq.'+userId+'&select=discord,twitter,instagram,phone').then(function(rows){return (rows&&rows[0])||{};}).catch(function(){return {};});}
+  /* Private contacts are AES-256 encrypted in the database (key in Supabase
+     Vault). The browser only talks to RPCs that decrypt for the owner or
+     Didac/admin; direct table reads of contact columns are revoked. The
+     table fallback only exists until the encryption SQL is activated. */
+  function savePrivateContacts(userId,extra){var row={id:userId,discord:extra.discord||null,twitter:extra.twitter||null,instagram:extra.instagram||null,phone:extra.phone||null,updated_at:new Date().toISOString()};if(!row.discord&&!row.twitter&&!row.instagram&&!row.phone)return Promise.resolve(null);return sb('/rest/v1/rpc/save_private_contacts',{method:'POST',body:JSON.stringify({p_id:userId,p_discord:row.discord,p_twitter:row.twitter,p_instagram:row.instagram,p_phone:row.phone})}).catch(function(){return sb('/rest/v1/private_contacts?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});}).catch(function(){return null;});}
+  function loadPrivateContacts(userId){return sb('/rest/v1/rpc/my_private_contacts',{method:'POST',body:'{}'}).then(function(rows){return (rows&&rows[0])||{};}).catch(function(){return sb('/rest/v1/private_contacts?id=eq.'+userId+'&select=discord,twitter,instagram,phone').then(function(rows){return (rows&&rows[0])||{};});}).catch(function(){return {};});}
   /* Player pre-created profile (placeholder) waiting for this EA ID, if any.
      Public read in Supabase; claiming itself is the RPC below, which only
      succeeds for the signed-in owner of a profile with that exact EA ID. */
@@ -929,7 +940,7 @@
     return sb('/rest/v1/profiles?id=eq.'+user.id+'&select='+PROFILE_COLS,{accessToken:user.access_token}).then(function(rows){
       var pr=rows&&rows[0];
       if(pr){
-        var pend0=pendingProfile(user.email);
+        var pend0=pendingProfile(user.email,user.id);
         if(pend0&&!pr.ea_id&&!pr.platform_id){
           setSession({id:user.id,email:user.email,access_token:user.access_token});
           return lookupPlayerBot(pend0.identityType==='platform'?null:pend0.eaId).then(function(bot){
@@ -947,7 +958,7 @@
       }
       /* Email-confirmation flow: signup had no session, so the profile row
          was never created. Create it now from the pending registration. */
-      var pend=pendingProfile(user.email)||{};
+      var pend=pendingProfile(user.email,user.id)||{};
       setSession({email:user.email,access_token:user.access_token});
       return lookupPlayerBot(pend.identityType==='platform'?null:pend.eaId).then(function(bot){
         applyBot(pend,bot);
@@ -1011,7 +1022,7 @@
   }
   function renderAttempts(){
     var box=$('adm-attempts'); if(!box||!queueMe||queueMe.role!=='admin')return Promise.resolve();
-    return sb('/rest/v1/registration_attempts?select=*&order=created_at.desc&limit=300')
+    return sb('/rest/v1/rpc/admin_registration_attempts',{method:'POST',body:JSON.stringify({p_limit:300})}).catch(function(){return sb('/rest/v1/registration_attempts?select=*&order=created_at.desc&limit=300');})
     .then(function(rows){
       attemptsError='';attemptsCache=rows||[];
       /* One card per attempt: latest step wins, full step history shown. */
@@ -1461,7 +1472,7 @@
           if(patch.role==='admin'){status('There is only one admin: Didac.');return;}
           if(patch.link_state==='Approved')patch.email_approved=true;
           if(patch.link_state==='Rejected')patch.email_approved=false;
-          var priv={};['discord','twitter','instagram','phone'].forEach(function(k){if(k in patch){priv[k]=patch[k];delete patch[k];}});var done=function(){patchProfile(id,patch,'Profile saved.');};if(isAdmin&&Object.keys(priv).length)sb('/rest/v1/private_contacts?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(Object.assign({id:id,updated_at:new Date().toISOString()},priv))}).then(done).catch(function(e){status('Private contacts save failed: '+e.message);});else done();
+          var priv={};['discord','twitter','instagram','phone'].forEach(function(k){if(k in patch){priv[k]=patch[k];delete patch[k];}});var done=function(){patchProfile(id,patch,'Profile saved.');};if(isAdmin&&Object.keys(priv).length)sb('/rest/v1/rpc/save_private_contacts',{method:'POST',body:JSON.stringify({p_id:id,p_discord:priv.discord||null,p_twitter:priv.twitter||null,p_instagram:priv.instagram||null,p_phone:priv.phone||null})}).catch(function(){return sb('/rest/v1/private_contacts?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(Object.assign({id:id,updated_at:new Date().toISOString()},priv))});}).then(done).catch(function(e){status('Private contacts save failed: '+e.message);});else done();
         });
       });
       var hist=card.querySelector('[data-hist-ids]');
@@ -1638,7 +1649,7 @@
     if(!email||!pw){status('Enter your email and password.');return;}
     if(server){
       if(!requireCaptcha('login'))return;
-      var body=JSON.stringify(captchaBody({email:email,password:pw},'login'));
+      var body=JSON.stringify(captchaBody({email:email,password:pw},'login'));$('auth-pass').value='';
       resetCaptcha('login'); /* token is single-use once sent */
       sb('/auth/v1/token?grant_type=password',{method:'POST',body:body,noAuth:true})
       .then(function(j){setSession({id:j.user.id,access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});return serverProfile({id:j.user.id,email:email,access_token:j.access_token});})
@@ -1694,8 +1705,8 @@
   var rb=$('auth-reset-btn'); if(rb)rb.addEventListener('click',function(){
     var pw=($('auth-newpass').value||'');
     if(!recoveryToken){status('Open the reset link from your email first.');return;}
-    if(pw.length<8){status('Use at least 8 characters.');return;}
-    sb('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+recoveryToken},body:JSON.stringify({password:pw})})
+    if(pw.length<12){status('Use at least 12 characters.');return;}
+    $('auth-newpass').value='';sb('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+recoveryToken},body:JSON.stringify({password:pw})})
       .then(function(){recoveryToken=null;$('auth-reset').hidden=true;$('auth-newpass').value='';
         status('Password updated. Sign in above with your new password.');})
       .catch(function(e){status('Could not update password: '+e.message+'. Request a new reset link.');});
@@ -1728,19 +1739,19 @@
         logRegistrationAttempt(attKey,extra,email,'Submitted','');
         var sbody=JSON.stringify(Object.assign({email:email,password:pw},
           captchaBody({},'register')));
-        resetCaptcha('register');
+        resetCaptcha('register');$('reg-pass').value='';$('reg-pass2').value='';
         sb(authPath('/auth/v1/signup'),{method:'POST',body:sbody,noAuth:true})
         .then(function(j){
           var user=j.user||j,token=j.access_token;
           if(!token){
-            try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
+            storePendingProfile(user&&user.id,extra);
             logRegistrationAttempt(attKey,extra,email,'Email confirmation pending','');
-            status('Account created. Confirm your email, then sign in above: your VPCL ID and EA link request will be saved then.');
+            status('Account created. Confirm your email, then sign in above: your VPCL ID and EA link request will be saved then. For security, private contacts are not kept on this device while you confirm; add them after signing in.');
             return null;
           }
           setSession({id:user.id,email:email,access_token:token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600))});
-          try{sessionStorage.setItem('vpcl_pending_profile',JSON.stringify(Object.assign({email:email},extra)));}catch(e){}
-          return serverProfile({id:user.id,email:email,access_token:token});
+          storePendingProfile(user&&user.id,extra);
+          return savePrivateContacts(user.id,extra).then(function(){return serverProfile({id:user.id,email:email,access_token:token});});
         }).then(function(s){if(s){logRegistrationAttempt(attKey,extra,email,'Account created','');setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
         .catch(function(e){logRegistrationAttempt(attKey,extra,email,'Failed',e.message);status('Server account failed: '+e.message+'. Check your details and try again.');});
       }else{status('Accounts server required. Private account data is never stored on this device.');}

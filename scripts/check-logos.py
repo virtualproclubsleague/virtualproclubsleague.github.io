@@ -14,7 +14,7 @@ hist = json.loads(re.search(r'var HIST_LOGOS_ALL=(\{.*?\});', h, re.S).group(1))
 assets = set(re.findall(r'"(assets/[^"]+)":', (root / 'assets.js').read_text()))
 assets |= set(re.findall(r'"(assets/[^"]+)":', (root / 'assets-historico.js').read_text()))
 for name, path in list(club.items()) + list(hist.items()):
-    if path not in assets:
+    if path not in assets and not path.startswith('https://'):
         fail.append(f'crest asset missing: {name} -> {path}')
 def key(s):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())

@@ -141,4 +141,13 @@ try:
 except Exception as e:
     print('FAIL', 'profile-admin-club', e); fail.append('profile-admin-club')
 
+
+# Admin historical IDs linked to EA ID (Didac, 31 Dec 2026)
+try:
+    ok = ('id="adm-ph-search"' in html and 'Search historical IDs' in html)
+    print(('OK  ' if ok else 'FAIL'), 'historical-ids')
+    if not ok: fail.append('historical-ids')
+except Exception as e:
+    print('FAIL', 'historical-ids', e); fail.append('historical-ids')
+
 sys.exit(1 if fail else 0)

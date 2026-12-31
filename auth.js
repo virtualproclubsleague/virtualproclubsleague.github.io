@@ -909,7 +909,11 @@
         field('Club placeholder','bot_id',a.bot_id)+
         field('Error','error',a.error)+field('Source URL','source_url',a.source_url)+
         field('Admin notes','admin_notes',a.admin_notes,{textarea:true})+
-        '</div><div class="qactions">'+
+        '</div>'+
+      '<details class="hist-ids" data-hist-ids><summary style="cursor:pointer;font-weight:800;color:var(--pink2)">Historical IDs linked to this EA ID</summary>'+
+      '<div data-hist-box><p class="note">Open to load every historical bot / VPCL ID linked to '+
+      esc(pr.ea_id||pr.platform_id||'this player')+'.</p></div></details>'+
+      '<div class="qactions">'+
         '<button type="button" data-aact="save">Save all fields</button>'+
         '<button type="button" class="accept" data-aact="approve">Mark approved</button>'+
         '<button type="button" class="reject" data-aact="reject">Mark rejected</button>'+
@@ -1321,6 +1325,41 @@
           var priv={};['discord','twitter','instagram','phone'].forEach(function(k){if(k in patch){priv[k]=patch[k];delete patch[k];}});var done=function(){patchProfile(id,patch,'Profile saved.');};if(isAdmin&&Object.keys(priv).length)sb('/rest/v1/private_contacts?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(Object.assign({id:id,updated_at:new Date().toISOString()},priv))}).then(done).catch(function(e){status('Private contacts save failed: '+e.message);});else done();
         });
       });
+      var hist=card.querySelector('[data-hist-ids]');
+      if(hist)hist.addEventListener('toggle',function(){
+        if(!hist.open||hist.dataset.loaded)return;hist.dataset.loaded='1';
+        var box=hist.querySelector('[data-hist-box]');
+        var pr=queueCache.filter(function(x){return x.id===id;})[0]||{};
+        var bots=(window.VPCL_PLAYER_BOTS||[]).filter(function(b){
+          return (pr.ea_id&&String(b.eaId||'').toLowerCase()===String(pr.ea_id).toLowerCase())||
+            (pr.player_bot_id&&b.botId===pr.player_bot_id)||(pr.vpcl_id&&b.vpclId===pr.vpcl_id);
+        });
+        box.innerHTML='<p class="note">Loading historical IDs…</p>';
+        var queries=[];
+        if(pr.ea_id)queries.push(sb('/rest/v1/player_placeholders?ea_id=eq.'+encodeURIComponent(pr.ea_id)+'&select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,claimed_at,created_at').catch(function(){return [];}));
+        if(pr.player_bot_id)queries.push(sb('/rest/v1/player_placeholders?bot_id=eq.'+encodeURIComponent(pr.player_bot_id)+'&select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,claimed_at,created_at').catch(function(){return [];}));
+        Promise.all(queries).then(function(all){
+          var seen={},rows=[];
+          all.forEach(function(list){(list||[]).forEach(function(r){if(!seen[r.bot_id]){seen[r.bot_id]=1;rows.push(r);}});});
+          bots.forEach(function(b){if(!seen[b.botId]){seen[b.botId]=1;rows.push({bot_id:b.botId,vpcl_id:b.vpclId,ea_id:b.eaId,club:b.club,ea_club_id:b.eaClubId,positions:b.positions,claimed_at:null,local:true});}});
+          if(!rows.length){box.innerHTML='<p class="note">No historical ID is linked to this EA ID yet. Assign a bot account below to link one.</p>';return;}
+          box.innerHTML='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Historical bot ID</th><th class="l">VPCL ID</th><th class="l">EA ID</th><th class="l">Club</th><th class="l">EA club ID</th><th class="l">Positions</th><th>State</th>'+(isAdmin?'<th>Link</th>':'')+'</tr></thead><tbody>'+
+            rows.map(function(r){
+              var linked=pr.player_bot_id===r.bot_id;
+              return '<tr><td class="l">'+esc(r.bot_id)+'</td><td class="l">'+esc(r.vpcl_id||'—')+'</td><td class="l">'+esc(r.ea_id||'—')+'</td><td class="l">'+esc(r.club||'—')+'</td><td class="l">'+esc(r.ea_club_id||'—')+'</td><td class="l">'+esc((r.positions||[]).join(' · ')||'—')+'</td><td>'+(linked?'Linked now':r.claimed_at?'Claimed':'Unclaimed')+'</td>'+
+              (isAdmin?'<td>'+(linked?'—':'<button type="button" data-link-hist="'+esc(r.bot_id)+'">Link to player</button>')+'</td>':'')+'</tr>';
+            }).join('')+'</tbody></table></div>'+
+            '<p class="note">Historical IDs II–VI stay linked to the EA ID; linking replaces the player bot, VPCL ID, club and statistics after confirmation.</p>';
+          box.querySelectorAll('[data-link-hist]').forEach(function(btn){
+            btn.addEventListener('click',function(){
+              if(!window.confirm('Link historical ID '+btn.dataset.linkHist+' to this player?'))return;
+              sb('/rest/v1/rpc/admin_assign_player_bot',{method:'POST',body:JSON.stringify({p_profile_id:id,p_bot_id:btn.dataset.linkHist})})
+              .then(function(){status('Historical ID linked to the EA ID.');return renderServerQueue(queueMe);})
+              .catch(function(e){status('Link failed: '+e.message);});
+            });
+          });
+        });
+      });
     });
   }
 
@@ -1361,13 +1400,15 @@
     var box=$('adm-placeholders'); if(!box||!queueMe)return;
     var isAdmin=queueMe.role==='admin';
     Promise.all([
-      sb('/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,ea_stats,claimed_at&order=club.asc&limit=200').catch(function(){return [];}),
-      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_at&order=club.asc&limit=200').catch(function(){return [];})
+      sb('/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,ea_stats,claimed_at&order=club.asc&limit=2000').catch(function(){return [];}),
+      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_at&order=club.asc&limit=1000').catch(function(){return [];})
     ]).then(function(all){
-      var players=all[0]||[],clubs=all[1]||[];
+      var term=(($('adm-ph-search')||{}).value||'').toLowerCase();
+      var players=(all[0]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
+      var clubs=(all[1]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
       box.innerHTML='<p class="note">'+players.length+' player pre-created profiles · '+clubs.length+' club placeholders shown. '+
         (isAdmin?'As the only admin you can edit/delete them.':'Mods can view them, not edit or delete them.')+'</p>'+
-        players.slice(0,50).map(function(ph){
+        players.slice(0,200).map(function(ph){
           return '<article class="qitem" data-ph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.ea_id)+'</b>'+
           '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_at?'Claimed':'Unclaimed')+'</span></div>'+
           '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px">'+
@@ -1377,7 +1418,7 @@
           field('Statistics (JSON)','ea_stats',ph.ea_stats?JSON.stringify(ph.ea_stats):'',{textarea:true,disabled:!isAdmin})+'</div>'+
           (isAdmin?'<div class="qactions"><button type="button" data-phact="save">Save placeholder</button><button type="button" class="reject" data-phact="delete">Delete placeholder</button></div>':'')+'</article>';
         }).join('')+
-        clubs.slice(0,50).map(function(ph){
+        clubs.slice(0,200).map(function(ph){
           return '<article class="qitem" data-clubph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.club)+'</b>'+
           '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_at?'Claimed':'Unclaimed')+'</span></div>'+
           '<div class="reg" style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px">'+
@@ -1422,6 +1463,7 @@
     if(!queueBound){queueBound=true;
       ['adm-search','adm-filter'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',renderQueueRows);if(e)e.addEventListener('change',renderQueueRows);});
       var r=$('adm-refresh');if(r)r.addEventListener('click',function(){renderServerQueue(queueMe);});
+      var phs=$('adm-ph-search');if(phs)phs.addEventListener('input',renderPlaceholders);
     }
     return (function fetchAll(off,acc){
       return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.desc&limit=1000&offset='+off)

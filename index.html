@@ -1710,6 +1710,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     </form>
     <p class="note" id="adm-create-club-status" role="status"></p>
     <h3 class="subhead">Pre-created profiles and club placeholders</h3>
+    <div class="reg" style="margin-bottom:12px"><div><label for="adm-ph-search">Search historical IDs / placeholders</label><input id="adm-ph-search" autocomplete="off" placeholder="EA ID, VPCL ID, bot ID or club…"></div></div>
     <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
     <ul class="rolelist" id="adm-list" aria-label="Role changes in this session"></ul>
@@ -3670,7 +3671,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="players.js?v=20261228-completo" defer></script>
 <script src="clubs.js?v=20261231-perfil-club-auto" defer></script>
 <script src="player-profile.js?v=20261225-palmares" defer></script>
-<script src="auth.js?v=20261231-perfil-personalizable" defer></script>
+<script src="auth.js?v=20261231-historial-ids" defer></script>
 <script src="ea-live.js?v=20261231-vii-oculta" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>

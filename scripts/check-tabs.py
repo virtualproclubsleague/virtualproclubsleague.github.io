@@ -102,4 +102,20 @@ try:
 except Exception as e:
     print('FAIL', 'intuitive-tabs', e); fail.append('intuitive-tabs')
 
+# Principles translate into every language (Didac, 31 Dec 2026): base text
+# follows VPCL Rules v2.1 and no principle card may be marked notranslate.
+try:
+    principles = html[html.index('id="principles"'):html.index('Latest Finals')]
+    ok = ('Principles translate into every language' in html
+          and 'notranslate' not in principles
+          and 'VPCL principle of free participation' in principles
+          and 'fundamental and non-negotiable value of VPCL' in principles
+          and 'section 1.1' in principles and 'section 1.4' in principles
+          and 'section 1.5' in principles and 'section 1.6' in principles
+          and 'section 7.1' in principles and 'section 7.4' in principles)
+    print(('OK  ' if ok else 'FAIL'), 'principles-translate')
+    if not ok: fail.append('principles-translate')
+except ValueError:
+    print('FAIL', 'principles-translate', 'section not found'); fail.append('principles-translate')
+
 sys.exit(1 if fail else 0)

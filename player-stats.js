@@ -105,7 +105,8 @@
   var cfg = window.VPCL_SUPABASE || {};
   function isAdmin() { return window.VPCL_IS_ADMIN === true; }
   function visibleSeasons() {
-    return SEASONS.filter(function (x) { return x.key !== 'vii' || isAdmin(); });
+    /* Season VII hidden for everyone until divisions are closed (Didac, 31 Dec 2026). */
+    return SEASONS.filter(function (x) { return x.key !== 'vii'; });
   }
   var state = { season: 'vi', division: 'Premier', rows: null, error: null, viRows: null, viRankings: null, viLoading: false };
 
@@ -136,7 +137,7 @@
     if (parts[0] !== 'player-stats') return;
     if (parts[1] && visibleSeasons().some(function (s) { return s.key === parts[1]; })) {
       state.season = parts[1];
-    } else if (parts[1] === 'vii' && !isAdmin()) {
+    } else if (parts[1] === 'vii') {
       state.season = 'vi';
     }
     if (parts[2]) {
@@ -386,7 +387,7 @@
     if (!el) return;
     var s = SEASONS.filter(function (x) { return x.key === seasonKey; })[0];
     if (!s) { el.innerHTML = ''; return; }
-    if (s.key === 'vii' && !isAdmin()) { el.innerHTML = ''; el.hidden = true; return; }
+    if (s.key === 'vii') { el.innerHTML = ''; el.hidden = true; return; }
     var division = canonicalCompetition(divisionName);
     var historical = s.key !== 'vii' && s.key !== 'vi';
     if (s.key === 'vi') { el.setAttribute('data-vi-stats-embed', division); loadVi(); }
@@ -435,7 +436,7 @@
   }
   api.renderEmbed = renderEmbed;
   api.refreshAdminGate = function () {
-    if (!isAdmin() && state.season === 'vii') state.season = 'vi';
+    if (state.season === 'vii') state.season = 'vi';
     if (isAdmin() && state.rows === null) load();
     render();
     document.querySelectorAll('[data-player-stats-embed]').forEach(function (el) {

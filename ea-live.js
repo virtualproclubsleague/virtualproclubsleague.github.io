@@ -46,8 +46,9 @@
   function renderPublic() {
     var box = document.getElementById('ea-live-results');
     if (!box) return;
-    /* Season VII private while in testing: no public fixtures/results. */
-    if (window.VPCL_IS_ADMIN !== true) { box.innerHTML = ''; return; }
+    /* Season VII removed for everyone until divisions are closed
+       (Didac, 31 Dec 2026): no VII fixtures/results anywhere. */
+    box.innerHTML = ''; return;
     sb('/rest/v1/vpcl_results?order=scheduled_at.desc&limit=60&select=*')
       .then(function (rows) {
         if (!rows || !rows.length) {

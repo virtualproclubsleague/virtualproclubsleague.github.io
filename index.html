@@ -237,7 +237,8 @@ footer .footnote{border-top:1px solid var(--line);padding-top:22px}
 .cookie-banner{position:fixed;left:18px;right:18px;bottom:18px;z-index:100;max-width:920px;margin:0 auto;background:rgba(16,16,24,.98);border:1px solid var(--pink);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 .cookie-banner[hidden]{display:none}
 [data-admin-only][hidden]{display:none!important}
-html:not(.vpcl-admin) [data-vii-private]{display:none!important}
+/* Season VII hidden for everyone, admin included, until divisions are closed (Didac, 31 Dec 2026). */
+[data-vii-private]{display:none!important}
 .auth-logout-btn[hidden]{display:none!important}
 [data-auth-nav][hidden]{display:none!important}
 html.auth-has-profile [data-auth-nav="register"]{display:none!important}
@@ -652,6 +653,89 @@ body .pp-tabs button{min-height:46px;white-space:nowrap;scroll-snap-align:start}
   .seasonbar{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.view.on{animation:none}nav.main a,.tabbtn,.seasonpill{transition:none}}
+
+/* Navigation restructure (Didac, 31 Dec 2026): two-tier header, five
+   primary tabs, grouped More panel and contextual section subnav. */
+header.site .wrap{display:grid;grid-template-columns:auto auto minmax(220px,1fr) auto auto;
+  grid-template-areas:"brand beta search lang account" "nav nav nav nav nav";
+  align-items:center;gap:10px 14px;padding-top:12px;padding-bottom:10px}
+header.site .logo{grid-area:brand}.beta-badge{grid-area:beta}
+header.site .site-search{grid-area:search;max-width:520px;margin:0;justify-self:stretch}
+header.site .langsel{grid-area:lang;margin:0}
+.account-actions{grid-area:account;display:flex;align-items:center;gap:8px}
+.account-actions a{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;
+  border-radius:999px;background:var(--pink);color:#16000a;text-decoration:none;
+  font-size:13.5px;font-weight:900;white-space:nowrap}
+.account-actions a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.main{grid-area:nav;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  margin:2px 0 0;padding:4px;background:rgba(255,255,255,.035);
+  border:1px solid var(--line);border-radius:16px}
+nav.main a,nav.main button.more-btn{display:flex;align-items:center;justify-content:center;gap:8px;
+  width:auto;height:46px;padding:0 10px;border:1px solid transparent;border-radius:12px;
+  background:transparent;color:#c9c9dc;text-decoration:none;cursor:pointer;
+  font:800 14px system-ui,sans-serif;transition:background .18s,color .18s,transform .12s}
+nav.main a svg,nav.main button.more-btn svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.main .nav-label{font-size:14px;font-weight:800;white-space:nowrap}
+nav.main a:hover,nav.main button.more-btn:hover{background:rgba(255,255,255,.06);color:#fff;border-color:transparent;transform:none}
+nav.main a.on,nav.main button.more-btn.on{background:var(--pink);color:#16000a;box-shadow:0 8px 22px rgba(255,0,95,.30)}
+nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
+.more-panel{position:fixed;z-index:95;top:118px;right:max(22px,calc((100vw - 1320px)/2 + 22px));
+  width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 140px);overflow:auto;
+  background:rgba(14,14,22,.98);border:1px solid rgba(255,0,95,.45);border-radius:20px;
+  box-shadow:0 28px 70px rgba(0,0,0,.65);padding:18px;backdrop-filter:blur(16px)}
+.more-panel[hidden]{display:none!important}
+.more-panel h2{margin:0 0 4px;font-size:20px}.more-panel .more-intro{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.more-group{margin-top:14px}.more-group h3{margin:0 0 8px;color:var(--pink2);
+  font:900 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.more-grid a,.more-grid button{display:flex;flex-direction:column;gap:2px;min-height:58px;
+  justify-content:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.035);color:#fff;text-decoration:none;text-align:left;cursor:pointer;font:inherit}
+.more-grid a:hover,.more-grid button:hover{border-color:var(--pink);background:rgba(255,0,95,.12)}
+.more-grid b{font-size:14.5px}.more-grid small{color:var(--muted);font-size:12px;line-height:1.3}
+.more-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.section-nav{border-bottom:1px solid var(--line);background:rgba(13,13,22,.96)}
+.section-nav .wrap{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding-top:9px;padding-bottom:9px;-webkit-overflow-scrolling:touch}
+.section-nav .wrap::-webkit-scrollbar{display:none}
+.section-nav .section-name{flex:0 0 auto;color:var(--pink2);font:900 11px ui-monospace,Menlo,monospace;
+  letter-spacing:.14em;text-transform:uppercase;margin-right:4px}
+.section-nav a{flex:0 0 auto;padding:8px 13px;border:1px solid var(--line);border-radius:999px;
+  color:#cfcfe0;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
+.section-nav a:hover{color:#fff;border-color:var(--pink)}
+.section-nav a.on{background:#fff;color:#111;border-color:#fff}
+@media(max-width:980px){
+  header.site .wrap{grid-template-columns:auto auto 1fr auto auto;
+    grid-template-areas:"brand beta search lang account" "nav nav nav nav nav"}
+  header.site .site-search{min-width:0}
+}
+@media(max-width:820px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  header.site .wrap{grid-template-columns:auto auto 1fr auto;
+    grid-template-areas:"brand beta lang account" "search search search search";
+    gap:9px;padding-top:10px;padding-bottom:10px}
+  .beta-badge{padding:3px 8px;font-size:10px}
+  .account-actions a{height:38px;padding:0 13px}
+  header.site .langsel select{max-width:118px;height:38px}
+  nav.main{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    z-index:96;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;
+    padding:6px;border-radius:20px;background:rgba(12,12,20,.97);
+    box-shadow:0 18px 44px rgba(0,0,0,.58);backdrop-filter:blur(16px)}
+  nav.main a,nav.main button.more-btn{height:58px;min-width:0;padding:5px 1px;flex-direction:column;gap:4px;border-radius:15px}
+  nav.main a svg,nav.main button.more-btn svg{width:22px;height:22px}
+  nav.main .nav-label{font-size:10.5px}
+  nav.main a.on,nav.main button.more-btn.on{background:rgba(255,0,95,.18);color:#fff;
+    border-color:rgba(255,0,95,.6);box-shadow:none}
+  nav.main a.on svg,nav.main button.more-btn.on svg{color:var(--pink2)}
+  .more-panel{top:auto;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));
+    width:auto;max-height:calc(100dvh - 190px);border-radius:22px}
+  .cookie-banner{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .section-nav .wrap{padding-top:8px;padding-bottom:8px}
+}
+@media(max-width:430px){.beta-badge{display:none}
+  header.site .wrap{grid-template-columns:auto 1fr auto;grid-template-areas:"brand lang account" "search search search"}}
+
 </style>
 <script>try{var __vpclS=JSON.parse(localStorage.getItem('vpcl_session')||'null');if(__vpclS&&__vpclS.access_token)document.documentElement.classList.add('auth-has-profile');}catch(e){}</script>
 </head>
@@ -667,19 +751,44 @@ body .pp-tabs button{min-height:46px;white-space:nowrap;scroll-snap-align:start}
       <input id="vpcl-search" name="vpcl-site-search" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Search teams, IDs, divisions, competitions…" aria-label="Search teams, IDs, divisions and competitions" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vpcl-search-results">
       <div class="search-results" id="vpcl-search-results" role="listbox" hidden></div>
     </form>
-    <nav class="main" aria-label="Main">
-      <a href="#competitions" data-nav="competitions" title="Competitions" aria-label="Competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="nav-label">Leagues</span></a>
-      <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="nav-label">News</span></a>
-      <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-label">Calendar</span></a>
-      <a href="#elo" data-nav="rankings" title="ELO" aria-label="ELO rankings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nav-label">ELO</span></a>
-      <a href="#admin" data-nav="admin" title="Admins" aria-label="Admins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg><span class="nav-label">Admins</span></a>
+    <div class="account-actions">
       <a href="#register" data-nav="register" data-auth-nav="register" title="Register" aria-label="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M4 20c.7-3.2 3-5 6-5s5.3 1.8 6 5M18 5v6M15 8h6"/></svg><span class="nav-label">Join</span></a>
       <a href="#profile" data-nav="profile" data-auth-nav="profile" title="My player profile" aria-label="My player profile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.4-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span class="nav-label">Profile</span></a>
-      <button class="auth-logout-btn" type="button" hidden title="Log out on this device" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+    </div>
+    <nav class="main" aria-label="Main">
+      <a href="#home" data-nav="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span class="nav-label">Home</span></a>
+      <a href="#competitions" data-nav="competitions" title="Leagues" aria-label="Leagues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="nav-label">Leagues</span></a>
+      <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-label">Calendar</span></a>
+      <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="nav-label">News</span></a>
+      <button class="more-btn" type="button" data-nav="more" aria-haspopup="true" aria-expanded="false" aria-controls="more-panel" title="More" aria-label="More sections"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="nav-label">More</span></button>
     </nav>
   </div>
 </header>
 <main id="main">
+<div class="more-panel" id="more-panel" role="dialog" aria-label="More VPCL sections" hidden>
+  <button class="more-close" type="button" aria-label="Close more sections">×</button>
+  <h2>Explore VPCL</h2>
+  <p class="more-intro">Everything else, grouped by what you want to do.</p>
+  <div class="more-group"><h3>Play</h3><div class="more-grid">
+    <a href="#spain"><b>VPCL España</b><small>Divisions, tables, history and rules</small></a>
+    <a href="#italy"><b>VPCL Italia</b><small>Season 1, Coppa and regolamento</small></a>
+    <a href="#player-stats/vi/Premier"><b>Player statistics</b><small>Scorers, assists, goalkeepers and ratings</small></a>
+    <a href="#elo"><b>ELO rankings</b><small>Top clubs and players</small></a>
+  </div></div>
+  <div class="more-group"><h3>VPCL</h3><div class="more-grid">
+    <a href="#admin"><b>Admins</b><small>Who runs each competition</small></a>
+    <a href="#shop"><b>Shop</b><small>Subscriptions and merch, coming soon</small></a>
+    <a href="#contact"><b>Contact</b><small>Official channels and socials</small></a>
+    <a href="#transparency"><b>Transparency</b><small>Accounts, legal notice and media kit</small></a>
+  </div></div>
+  <div class="more-group"><h3>Account</h3><div class="more-grid">
+    <a href="#register" data-auth-nav="register"><b>Join VPCL</b><small>Register a club or player profile</small></a>
+    <a href="#profile" data-auth-nav="profile" hidden><b>My profile</b><small>Your player, club and contracts</small></a>
+    <button class="auth-logout-btn" type="button" hidden><b>Log out</b><small>On this device</small></button>
+  </div></div>
+</div>
+<nav class="section-nav" id="section-nav" aria-label="Section"></nav>
+
 
 <div class="ticker" id="ticker" role="region" aria-label="Latest Results"></div>
 
@@ -2349,9 +2458,10 @@ function archiveSeasons(compNames){
     .map(archiveSeason)
     .sort(function(x,y){return ROMAN[y.roman]-ROMAN[x.roman];});
 }
-/* Season VII is private while in testing (Didac, 2026-12-25): only the
-   admin session sees its tab; everyone else lands on Season VI. */
-function vpclViiVisible(){return window.VPCL_IS_ADMIN===true;}
+/* Season VII tab and standings removed for everyone, admin included,
+   until the divisions are closed (Didac, 31 Dec 2026). Direct VII links
+   land on Season VI. Re-enable only when Didac says divisions are closed. */
+function vpclViiVisible(){return false;}
 function divisionSeasons(d){
   var seasons=[{key:'vii',roman:'VII',label:'Season VII',short:'VII',current:true,upcoming:true,division:d},
     {key:'vi',roman:'VI',label:'Season VI',short:'VI',division:d}];
@@ -3392,7 +3502,7 @@ function route(){
   var parts=h.split('/');
   var view='home',nav='home',scrollToId=null;
   if(parts[0]==='club'){if(window.renderClubProfile&&window.renderClubProfile(parts.slice(1).join('/'))){view='club';nav='competitions';}}
-  else if(parts[0]==='player'||parts[0]==='jugador'){if(window.renderPlayerProfile&&window.renderPlayerProfile(parts.slice(1).join('/'))){view='player';nav='rankings';}}
+  else if(parts[0]==='player'||parts[0]==='jugador'){if(window.renderPlayerProfile&&window.renderPlayerProfile(parts.slice(1).join('/'))){view='player';nav='more';}}
   else if(parts[0]==='division'){
     var d=DIVISIONS.filter(function(x){return x.id===parts[1];})[0];
     if(d){view='division';nav='competitions';try{renderCompetition('division',d,parts[2]);}catch(e){if(window.console)console.error(e);}}
@@ -3416,21 +3526,25 @@ function route(){
       view='division';nav='competitions';
     }
   }else if(parts[0]==='player-stats'){view='player-stats';nav='competitions';}
+  else if(h==='about'||h==='principles'){view='home';nav='home';scrollToId=h;}
   else if(h==='historia'||h==='spain'){view='spain';nav='competitions';}
   else if(h==='spain/normativa'||h==='normativa'){view='spain';nav='competitions';scrollToId='spain-normativa';}
-  else if(h==='italy/regolamento'||h==='italy/normativa'||h==='regolamento'){view='italy';nav='italy';scrollToId='italy-regolamento';}
+  else if(h==='italy/regolamento'||h==='italy/normativa'||h==='regolamento'){view='italy';nav='competitions';scrollToId='italy-regolamento';}
+  else if(h==='italy'){view='italy';nav='competitions';}
   else if(h==='spain/comunicados'||h==='comunicados'){view='spain';nav='competitions';scrollToId='spain-comunicados';}
   else if(h==='spain/historico'||h==='historico'){view='spain';nav='competitions';scrollToId='spain-historico';}
   else if(LEGACY[h]){view=LEGACY[h];nav=LEGACY[h];}
-  else if(VIEWS.indexOf(h)>=0){view=h;nav=h;}
+  else if(VIEWS.indexOf(h)>=0){view=h;
+    nav=(h==='rankings'||h==='admin'||h==='shop'||h==='contact'||h==='transparency'||h==='privacy'||h==='cookies'||h==='terms'||h==='eula')?'more':h;}
   document.querySelectorAll('.view').forEach(function(v){
     v.classList.toggle('on',v.id==='view-'+view);
   });
-  document.querySelectorAll('nav.main a').forEach(function(a){
+  document.querySelectorAll('nav.main a,nav.main button.more-btn').forEach(function(a){
     var on=a.dataset.nav===nav;
     a.classList.toggle('on',on);
     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
+  if(window.vpclSectionNav)window.vpclSectionNav(view,h);
   requestAnimationFrame(function(){
     document.querySelectorAll('.seasonpill.on').forEach(function(el){
       var bar=el.closest('.seasonbar');
@@ -3444,6 +3558,55 @@ function route(){
   }
   window.scrollTo(0,0);
 }
+
+/* Navigation restructure: contextual subnav + grouped More panel. */
+(function(){
+  var groups={
+    home:{name:'Home',links:[['#home','Overview'],['#about','What is VPCL?'],['#principles','Principles'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
+    leagues:{name:'Leagues',links:[['#competitions','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#player-stats/vi/Premier','Player statistics'],['#elo','ELO rankings']]},
+    calendar:{name:'Calendar',links:[['#calendar','All matchdays'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
+    news:{name:'News',links:[['#news','Latest posts'],['#admin','Admins'],['#contact','Contact'],['#shop','Shop']]},
+    more:{name:'More',links:[['#elo','ELO rankings'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admins'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
+  };
+  function groupFor(view){
+    if(view==='home')return 'home';
+    if(['competitions','spain','italy','division','club','player-stats'].indexOf(view)>=0)return 'leagues';
+    if(view==='calendar')return 'calendar';
+    if(view==='news')return 'news';
+    return 'more';
+  }
+  window.vpclSectionNav=function(view,hash){
+    var host=document.getElementById('section-nav');if(!host)return;
+    var g=groups[groupFor(view)],current='#'+hash;
+    host.innerHTML='<div class="wrap"><span class="section-name">'+g.name+'</span>'+
+      g.links.map(function(l){
+        var on=(l[0]===current)||(view==='spain'&&l[0]==='#spain')||(view==='italy'&&l[0]==='#italy')||
+          (view==='rankings'&&l[0]==='#elo')||(view==='player-stats'&&l[0].indexOf('#player-stats')===0);
+        return '<a href="'+l[0]+'"'+(on?' class="on" aria-current="page"':'')+'>'+l[1]+'</a>';
+      }).join('')+'</div>';
+  };
+  var panel=document.getElementById('more-panel'),
+      btn=document.querySelector('nav.main button.more-btn');
+  function setMore(open){
+    if(!panel||!btn)return;
+    panel.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');
+    if(open){var first=panel.querySelector('a:not([hidden]),button:not([hidden])');if(first)first.focus();}
+  }
+  if(btn)btn.addEventListener('click',function(e){e.stopPropagation();setMore(panel.hidden);});
+  if(panel){
+    panel.addEventListener('click',function(e){
+      if(e.target.closest('.more-close')||e.target.closest('a'))setMore(false);
+    });
+    document.addEventListener('click',function(e){
+      if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))setMore(false);
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!panel.hidden){setMore(false);btn.focus();}
+    });
+    window.addEventListener('hashchange',function(){setMore(false);});
+  }
+})();
+
 window.addEventListener('hashchange',route);
 window.vpclRoute=route;
 route();
@@ -3465,12 +3628,12 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="clubs.js?v=20261228-completo" defer></script>
 <script src="player-profile.js?v=20261225-palmares" defer></script>
 <script src="auth.js?v=20261228-completo" defer></script>
-<script src="ea-live.js?v=20261227-plan-integral" defer></script>
+<script src="ea-live.js?v=20261231-vii-oculta" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
 <script src="market.js?v=20261225-closed-market" defer></script>
 <script src="awards.js?v=20261227-plan-integral" defer></script>
-<script src="player-stats.js?v=20261226-totw-vi" defer></script>
+<script src="player-stats.js?v=20261231-vii-oculta" defer></script>
 <script src="award-registry.js?v=20261228-completo" defer></script>
 <script src="analytics.js?v=20261226-reject" defer></script>
 <script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
@@ -3525,7 +3688,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
       {group:'Competitions',title:'Regolamento VPCL Italia',sub:'Regolamento in italiano · Premier e Coppa su eProClubs',href:'vpcl-italia/regolamento/',logo:'VPCL Italia',keys:'regolamento normativa italiano italia rules traduzione v2.1'},
       {group:'Competitions',title:'VPCL Italy · Season 1',sub:'25 January 2027 · Premier · Coppa VPCL Italia · eProClubs',href:'#italy',logo:'VPCL Italia',keys:'vpcl italia stagione 1 premier coppa competizione'},
       {group:'Competitions',title:'All competitions',sub:'Spain and Italy divisions, cups and history',href:'#competitions',logo:'VPCL',keys:'competitions competiciones divisiones ligas copas'},
-      {group:'Competitions',title:'Player statistics by division',sub:'Top scorer, top assistant, best goalkeeper, most MVP and best rating by season and division',href:'#player-stats/vii/Premier',logo:'VPCL',keys:'player statistics estadisticas jugadores goleador asistente portero mvp rating division temporada'},
+      {group:'Competitions',title:'Player statistics by division',sub:'Top scorer, top assistant, best goalkeeper, most MVP and best rating by season and division',href:'#player-stats/vi/Premier',logo:'VPCL',keys:'player statistics estadisticas jugadores goleador asistente portero mvp rating division temporada'},
       {group:'Competitions',title:'Calendar · ALL MATCHDAYS',sub:'Latest Results and every VPCL matchday',href:'#calendar',logo:'VPCL',keys:'calendar calendario partidos jornadas resultados'}
     );
     (window.VPCL_PLAYER_BOTS||[]).forEach(function(b){

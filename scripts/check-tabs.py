@@ -91,10 +91,11 @@ except Exception as e:
 # Intuitive tabs/navigation (Didac, 31 Dec 2026): visible labels, mobile
 # bottom bar and consistent selected state must not regress to icon-only.
 try:
-    labels = ['Leagues', 'News', 'Calendar', 'ELO', 'Admins', 'Join', 'Profile']
+    labels = ['Home', 'Leagues', 'Calendar', 'News', 'More', 'Join', 'Profile']
     ok = (all(('class="nav-label">' + x + '</span>') in html for x in labels)
-          and 'Intuitive tabs/navigation' in html
-          and 'position:fixed;left:0;right:0;bottom:0' in html
+          and 'Navigation restructure' in html and 'id="more-panel"' in html
+          and 'id="section-nav"' in html and 'Explore VPCL' in html
+          and 'grid-template-columns:repeat(5,minmax(0,1fr))' in html
           and "a.setAttribute('aria-current','page')" in html
           and 'Intuitive tabs: consistent selected state' in html)
     print(('OK  ' if ok else 'FAIL'), 'intuitive-tabs')
@@ -117,5 +118,16 @@ try:
     if not ok: fail.append('principles-translate')
 except ValueError:
     print('FAIL', 'principles-translate', 'section not found'); fail.append('principles-translate')
+
+
+# Season VII hidden for everyone until divisions are closed (Didac, 31 Dec 2026)
+try:
+    ok = ('function vpclViiVisible(){return false;}' in html
+          and '[data-vii-private]{display:none!important}' in html
+          and '#player-stats/vii/' not in html)
+    print(('OK  ' if ok else 'FAIL'), 'vii-hidden')
+    if not ok: fail.append('vii-hidden')
+except Exception as e:
+    print('FAIL', 'vii-hidden', e); fail.append('vii-hidden')
 
 sys.exit(1 if fail else 0)

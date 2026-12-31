@@ -7,7 +7,7 @@ html = urllib.request.urlopen(base, timeout=30).read().decode('utf-8', 'replace'
 checks = {
  'home': 'Virtual Pro Clubs League', 'spain': 'view-spain', 'italy': 'view-italy',
  'competitions': 'view-competitions', 'calendar': 'view-calendar',
- 'register': 'view-register', 'elo': 'data-nav="rankings"', 'admin': 'view-admin',
+ 'register': 'view-register', 'elo': 'view-rankings', 'admin': 'view-admin',
  'profile': 'view-profile', 'news': 'view-news', 'shop': 'view-shop',
  'transparency': 'view-transparency', 'contact': 'view-contact',
  'privacy': 'view-privacy', 'terms': 'view-terms',
@@ -160,5 +160,21 @@ try:
     if not ok: fail.append('live-stats')
 except Exception as e:
     print('FAIL', 'live-stats', e); fail.append('live-stats')
+
+
+# Profile Statistics + Journey by player/ID and TransferPlay I-V loader
+try:
+    career = urllib.request.urlopen(base + 'player-career.js', timeout=30).read().decode('utf-8', 'replace')
+    auth = urllib.request.urlopen(base + 'auth.js', timeout=30).read().decode('utf-8', 'replace')
+    history = urllib.request.urlopen(base + 'player-history-i-v.js', timeout=30).read().decode('utf-8', 'replace')
+    ok = ('player-career.js?v=20261231-estadisticas-trayectoria' in html
+          and 'data-career-stats' in auth and 'data-career-journey' in auth
+          and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
+          and 'player-history-i-v.js' in career
+          and 'VPCL_PLAYER_HISTORY_I_V' in history)
+    print(('OK  ' if ok else 'FAIL'), 'profile-statistics-journey')
+    if not ok: fail.append('profile-statistics-journey')
+except Exception as e:
+    print('FAIL', 'profile-statistics-journey', e); fail.append('profile-statistics-journey')
 
 sys.exit(1 if fail else 0)

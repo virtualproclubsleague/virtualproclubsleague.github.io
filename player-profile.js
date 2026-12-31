@@ -14,6 +14,7 @@
  window.VPCL_PLAYER_TRAJECTORY=window.VPCL_PLAYER_TRAJECTORY||{};
  function findPlayer(key){
   var k=decodeURIComponent(key||''),nk=norm(k.replace(/-/g,' '));
+  if(window.__vpclSyntheticPlayer&&String(window.__vpclSyntheticPlayer.eaId).toLowerCase()===k.toLowerCase())return window.__vpclSyntheticPlayer;
   return (window.VPCL_PLAYER_BOTS||[]).filter(function(b){
    return b.eaId===k||b.vpclId===k||b.botId===k||norm(b.eaId)===nk||slug(b.eaId)===k;
   })[0]||null;
@@ -76,7 +77,15 @@
   ensureStyles();
   var root=document.getElementById('player-root');if(!root)return false;
   var b=findPlayer(key);
-  if(!b){root.innerHTML='<section class="block"><h1>Player not found</h1><p class="note">Search for their EA ID in the top search bar or in Rankings → Players.</p></section>';return true;}
+  if(!b){
+   root.innerHTML='<section class="block"><h1>Loading player…</h1><p class="note">Checking every verified VPCL ID and Season VI statistics.</p></section>';
+   if(window.VPCL_CAREER)window.VPCL_CAREER.load().then(function(data){
+     var rows=window.VPCL_CAREER.rowsFor({eaId:decodeURIComponent(key||'')},data);
+     if(rows.length){window.__vpclSyntheticPlayer={eaId:rows[0].eaId,vpclId:'—',club:rows[0].club,positions:[],eaStats:{}};window.renderPlayerProfile(key);}
+     else root.innerHTML='<section class="block"><h1>Player not found</h1><p class="note">Search for their EA ID in the top search bar or in Rankings → Players.</p></section>';
+   });
+   return true;
+  }
   var s=b.eaStats||{},club=clubOf(b),attrs=attributes(b),elo=eloOf(b,attrs,club),traj=trajectory(b,club),matches=clubMatches(club);
   var crest=club&&window.crestImg?window.crestImg(club.name):'';
   var head='<div class="pp-head"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
@@ -95,18 +104,8 @@
    '<div class="pp-boxes">'+[['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL goals scored',club?club.row[5]:'—'],['VPCL points',club?club.row[7]:'—']].map(function(x){
     return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
    '<p class="note">Statistics from their club\'s VPCL matches in Season VI only. Individual VPCL statistics will be added once line-ups/matches per player are recorded.</p></section>';
-  var trayectoria='<section class="pp-panel" data-pp-panel="trayectoria" hidden><h2>Journey in VPCL</h2>'+
-   '<p class="note">Clubs they have played for in VPCL according to the verified data. Every season and every confirmed club change is added here.</p><div class="pp-traj">'+
-   traj.map(function(r){return '<div><b>'+esc(String(r.season).replace(/Temporada/g,'Season'))+'</b> — '+(window.crestImg?window.crestImg(r.club):'')+' <a href="#club/'+slug(r.club)+'"><b>'+esc(r.club)+'</b></a>'+(r.note?'<br><span class="note">'+esc(r.note)+'</span>':'')+'</div>';}).join('')+
-   '</div></section>';
-  var statsRows=[['Usual position',(b.positions||[]).join(' · ')||'—'],['VPCL club',club?club.name:b.club],['VPCL division',club?club.division.name:'—'],['VPCL position',club?club.pos:'—'],['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL draws',club?club.row[3]:'—'],['VPCL losses',club?club.row[4]:'—'],['VPCL goals scored',club?club.row[5]:'—'],['VPCL goals conceded',club?club.row[6]:'—'],['VPCL points',club?club.row[7]:'—']];
-  var estadisticas='<section class="pp-panel" data-pp-panel="estadisticas" hidden><h2>VPCL statistics</h2>'+
-   '<p class="note">Their club\'s VPCL matches in Season VI only. No EA Clubs statistics. Individual VPCL statistics will be added once line-ups/matches per player are recorded.</p>'+
-   '<div class="pp-boxes">'+[['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL goals scored',club?club.row[5]:'—'],['VPCL points',club?club.row[7]:'—']].map(function(x){
-    return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
-   '<div class="tablewrap"><table class="standings"><tbody>'+
-   statsRows.map(function(r){return '<tr><td class="l">'+esc(r[0])+'</td><td><b>'+esc(r[1]==null?'—':r[1])+'</b></td></tr>';}).join('')+
-   '</tbody></table></div></section>';
+  var trayectoria='<section class="pp-panel" data-pp-panel="trayectoria" hidden><div data-career-journey></div></section>';
+  var estadisticas='<section class="pp-panel" data-pp-panel="estadisticas" hidden><div data-career-stats></div></section>';
   var partidos='<section class="pp-panel" data-pp-panel="partidos" hidden><h2>Their club\'s matches · Season VI</h2>'+
    '<p class="note">VPCL results for '+(club?esc(club.name):esc(b.club))+' in their division. It is not claimed that they played every match until VPCL line-ups are recorded.</p>'+
    (matches.length?'<div class="tablewrap"><table class="standings"><thead><tr><th>Matchday</th><th class="l">Home</th><th></th><th class="l">Away</th></tr></thead><tbody>'+
@@ -121,6 +120,7 @@
   var redes='<section class="pp-panel" data-pp-panel="redes" hidden><h2>Socials</h2>'+
    '<p class="note">Social accounts the player adds to their VPCL account will appear here only if they choose to make them public. Private contacts are never shown.</p></section>';
   root.innerHTML=head+tabbar+resumen+trayectoria+estadisticas+partidos+palmares+redes;
+  if(window.VPCL_CAREER)window.VPCL_CAREER.mount(root,{eaId:b.eaId,vpclId:b.vpclId,botId:b.botId});
   root.querySelectorAll('[data-pp-tab]').forEach(function(btn){
    btn.addEventListener('click',function(){
     root.querySelectorAll('[data-pp-tab]').forEach(function(x){x.classList.toggle('on',x===btn);});

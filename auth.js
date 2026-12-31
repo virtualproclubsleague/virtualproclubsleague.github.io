@@ -320,7 +320,7 @@
       }).catch(function(){});
   }
   /* Interactive personalised profile (Didac, 31 Dec 2026): tabs for
-     Overview / My competitions / Personalise / Account. Personalisation
+     Overview / Statistics / Journey / My competitions / Personalise / Account. Personalisation
      (accent colour, density, default tab, show contacts/statistics) is
      saved on this device per VPCL ID; no server data is changed. */
   function profilePrefs(s){
@@ -350,7 +350,7 @@
       (s.club?' <a class="btn ghost small" href="#club/'+esc(String(s.club).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'">My club profile</a>':'')+
       '</div></div>'+
       '<div class="profile-tabs" role="tablist" aria-label="My profile">'+
-      [['overview','Overview'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
+      [['overview','Overview'],['statistics','Statistics'],['journey','Journey'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
         .map(function(t){return '<button type="button" role="tab" data-profile-tab="'+t[0]+'" aria-selected="'+(prefs.tab===t[0])+'" class="'+(prefs.tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+
       '</div>'+
       '<section class="profile-panel" data-profile-panel="overview"'+(prefs.tab==='overview'?'':' hidden')+'><div class="profile-grid">'+
@@ -367,6 +367,8 @@
       (prefs.contacts?'<p style="line-height:1.9"><span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
         (contacts.length?contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+'</p>':'')+
       '</section>'+
+      '<section class="profile-panel" data-profile-panel="statistics"'+(prefs.tab==='statistics'?'':' hidden')+'><div data-career-stats></div></section>'+
+      '<section class="profile-panel" data-profile-panel="journey"'+(prefs.tab==='journey'?'':' hidden')+'><div data-career-journey></div></section>'+
       '<section class="profile-panel" data-profile-panel="competitions"'+(prefs.tab==='competitions'?'':' hidden')+'>'+
       myCompetitionsHTML(s)+whatsappHTML(s.country)+'</section>'+
       '<section class="profile-panel" data-profile-panel="personalise"'+(prefs.tab==='personalise'?'':' hidden')+'>'+
@@ -378,7 +380,7 @@
       '<select data-pref="density" aria-label="Profile density"><option value="comfortable"'+(prefs.density==='comfortable'?' selected':'')+'>Comfortable</option><option value="compact"'+(prefs.density==='compact'?' selected':'')+'>Compact</option></select></div>'+
       '<div class="personalise-row"><div><b>Open my profile on</b><br><span class="note">First tab you see</span></div>'+
       '<select data-pref="tab" aria-label="Default profile tab">'+
-      [['overview','Overview'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
+      [['overview','Overview'],['statistics','Statistics'],['journey','Journey'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
         .map(function(t){return '<option value="'+t[0]+'"'+(prefs.tab===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select></div>'+
       '<div class="personalise-row"><div><b>Show my contacts</b><br><span class="note">Email and optional contacts in Overview</span></div>'+
       '<button type="button" class="switch" role="switch" aria-checked="'+prefs.contacts+'" data-pref-toggle="contacts" aria-label="Show my contacts"></button></div>'+
@@ -425,6 +427,10 @@
       try{localStorage.removeItem(prefs.key);}catch(e){}renderPlayerPage(s);
       var tab=page.querySelector('[data-profile-tab="personalise"]');if(tab)tab.click();
     });
+    /* Rich Statistics + Journey by player/ID (Didac, 31 Dec 2026). */
+    if(window.VPCL_CAREER)window.VPCL_CAREER.mount(page,
+      {eaId:s.eaId,vpclId:s.vpclId,botId:s.playerBotId,playerBotId:s.playerBotId},
+      {currentClub:profileClub(s)});
     /* Season VII fixtures/standings stay hidden until divisions are
        closed (Didac, 31 Dec 2026): no VII load from the profile. */
   }

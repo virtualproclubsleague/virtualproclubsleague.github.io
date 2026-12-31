@@ -537,7 +537,7 @@
     renderAll();
   }
   window.addEventListener('hashchange', function () {
-    if (location.hash === '#profile' || location.hash === '#admin') renderAll();
+    if (location.hash === '#profile' || location.hash === '#admin-panel') renderAll();
   });
   window.__vpclMarket = { render: renderAll };
 })();

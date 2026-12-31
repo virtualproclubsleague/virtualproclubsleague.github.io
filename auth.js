@@ -121,6 +121,11 @@
       if(window.VPCL_EA_LIVE_REFRESH)window.VPCL_EA_LIVE_REFRESH();
     }
     var panel=$('adm-panel'); if(panel){panel.hidden=!isAdmin;panel.dataset.role=isAdmin?role:'';}
+    /* Admin panel is its own tab (#admin-panel), separate from the public
+       Administrators tab (#admins): only Didac's server-verified admin
+       account sees the panel tab link or its content. */
+    var wrap=$('adm-panel-wrap'); if(wrap)wrap.hidden=!isAdmin;
+    var locked=$('adm-panel-locked'); if(locked)locked.hidden=isAdmin;
     document.querySelectorAll('[data-admin-only]').forEach(function(e){e.hidden=!isAdmin;});
     document.querySelectorAll('.auth-logout-btn').forEach(function(out){out.hidden=!session();});
     if(!isAdmin&&liveTimer){clearInterval(liveTimer);liveTimer=null;}
@@ -297,7 +302,7 @@
 
   /* Profile photo with verification (Didac, 31 Dec 2026): upload goes to
      a private pending bucket and is NOT visible anywhere public until
-     Didac approves it in #admin. Approval copies it to the public
+     Didac approves it in #admin-panel. Approval copies it to the public
      approved bucket; rejection deletes the pending image. */
   function photoPublicUrl(path){
     return path?cfg.url.replace(/\/$/,'')+'/storage/v1/object/public/player-photos-approved/'+path.split('/').map(encodeURIComponent).join('/'):'';
@@ -569,7 +574,7 @@
 
   /* ---------- Club socials: Twitch, YouTube, TikTok, Instagram, X ----------
      The club manager edits their own club in #profile; the admin can
-     correct any club in #admin. Public read on the club profile.
+     correct any club in #admin-panel. Public read on the club profile.
      Server RLS (supabase/club-socials-2026-12-25.sql) is the real gate:
      write = admin or approved Manager of that exact club. */
   var CLUB_SOCIALS=[
@@ -1623,7 +1628,7 @@
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
   var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(ev){ev.preventDefault();var f=$('reg-form');if(f){f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}setTimeout(function(){renderCaptcha();resetCaptcha('register');var e=$('reg-email');if(e)e.focus();},450);});
   function logout(){
-    var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||location.hash==='#admin')location.hash='#home';};
+    var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||(location.hash==='#admin-panel'||location.hash==='#admin'))location.hash='#home';};
     /* scope=local: only this device's session ends; the same account on
        other devices and every other player stay signed in. */
     if(server&&session())sb('/auth/v1/logout?scope=local',{method:'POST',body:'{}'}).then(done).catch(done);else done();

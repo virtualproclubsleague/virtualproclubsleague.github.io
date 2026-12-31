@@ -21,7 +21,7 @@ html = fetch(base)
 checks = {
  'home': 'Virtual Pro Clubs League', 'spain': 'view-spain', 'italy': 'view-italy',
  'competitions': 'view-competitions', 'calendar': 'view-calendar',
- 'register': 'view-register', 'elo': 'view-rankings', 'admin': 'view-admin',
+ 'register': 'view-register', 'elo': 'view-rankings', 'admins': 'view-admins', 'admin-panel': 'view-admin-panel',
  'profile': 'view-profile', 'news': 'view-news', 'shop': 'view-shop',
  'transparency': 'view-transparency', 'contact': 'view-contact',
  'privacy': 'view-privacy', 'terms': 'view-terms',
@@ -209,9 +209,13 @@ try:
 except Exception as e:
     print('FAIL', 'season-bar-all-divisions', e); fail.append('season-bar-all-divisions')
 
-# Admin panel tab visible only to admin + reorganised panel (Didac, 31 Dec 2026)
+# Admin panel own tab, separate from Administrators, only Didac's account (Didac, 31 Dec 2026)
 try:
     ok = ('data-admin-only hidden' in html and 'Admin panel' in html
+          and 'id="view-admins"' in html and 'id="view-admin-panel"' in html
+          and 'href="#admins"' in html and 'href="#admin-panel" data-admin-only hidden' in html
+          and 'id="adm-panel-wrap" hidden' in html and 'id="adm-panel-locked"' in html
+          and 'href="#admin"' not in html
           and 'data-adm-jump="adm-sec-photos"' in html
           and 'id="adm-sec-registrations"' in html
           and "l[2]!=='admin'||window.VPCL_IS_ADMIN===true" in html)

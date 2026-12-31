@@ -239,6 +239,7 @@ footer .footnote{border-top:1px solid var(--line);padding-top:22px}
 .cookie-banner{position:fixed;left:18px;right:18px;bottom:18px;z-index:100;max-width:920px;margin:0 auto;background:rgba(16,16,24,.98);border:1px solid var(--pink);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 .cookie-banner[hidden]{display:none}
 [data-admin-only][hidden]{display:none!important}
+#adm-panel-wrap[hidden],#adm-panel-locked[hidden],#adm-panel[hidden]{display:none!important}
 /* Season VII hidden for everyone, admin included, until divisions are closed (Didac, 31 Dec 2026). */
 [data-vii-private]{display:none!important}
 .auth-logout-btn[hidden]{display:none!important}
@@ -833,7 +834,8 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   <div class="more-group"><h3>VPCL</h3><div class="more-grid">
     <a href="#partner"><b>Partner with VPCL</b><small>Sponsorship and supported-by visibility</small></a>
     <a href="#about"><b>What is VPCL?</b><small>The league and its principles</small></a>
-    <a href="#admin" data-admin-only hidden><b>Admin panel</b><small>Only you, Didac: registrations, photos, clubs, awards</small></a>
+    <a href="#admins"><b>Administrators</b><small>The people who run VPCL and how to reach them</small></a>
+    <a href="#admin-panel" data-admin-only hidden><b>Admin panel</b><small>Only your account, Didac: registrations, photos, clubs, awards</small></a>
     <a href="#shop"><b>Shop</b><small>Subscriptions and merch, coming soon</small></a>
     <a href="#contact"><b>Contact</b><small>Official channels and socials</small></a>
     <a href="#transparency"><b>Transparency</b><small>Accounts, legal notice and media kit</small></a>
@@ -1647,9 +1649,9 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   </section>
 </div></section>
 
-<!-- ================= ADMIN CONTACT (EN) ================= -->
-<section class="view" id="view-admin" lang="en"><div class="wrap">
-  <div class="hero"><p class="eyebrow">VPCL · Admin contact</p>
+<!-- ================= ADMINISTRATORS (EN · public) ================= -->
+<section class="view" id="view-admins" lang="en"><div class="wrap">
+  <div class="hero"><p class="eyebrow">VPCL · Administrators</p>
   <h1>The<br><em>admins.</em></h1>
   <p class="sub">The people who run VPCL and how to reach them.</p></div>
   <section class="block"><div class="admingrid">
@@ -1678,13 +1680,27 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <a class="btn" href="https://discord.com/users/1166467046230458399" target="_blank" rel="noopener">Contact on Discord</a></div>
   </div>
   </div>
+  </section>
+</div></section>
+
+<!-- ================= ADMIN PANEL (EN · only Didac's account) ================= -->
+<section class="view" id="view-admin-panel" lang="en"><div class="wrap">
+  <div class="hero" id="adm-panel-locked"><p class="eyebrow">VPCL · Private</p>
+  <h1>Admin<br><em>panel.</em></h1>
+  <p class="sub">This tab is only for Didac Mariscal's account. Sign in with that account to open it; no other account can see or use the panel.</p>
+  <div class="cta" style="margin-top:18px"><a class="btn" href="#register">Sign in</a><a class="btn ghost" href="#admins">Administrators</a></div></div>
+  <div id="adm-panel-wrap" hidden>
+  <div class="hero"><p class="eyebrow">VPCL · Admin panel · only your account, Didac</p>
+  <h1>Admin<br><em>panel.</em></h1>
+  <p class="sub">Registrations, profile photos, clubs, matches, call-ups, awards and market — in their own tab, separate from Administrators.</p></div>
+  <section class="block">
   <div class="step adminpanel" id="adm-panel" hidden>
     <div class="step-head"><span class="step-num" aria-hidden="true">⚙</span><div>
       <h3 id="adm-panel-title">Admin panel · Roles</h3>
       <p id="adm-role-note">Didac Mariscal is the <b>only admin</b> and can approve registrations and edit everything here.
       <b>Mods</b> have a limited panel: approve/reject and edit ordinary profile data, never roles or admin access.
       Every new registration starts as a <b>Player</b>; Manager and Mod are granted here, never at sign-up.</p></div></div>
-    <div class="adm-custom" aria-label="Personalise admin panel"><b>Personalise</b><span>Accent</span><span class="adm-swatches"><button type="button" class="adm-swatch" data-adm-accent="#ff005f" style="background:#ff005f" aria-label="VPCL pink" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#38bdf8" style="background:#38bdf8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#f59e0b" style="background:#f59e0b" aria-label="Gold" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#ef4444" style="background:#ef4444" aria-label="Red" aria-pressed="false"></button></span><span>Density</span><button type="button" class="btn ghost small" data-adm-density="comfortable">Comfortable</button><button type="button" class="btn ghost small" data-adm-density="compact">Compact</button><span class="note" style="margin:0">Saved on this device.</span></div><nav class="seasonbar" aria-label="Admin panel sections" style="position:sticky;top:64px;z-index:5;background:var(--bg,#0b0b12)"><span class="sb-label">Admin</span><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-registrations">Registrations</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-profiles">Profiles</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-photos">Photos</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-matches">Matches</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-callups">Call-ups</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-awards">Awards</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-market">Market</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-clubs">Clubs</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-placeholders">Historical IDs</a></nav><h3 class="subhead" id="adm-sec-registrations" style="margin-top:4px">Live registrations · people trying to register</h3>
+    <div class="adm-custom" aria-label="Personalise admin panel"><b>Personalise</b><span>Accent</span><span class="adm-swatches"><button type="button" class="adm-swatch" data-adm-accent="#ff005f" style="background:#ff005f" aria-label="VPCL pink" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#38bdf8" style="background:#38bdf8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#f59e0b" style="background:#f59e0b" aria-label="Gold" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#ef4444" style="background:#ef4444" aria-label="Red" aria-pressed="false"></button></span><span>Density</span><button type="button" class="btn ghost small" data-adm-density="comfortable">Comfortable</button><button type="button" class="btn ghost small" data-adm-density="compact">Compact</button><span class="note" style="margin:0">Saved on this device.</span></div><nav class="seasonbar" aria-label="Admin panel sections" style="position:sticky;top:64px;z-index:5;background:var(--bg,#0b0b12)"><span class="sb-label">Admin</span><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-registrations">Registrations</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-profiles">Profiles</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-photos">Photos</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-matches">Matches</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-callups">Call-ups</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-awards">Awards</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-market">Market</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-clubs">Clubs</a><a class="seasonpill" href="#admin-panel" data-adm-jump="adm-sec-placeholders">Historical IDs</a></nav><h3 class="subhead" id="adm-sec-registrations" style="margin-top:4px">Live registrations · people trying to register</h3>
     <p class="note" id="adm-live-summary">Loading live registrations…</p>
     <p class="note">This updates automatically every 15 seconds while the panel is open (it pauses while you are editing a field). Every registration attempt appears here — including captcha not completed, failed signup and email confirmation pending — and you can edit every field, mark it approved/rejected/ignored or delete it. Only you, the admin, can see this.</p>
     <div class="queue" id="adm-attempts"><p class="note" style="margin:0">Loading registration attempts…</p></div>
@@ -1764,6 +1780,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
     <ul class="rolelist" id="adm-list" aria-label="Role changes in this session"></ul>
   </div></section>
+  </div>
 </div></section>
 
 <!-- ================= REGISTER (EN) ================= -->
@@ -1961,7 +1978,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <p>Accounts are stored with <b>Supabase</b> (authentication and database) under VPCL's own project, so you can sign in from any device. Data travels over HTTPS/TLS and Supabase encrypts stored data at rest; your password is hashed and handled by Supabase Auth and is never visible to the admin or to mods. Use "Forgot password?" on the Register page to reset it by email. <b>Cloudflare Turnstile</b> protects email sign-in, registration and password recovery against bots and may process technical signals from your browser for that check only. This website is hosted on <b>GitHub Pages</b>; fonts are system fonts. Public club/player statistics may be requested from <b>EA's public Pro Clubs services</b>. If you pick a language in the header — or, on a mobile device with no saved choice, the site detects your device time zone/region to assign a European language — Google Translate is loaded and page text is sent to Google for translation. No GPS location is requested. Links to Instagram, X, TikTok, YouTube, Discord, WhatsApp (registration groups), EAFC Stats, TransferPlay and eProClubs take you to those services, which apply their own privacy policies. These providers process data only to provide their service to VPCL.</p>
     <p><b>Private data, admin only:</b> your email and optional contacts (Discord, Twitter/X, Instagram, phone) are kept in a separate private area of the database protected by row-level security. Only you and Didac Mariscal — the <b>only website admin</b> — can access them. Mods cannot see your email or contacts, cannot change roles, VPCL IDs or bot assignments, and cannot edit the admin. Registration attempts (including failed or captcha-pending attempts, with the details entered but never the password) are logged so the admin can see and help people trying to register; only Didac can read, edit or delete them. Private data is never published, never included in the copyable registration summary and never stored in your browser's local storage.</p>
     <p><b>On your device:</b> your sign-in session for <b>this device only</b> (only your user id and Supabase access/refresh tokens, no email or contacts) is kept in <b>local storage</b> so you stay signed in on this phone/computer until you tap <b>Log out</b>; logging out ends only this device's session, never other devices or other players. Briefly during email confirmation, pending registration details are kept in sessionStorage. Local storage also keeps your cookie choice, a non-private on-device profile card (no email or contacts) and bot-claim marks. See the <a href="#cookies">Cookie Policy</a>.</p>
-    <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link and email registration <b>pending approval</b>. Only Didac Mariscal, the only admin, verified on the server, can approve email registrations and links, verify platform IDs, grant Manager/Mod roles, edit or delete profiles and placeholders, and access private data. The admin panel tab is only shown to the admin role. Mods have limited permissions and never see private data.</p>
+    <p><b>Roles and EA ID verification:</b> every account starts as Player with its EA ID / platform ID link and email registration <b>pending approval</b>. Only Didac Mariscal, the only admin, verified on the server, can approve email registrations and links, verify platform IDs, grant Manager/Mod roles, edit or delete profiles and placeholders, and access private data. The admin panel is its own tab, separate from Administrators, and is only shown to Didac Mariscal’s account. Mods have limited permissions and never see private data.</p>
     <p>We do not sell personal data, use advertising, or use third-party analytics trackers. Visit statistics are VPCL's own, cookie-free and aggregate (see above).</p>
     <h2>How long we keep it</h2>
     <p>Account and competition data are kept while your account or club participates in VPCL and for as long as needed to keep league history, resolve disputes and meet legal obligations. <b>Deleting your account:</b> email <a href="mailto:virtualproclubsleague.official@gmail.com?subject=Delete%20my%20VPCL%20account">virtualproclubsleague.official@gmail.com</a> from your account email (or use the deletion request link on your player profile); we will delete your Supabase account and profile and confirm by email. Signing out or clearing site data only removes the session on that device. historical results already published may remain in anonymised or club-level form.</p>
@@ -2101,7 +2118,8 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
           <li data-auth-nav="register"><a href="#register">Register / Sign in</a></li>
           <li data-auth-nav="profile" hidden><a href="#profile">My player profile</a></li>
           <li><a href="#contact">Contact &amp; socials</a></li>
-          <li data-admin-only hidden><a href="#admin">Admin panel</a></li>
+          <li><a href="#admins">Administrators</a></li>
+          <li data-admin-only hidden><a href="#admin-panel">Admin panel</a></li>
         </ul>
       </nav>
       <nav aria-label="Legal">
@@ -3603,8 +3621,8 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['transparency','home','about','partner','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
-var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
+var VIEWS=['transparency','home','about','partner','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admins','admin-panel','register','profile','privacy','cookies','terms','eula'];
+var LEGACY={'admin':'admins','administradores':'admins','panel-admin':'admin-panel','competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
   var parts=h.split('/');
@@ -3643,7 +3661,7 @@ function route(){
   else if(h==='spain/historico'||h==='historico'){view='spain';nav='competitions';scrollToId='spain-historico';}
   else if(LEGACY[h]){view=LEGACY[h];nav=LEGACY[h];}
   else if(VIEWS.indexOf(h)>=0){view=h;
-    nav=(h==='partner'||h==='rankings'||h==='admin'||h==='shop'||h==='contact'||h==='transparency'||h==='privacy'||h==='cookies'||h==='terms'||h==='eula')?'more':h;}
+    nav=(h==='partner'||h==='rankings'||h==='admins'||h==='admin-panel'||h==='shop'||h==='contact'||h==='transparency'||h==='privacy'||h==='cookies'||h==='terms'||h==='eula')?'more':h;}
   document.querySelectorAll('.view').forEach(function(v){
     v.classList.toggle('on',v.id==='view-'+view);
   });
@@ -3674,9 +3692,9 @@ function route(){
     about:{name:'What is VPCL?',links:[['#about','What is VPCL?'],['#principles','Principles'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#register','Join VPCL']]},
     leagues:{name:'Leagues',links:[['#competitions','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#player-stats/vi/Premier','Player statistics'],['#elo','ELO rankings']]},
     calendar:{name:'Calendar',links:[['#calendar','All matchdays'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
-    news:{name:'News',links:[['#news','Latest posts'],['#admin','Admin panel','admin'],['#contact','Contact'],['#shop','Shop']]},
+    news:{name:'News',links:[['#news','Latest posts'],['#admins','Administrators'],['#admin-panel','Admin panel','admin'],['#contact','Contact'],['#shop','Shop']]},
     partner:{name:'Partner',links:[['#partner','Partner with VPCL'],['#about','What is VPCL?'],['#principles','Principles'],['#contact','Contact'],['#transparency','Transparency']]},
-    more:{name:'More',links:[['#elo','ELO rankings'],['#partner','Partner with VPCL'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admin panel','admin'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
+    more:{name:'More',links:[['#elo','ELO rankings'],['#partner','Partner with VPCL'],['#player-stats/vi/Premier','Player statistics'],['#admins','Administrators'],['#admin-panel','Admin panel','admin'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
   };
   function groupFor(view){
     if(view==='home')return 'home';
@@ -3758,7 +3776,7 @@ window.VPCL_DATA={spain:{season:'VII',start:'2027-01-18',startLabel:'18 January 
 <script>/* Player bots (1,607) load on demand: search, club/player/profile/admin/register routes, or idle after load. Keeps first paint light. */
 (function(){var done=false;function load(){if(done||window.VPCL_PLAYER_BOTS)return;done=true;var sc=document.createElement('script');sc.src='player-bots.js?v=20261221-bots';sc.onload=function(){window.dispatchEvent(new Event('vpcl-bots-loaded'));};document.head.appendChild(sc);}
 window.VPCL_loadBots=load;
-function need(){return /#\/(club|player|profile|admin|register)/.test(location.hash)||/^#(club|player|profile|admin|register)/.test(location.hash);}
+function need(){return /#\/(club|player|profile|admin|admins|admin-panel|register)/.test(location.hash)||/^#(club|player|profile|admin|admins|admin-panel|register)/.test(location.hash);}
 if(need())load();addEventListener('hashchange',function(){if(need())load();});
 addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('input,button,a'))load();},{once:true});
 if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,3000);})();</script>
@@ -3766,16 +3784,16 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="clubs.js?v=20261231-10barca-logo" defer></script>
 <script src="player-career.js?v=20261231-estadisticas-trayectoria" defer></script>
 <script src="player-profile.js?v=20261231-foto-verificada" defer></script>
-<script src="auth.js?v=20261231-10barca-fix" defer></script>
+<script src="auth.js?v=20261231-admin-panel-tab" defer></script>
 <script src="ea-live.js?v=20261231-vii-oculta" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
-<script src="market.js?v=20261225-closed-market" defer></script>
+<script src="market.js?v=20261231-admin-panel-tab" defer></script>
 <script src="awards.js?v=20261231-totw-tots-xi" defer></script>
 <script src="player-stats.js?v=20261231-vii-oculta" defer></script>
 <script src="award-registry.js?v=20261228-completo" defer></script>
 <script src="analytics.js?v=20261231-dominio" defer></script>
-<script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Admins — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
+<script>(function(){var titles={home:'VPCL — Virtual Pro Clubs League',spain:'VPCL España',italy:'VPCL Italia',competitions:'VPCL Competitions',news:'VPCL News',calendar:'VPCL Calendar',register:'Register — VPCL',privacy:'Privacy — VPCL',cookies:'Cookies — VPCL',terms:'Terms — VPCL',eula:'EULA — VPCL',transparency:'Transparency — VPCL',elo:'ELO — VPCL',rankings:'ELO — VPCL',club:'Club — VPCL',player:'Player — VPCL',division:'VPCL España',torneo:'VPCL España',shop:'Shop — VPCL',admin:'Administrators — VPCL',admins:'Administrators — VPCL','admin-panel':'Admin panel — VPCL',profile:'Profile — VPCL',contact:'Contact — VPCL'};function upd(){var h=(location.hash||'#home').slice(1).split('/')[0];document.title=titles[h]||'VPCL — Virtual Pro Clubs League';}addEventListener('hashchange',upd);upd();var el=document.getElementById('reg-countdown');function cd(){if(!el)return;var d=new Date('2027-01-15T23:59:59+01:00')-new Date();if(d<=0){el.textContent='Registration closed';return;}var days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24;el.textContent=days+' days '+hrs+'h left';}cd();setInterval(cd,6e4);})();</script>
 <script>/* Header search: teams, player IDs, divisions and competitions. */
 (function(){
   var input=document.getElementById('vpcl-search'),box=document.getElementById('vpcl-search-results');

@@ -106,14 +106,16 @@ except Exception as e:
 # Principles translate into every language (Didac, 31 Dec 2026): base text
 # follows VPCL Rules v2.1 and no principle card may be marked notranslate.
 try:
-    principles = html[html.index('id="principles"'):html.index('Latest Finals')]
+    principles = html[html.index('id="principles"'):html.index('id="view-spain"')]
     ok = ('Principles translate into every language' in html
           and 'notranslate' not in principles
           and 'VPCL principle of free participation' in principles
           and 'fundamental and non-negotiable value of VPCL' in principles
           and 'section 1.1' in principles and 'section 1.4' in principles
           and 'section 1.5' in principles and 'section 1.6' in principles
-          and 'section 7.1' in principles and 'section 7.4' in principles)
+          and 'section 7.1' in principles and 'section 7.4' in principles
+          and 'id="view-about"' in html and 'data-nav="about"' in html
+          and html.index('id="about"') > html.index('Latest Finals'))
     print(('OK  ' if ok else 'FAIL'), 'principles-translate')
     if not ok: fail.append('principles-translate')
 except ValueError:
@@ -171,7 +173,10 @@ try:
           and 'data-career-stats' in auth and 'data-career-journey' in auth
           and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
           and 'player-history-i-v.js' in career
-          and 'VPCL_PLAYER_HISTORY_I_V' in history)
+          and 'VPCL_PLAYER_HISTORY_I_V' in history
+          and 'VPCL statistics tile in Overview' not in auth
+          and 'data-photo-input' in auth and 'adm-photo-reviews' in html
+          and 'public_player_photos' in urllib.request.urlopen(base + 'player-profile.js', timeout=30).read().decode('utf-8', 'replace'))
     print(('OK  ' if ok else 'FAIL'), 'profile-statistics-journey')
     if not ok: fail.append('profile-statistics-journey')
 except Exception as e:

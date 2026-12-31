@@ -742,7 +742,8 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
 .profile-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px;
   border:1px solid color-mix(in srgb,var(--profile-accent) 55%,transparent);border-radius:20px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--profile-accent) 20%,transparent),rgba(255,255,255,.03) 55%)}
-.profile-avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+.profile-avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;overflow:hidden;position:relative}
+.profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   background:var(--profile-accent);color:#16000a;font-size:26px;font-weight:950}
 .profile-hero h2{margin:2px 0;font-size:28px;line-height:1.05}
 .profile-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px 0;padding:4px;
@@ -795,6 +796,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     </div>
     <nav class="main" aria-label="Main">
       <a href="#home" data-nav="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span class="nav-label">Home</span></a>
+      <a href="#about" data-nav="about" title="What is VPCL?" aria-label="What is VPCL?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="nav-label">About</span></a>
       <a href="#competitions" data-nav="competitions" title="Leagues" aria-label="Leagues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.6L16 15H8l-2.6.8C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18.2" cy="14" r=".6" fill="currentColor"/></svg><span class="nav-label">Leagues</span></a>
       <a href="#calendar" data-nav="calendar" title="Calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-label">Calendar</span></a>
       <a href="#news" data-nav="news" title="News" aria-label="News"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg><span class="nav-label">News</span></a>
@@ -814,6 +816,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <a href="#elo"><b>ELO rankings</b><small>Top clubs and players</small></a>
   </div></div>
   <div class="more-group"><h3>VPCL</h3><div class="more-grid">
+    <a href="#about"><b>What is VPCL?</b><small>The league and its principles</small></a>
     <a href="#admin"><b>Admins</b><small>Who runs each competition</small></a>
     <a href="#shop"><b>Shop</b><small>Subscriptions and merch, coming soon</small></a>
     <a href="#contact"><b>Contact</b><small>Official channels and socials</small></a>
@@ -875,6 +878,22 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of <span data-live-stat="players" data-live-prefix="+">+1,544</span> players and <span data-live-stat="clubs">69</span> clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
       <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
     </section>
+    <section class="block">
+      <h2 class="title">Latest Finals</h2>
+      <div id="home-latest-finals"></div>
+    </section>
+  </div>
+</section>
+
+
+<!-- ================= WHAT IS VPCL (own tab, outside Home) ================= -->
+<section class="view" id="view-about" lang="en">
+  <div class="wrap">
+    <div class="hero">
+      <p class="eyebrow">Virtual Pro Clubs League</p>
+      <h1>What is <em>VPCL?</em></h1>
+      <p class="sub">The league, its countries and the principles it is built on.</p>
+    </div>
     <section class="block" id="about">
       <p class="eyebrow">Virtual Pro Clubs League</p>
       <h2 class="title">What is <em>VPCL</em>?</h2>
@@ -902,10 +921,6 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       </div>
       <p class="note">These principles are taken from the official VPCL Rules v2.1. In Spain the full rules and the official PDF are in the Spain section; in Italy, the Regolamento VPCL Italia applies on eProClubs.</p>
       <div class="cta"><a class="btn ghost" href="#spain">VPCL España rules</a><a class="btn ghost" href="vpcl-italia/regolamento/">Regolamento VPCL Italia</a></div>
-    </section>
-    <section class="block">
-      <h2 class="title">Latest Finals</h2>
-      <div id="home-latest-finals"></div>
     </section>
   </div>
 </section>
@@ -3542,7 +3557,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['transparency','home','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
+var VIEWS=['transparency','home','about','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
 var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
@@ -3573,7 +3588,7 @@ function route(){
       view='division';nav='competitions';
     }
   }else if(parts[0]==='player-stats'){view='player-stats';nav='competitions';}
-  else if(h==='about'||h==='principles'){view='home';nav='home';scrollToId=h;}
+  else if(h==='about'||h==='principles'){view='about';nav='about';scrollToId=h==='principles'?'principles':null;}
   else if(h==='historia'||h==='spain'){view='spain';nav='competitions';}
   else if(h==='spain/normativa'||h==='normativa'){view='spain';nav='competitions';scrollToId='spain-normativa';}
   else if(h==='italy/regolamento'||h==='italy/normativa'||h==='regolamento'){view='italy';nav='competitions';scrollToId='italy-regolamento';}
@@ -3609,7 +3624,8 @@ function route(){
 /* Navigation restructure: contextual subnav + grouped More panel. */
 (function(){
   var groups={
-    home:{name:'Home',links:[['#home','Overview'],['#about','What is VPCL?'],['#principles','Principles'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
+    home:{name:'Home',links:[['#home','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
+    about:{name:'What is VPCL?',links:[['#about','What is VPCL?'],['#principles','Principles'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#register','Join VPCL']]},
     leagues:{name:'Leagues',links:[['#competitions','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#player-stats/vi/Premier','Player statistics'],['#elo','ELO rankings']]},
     calendar:{name:'Calendar',links:[['#calendar','All matchdays'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
     news:{name:'News',links:[['#news','Latest posts'],['#admin','Admins'],['#contact','Contact'],['#shop','Shop']]},
@@ -3617,6 +3633,7 @@ function route(){
   };
   function groupFor(view){
     if(view==='home')return 'home';
+    if(view==='about')return 'about';
     if(['competitions','spain','italy','division','club','player-stats'].indexOf(view)>=0)return 'leagues';
     if(view==='calendar')return 'calendar';
     if(view==='news')return 'news';
@@ -3674,8 +3691,8 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="players.js?v=20261228-completo" defer></script>
 <script src="clubs.js?v=20261231-perfil-club-auto" defer></script>
 <script src="player-career.js?v=20261231-estadisticas-trayectoria" defer></script>
-<script src="player-profile.js?v=20261231-estadisticas-trayectoria" defer></script>
-<script src="auth.js?v=20261231-estadisticas-trayectoria" defer></script>
+<script src="player-profile.js?v=20261231-foto-verificada" defer></script>
+<script src="auth.js?v=20261231-foto-verificada" defer></script>
 <script src="ea-live.js?v=20261231-vii-oculta" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>

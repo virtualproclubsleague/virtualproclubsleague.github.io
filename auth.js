@@ -172,42 +172,6 @@
     if(!e.newValue){showProfile(null);status('Signed out.');}
     else location.reload();
   });
-  function statsText(s){
-    var st=s.eaStats;
-    if(!st)return 'No VPCL match statistics recorded yet';
-    if(typeof st==='string')return st;
-    /* Plain-English labels (translatable base text); technical EA keys
-       never reach the profile. Aliases of the same figure show once. */
-    var labels=[['gamesPlayed','Matches'],['matches','Matches'],['played','Matches'],
-      ['goals','Goals'],['assists','Assists'],['ratingAve','Average rating'],
-      ['rating','Average rating'],['proOverall','Overall'],['winRate','Win rate'],
-      ['manOfTheMatch','MVP'],['cleanSheetsDef','Clean sheets'],
-      ['cleanSheetsGK','Clean sheets (goalkeeper)'],['passesMade','Passes'],
-      ['passSuccessRate','Pass success'],['tacklesMade','Tackles'],
-      ['tackleSuccessRate','Tackle success'],['redCards','Red cards'],
-      ['wins','Wins'],['draws','Draws'],['losses','Losses'],['elo','ELO']];
-    var seen={},parts=[];
-    function fmt(label,v){
-      var n=Number(v);
-      if(/rate|success/i.test(label)&&isFinite(n))return (n<=1?Math.round(n*1000)/10:n)+'%';
-      return String(v);
-    }
-    labels.forEach(function(pair){
-      if(st[pair[0]]==null||seen[pair[1]])return;
-      seen[pair[1]]=1;parts.push(pair[1]+': '+fmt(pair[1],st[pair[0]]));
-    });
-    /* Any other scalar stat: humanise the key, never dump raw JSON. */
-    Object.keys(st).forEach(function(k){
-      if(labels.some(function(pair){return pair[0]===k;}))return;
-      var v=st[k];
-      if(v==null||typeof v==='object')return;
-      var label=k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ')
-        .replace(/^./,function(c){return c.toUpperCase();});
-      if(seen[label])return;seen[label]=1;parts.push(label+': '+v);
-    });
-    return parts.length?parts.join(' · '):'No VPCL match statistics recorded yet';
-  }
-
   function clubKey(x){
     return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,' ').trim()
@@ -321,13 +285,171 @@
   }
   /* Interactive personalised profile (Didac, 31 Dec 2026): tabs for
      Overview / Statistics / Journey / My competitions / Personalise / Account. Personalisation
-     (accent colour, density, default tab, show contacts/statistics) is
+     (accent colour, density, default tab, show contacts) is
      saved on this device per VPCL ID; no server data is changed. */
   function profilePrefs(s){
     var key='vpcl_profile_prefs_'+(s.vpclId||s.email||'me'),p={};
     try{p=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
     return {key:key,accent:p.accent||'#ff005f',density:p.density||'comfortable',
-      tab:p.tab||'overview',contacts:p.contacts!==false,stats:p.stats!==false};
+      tab:p.tab||'overview',contacts:p.contacts!==false};
+  }
+
+  /* Profile photo with verification (Didac, 31 Dec 2026): upload goes to
+     a private pending bucket and is NOT visible anywhere public until
+     Didac approves it in #admin. Approval copies it to the public
+     approved bucket; rejection deletes the pending image. */
+  function photoPublicUrl(path){
+    return path?cfg.url.replace(/\/$/,'')+'/storage/v1/object/public/player-photos-approved/'+path.split('/').map(encodeURIComponent).join('/'):'';
+  }
+  function storageFetch(path,opts){
+    opts=opts||{};opts.headers=Object.assign({'apikey':cfg.anonKey},opts.headers||{});
+    var t=session()&&session().access_token;
+    if(t&&!opts.headers.Authorization)opts.headers.Authorization='Bearer '+t;
+    return fetch(cfg.url.replace(/\/$/,'')+path,opts).then(function(r){
+      if(r.ok)return r;
+      return r.json().catch(function(){return {};}).then(function(j){
+        throw new Error(j.message||j.error||('HTTP '+r.status));});
+    });
+  }
+  function signedPhotoUrl(bucket,path){
+    return storageFetch('/storage/v1/object/sign/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})})
+      .then(function(r){return r.json();})
+      .then(function(j){return cfg.url.replace(/\/$/,'')+'/storage/v1'+j.signedURL;});
+  }
+  function loadOwnPhoto(s,page){
+    var box=page.querySelector('[data-photo-box]');if(!box||!server||!s.id)return;
+    sb('/rest/v1/player_profile_photos?profile_id=eq.'+s.id+
+       '&select=approved_path,pending_path,status,submitted_at')
+    .then(function(rows){
+      var row=(rows&&rows[0])||null;
+      var img=page.querySelector('[data-photo-avatar]');
+      if(row&&row.approved_path&&img){
+        img.src=photoPublicUrl(row.approved_path);img.hidden=false;
+        var ini=page.querySelector('[data-photo-initials]');if(ini)ini.hidden=true;
+      }
+      var st=box.querySelector('[data-photo-status]');
+      if(st)st.textContent=!row||row.status==='none'?'No profile photo yet.'
+        :row.status==='pending'?'Photo sent. It is private and will only be visible after VPCL verifies it.'
+        :row.status==='approved'?'Your verified profile photo is visible.'
+        :'Your last photo was not verified. You can upload another one.';
+      var rmP=box.querySelector('[data-photo-remove-pending]');
+      var rmA=box.querySelector('[data-photo-remove-approved]');
+      if(rmP)rmP.hidden=!(row&&row.pending_path);
+      if(rmA)rmA.hidden=!(row&&row.approved_path);
+      if(row&&row.pending_path){
+        signedPhotoUrl('player-photos-pending',row.pending_path).then(function(url){
+          var prev=box.querySelector('[data-photo-preview]');
+          if(prev){prev.src=url;prev.hidden=false;}
+        }).catch(function(){});
+      }
+    }).catch(function(){
+      var st=box.querySelector('[data-photo-status]');
+      if(st)st.textContent='Profile photo upload is not active yet. Try again later.';
+    });
+  }
+  function resizePhoto(file){
+    return new Promise(function(resolve,reject){
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type))return reject(new Error('Use a JPG, PNG or WebP image.'));
+      if(file.size>5*1024*1024)return reject(new Error('The image is over 5 MB.'));
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){
+        try{
+          var side=Math.min(img.naturalWidth,img.naturalHeight);
+          var c=document.createElement('canvas');c.width=512;c.height=512;
+          c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,512,512);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){b?resolve(b):reject(new Error('Could not process the image.'));},'image/jpeg',0.88);
+        }catch(e){URL.revokeObjectURL(url);reject(e);}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('That file is not a readable image.'));};
+      img.src=url;
+    });
+  }
+  function bindProfilePhoto(s,page){
+    var box=page.querySelector('[data-photo-box]');if(!box)return;
+    var input=box.querySelector('[data-photo-input]');
+    var st=box.querySelector('[data-photo-status]');
+    if(input)input.addEventListener('change',function(){
+      var file=input.files&&input.files[0];if(!file)return;
+      st.textContent='Uploading privately for verification…';
+      resizePhoto(file).then(function(blob){
+        var path=s.id+'/pending-'+Date.now()+'.jpg';
+        return storageFetch('/storage/v1/object/player-photos-pending/'+path,
+          {method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob})
+        .then(function(){return sb('/rest/v1/rpc/submit_profile_photo',
+          {method:'POST',body:JSON.stringify({p_pending_path:path})});});
+      }).then(function(){
+        input.value='';loadOwnPhoto(s,page);
+      }).catch(function(e){st.textContent='Upload failed: '+e.message;});
+    });
+    [['[data-photo-remove-pending]','pending'],['[data-photo-remove-approved]','approved']]
+    .forEach(function(pair){
+      var btn=box.querySelector(pair[0]);if(!btn)return;
+      btn.addEventListener('click',function(){
+        sb('/rest/v1/player_profile_photos?profile_id=eq.'+s.id+'&select=approved_path,pending_path')
+        .then(function(rows){
+          var row=(rows&&rows[0])||{};
+          var path=pair[1]==='pending'?row.pending_path:row.approved_path;
+          var bucket=pair[1]==='pending'?'player-photos-pending':'player-photos-approved';
+          var del=path?storageFetch('/storage/v1/object/'+bucket+'/'+path,{method:'DELETE'})
+            .catch(function(){}):Promise.resolve();
+          return del.then(function(){return sb('/rest/v1/rpc/remove_profile_photo',
+            {method:'POST',body:JSON.stringify({p_kind:pair[1]})});});
+        }).then(function(){location.reload();})
+        .catch(function(e){st.textContent='Could not remove the photo: '+e.message;});
+      });
+    });
+    loadOwnPhoto(s,page);
+  }
+  function renderAdminPhotoReviews(){
+    var box=$('adm-photo-reviews');if(!box||!queueMe||queueMe.role!=='admin')return;
+    box.innerHTML='<p class="note">Loading profile photos waiting for verification…</p>';
+    sb('/rest/v1/player_profile_photos?status=eq.pending&order=submitted_at.asc'+
+       '&select=profile_id,ea_id_norm,vpcl_id,pending_path,submitted_at')
+    .then(function(rows){
+      rows=rows||[];
+      if(!rows.length){box.innerHTML='<p class="note">No profile photos waiting for verification.</p>';return;}
+      box.innerHTML=rows.map(function(r){
+        return '<article class="qcard" data-photo-review="'+esc(r.profile_id)+'">'+
+          '<p><b>'+esc(r.ea_id_norm||'Player')+'</b> · '+esc(r.vpcl_id||'')+
+          ' · sent '+esc(fmtWhen(r.submitted_at))+'</p>'+
+          '<img data-photo-review-img alt="Profile photo waiting for verification" '+
+          'style="width:160px;height:160px;object-fit:cover;border-radius:50%;display:block;margin:10px 0">'+
+          '<div class="qactions"><button type="button" data-photo-approve>Verify and publish</button>'+
+          '<button type="button" class="reject" data-photo-reject>Reject and delete</button></div></article>';
+      }).join('');
+      rows.forEach(function(r){
+        var card=box.querySelector('[data-photo-review="'+r.profile_id+'"]');
+        signedPhotoUrl('player-photos-pending',r.pending_path).then(function(url){
+          var img=card.querySelector('[data-photo-review-img]');if(img)img.src=url;
+        }).catch(function(){});
+        card.querySelector('[data-photo-approve]').addEventListener('click',function(){
+          var approvedPath=r.profile_id+'/approved-'+Date.now()+'.jpg';
+          storageFetch('/storage/v1/object/player-photos-pending/'+r.pending_path)
+          .then(function(resp){return resp.blob();})
+          .then(function(blob){return storageFetch(
+            '/storage/v1/object/player-photos-approved/'+approvedPath,
+            {method:'POST',headers:{'Content-Type':blob.type||'image/jpeg','x-upsert':'true'},body:blob});})
+          .then(function(){return sb('/rest/v1/rpc/review_profile_photo',{method:'POST',
+            body:JSON.stringify({p_profile_id:r.profile_id,p_approve:true,p_approved_path:approvedPath})});})
+          .then(function(){return storageFetch(
+            '/storage/v1/object/player-photos-pending/'+r.pending_path,{method:'DELETE'}).catch(function(){});})
+          .then(function(){status('Profile photo verified and published.');renderAdminPhotoReviews();})
+          .catch(function(e){status('Photo verification failed: '+e.message);});
+        });
+        card.querySelector('[data-photo-reject]').addEventListener('click',function(){
+          sb('/rest/v1/rpc/review_profile_photo',{method:'POST',
+            body:JSON.stringify({p_profile_id:r.profile_id,p_approve:false})})
+          .then(function(){return storageFetch(
+            '/storage/v1/object/player-photos-pending/'+r.pending_path,{method:'DELETE'}).catch(function(){});})
+          .then(function(){status('Profile photo rejected and deleted.');renderAdminPhotoReviews();})
+          .catch(function(e){status('Photo rejection failed: '+e.message);});
+        });
+      });
+    }).catch(function(e){
+      box.innerHTML='<p class="note">Profile photo verification is not active yet in Supabase: run supabase/profile-photo-verification-2026-12-31.sql in the SQL Editor. ('+esc(e.message)+')</p>';
+    });
   }
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
@@ -343,7 +465,7 @@
     page.className='profilecard density-'+prefs.density;
     page.style.setProperty('--profile-accent',prefs.accent);
     page.innerHTML=
-      '<div class="profile-hero"><div class="profile-avatar" aria-hidden="true">'+esc(initials)+'</div><div>'+
+      '<div class="profile-hero"><div class="profile-avatar"><span data-photo-initials aria-hidden="true">'+esc(initials)+'</span><img data-photo-avatar alt="" hidden></div><div>'+
       '<span class="pid">'+esc(s.vpclId||'')+'</span><h2>'+esc(name)+'</h2>'+
       '<span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
       '<span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span>'+
@@ -362,7 +484,6 @@
       (s.country?tile('Country',esc(s.country)+(s.platform?' · '+esc(s.platform):'')):'')+
       (s.playerBotId?tile('Pre-created profile',esc(s.playerBotId)+(s.botClub?' · EA club '+esc(s.botClub):'')):'')+
       ((s.botId&&(s.role==='Manager'||s.claimClub))?tile('Club placeholder',esc(s.botId)):'')+
-      (prefs.stats?tile('VPCL statistics',esc(statsText(s))):'')+
       '</div>'+
       (prefs.contacts?'<p style="line-height:1.9"><span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
         (contacts.length?contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+'</p>':'')+
@@ -373,6 +494,13 @@
       myCompetitionsHTML(s)+whatsappHTML(s.country)+'</section>'+
       '<section class="profile-panel" data-profile-panel="personalise"'+(prefs.tab==='personalise'?'':' hidden')+'>'+
       '<h3>Personalise your profile</h3><p class="note">Saved on this device only. It changes how your profile looks here, never your VPCL data.</p>'+
+      '<div data-photo-box><h4>Profile photo</h4>'+
+      '<p class="note">Upload a photo and VPCL will verify it before anyone can see it. While it is waiting, it stays private; only a verified photo appears on your player profile.</p>'+
+      '<img data-photo-preview alt="Your photo waiting for verification" hidden style="width:96px;height:96px;object-fit:cover;border-radius:50%;display:block;margin:10px 0">'+
+      '<p><label class="btn ghost small">Upload profile photo<input data-photo-input type="file" accept="image/jpeg,image/png,image/webp" hidden></label> '+
+      '<button type="button" class="btn ghost small" data-photo-remove-pending hidden>Cancel pending photo</button> '+
+      '<button type="button" class="btn ghost small" data-photo-remove-approved hidden>Remove verified photo</button></p>'+
+      '<p class="note" data-photo-status role="status">Loading photo status…</p></div>'+
       '<div class="personalise-row"><div><b>Accent colour</b><br><span class="note">Hero, tabs and highlights</span></div><div class="accent-row">'+
       accents.map(function(c){return '<button type="button" class="accent-dot'+(prefs.accent===c[0]?' on':'')+'" data-accent="'+c[0]+'" style="background:'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'"></button>';}).join('')+
       '</div></div>'+
@@ -384,8 +512,6 @@
         .map(function(t){return '<option value="'+t[0]+'"'+(prefs.tab===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select></div>'+
       '<div class="personalise-row"><div><b>Show my contacts</b><br><span class="note">Email and optional contacts in Overview</span></div>'+
       '<button type="button" class="switch" role="switch" aria-checked="'+prefs.contacts+'" data-pref-toggle="contacts" aria-label="Show my contacts"></button></div>'+
-      '<div class="personalise-row"><div><b>Show my statistics</b><br><span class="note">VPCL statistics tile in Overview</span></div>'+
-      '<button type="button" class="switch" role="switch" aria-checked="'+prefs.stats+'" data-pref-toggle="stats" aria-label="Show my statistics"></button></div>'+
       '<p><button type="button" class="btn ghost small" data-pref-reset>Reset personalisation</button></p>'+
       '</section>'+
       '<section class="profile-panel" data-profile-panel="account"'+(prefs.tab==='account'?'':' hidden')+'>'+
@@ -431,6 +557,7 @@
     if(window.VPCL_CAREER)window.VPCL_CAREER.mount(page,
       {eaId:s.eaId,vpclId:s.vpclId,botId:s.playerBotId,playerBotId:s.playerBotId},
       {currentClub:profileClub(s)});
+    bindProfilePhoto(s,page);
     /* Season VII fixtures/standings stay hidden until divisions are
        closed (Didac, 31 Dec 2026): no VII load from the profile. */
   }
@@ -1462,7 +1589,7 @@
     if(me)queueMe=me;
     var q=$('adm-queue'); if(!q||!queueMe)return Promise.resolve();
     var title=$('adm-panel-title'); if(title)title.textContent=queueMe.role==='admin'?'Admin panel · Didac (only admin)':'Mod panel · limited';
-    if(queueMe.role==='admin'){renderAdminClubSocials();bindCreateClub();}
+    if(queueMe.role==='admin'){renderAdminClubSocials();bindCreateClub();renderAdminPhotoReviews();}
     var note=$('adm-role-note'); if(note)note.textContent=queueMe.role==='admin'
       ?'You can approve/reject registrations and edit or delete every profile and placeholder. Roles available: Player, Manager and Mod. Admin cannot be granted to anyone else.'
       :'You can approve/reject registrations and edit ordinary profile data. You cannot change roles, VPCL IDs, emails, placeholders, delete profiles, or edit Didac.';

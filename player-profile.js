@@ -88,11 +88,9 @@
   }
   var s=b.eaStats||{},club=clubOf(b),attrs=attributes(b),elo=eloOf(b,attrs,club),traj=trajectory(b,club),matches=clubMatches(club);
   var crest=club&&window.crestImg?window.crestImg(club.name):'';
-  var head='<div class="pp-head"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
+  var head='<div class="pp-head"><img data-public-photo alt="" hidden style="width:84px;height:84px;object-fit:cover;border-radius:50%"><span class="pp-brand">VPCL</span><h1>'+esc(b.eaId)+'</h1>'+
    '<div class="pp-shield"><small>ELO VPCL</small>'+(elo===null?'No data':elo)+'</div>'+
-   '<div class="pp-topstats">'+
-   [['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL draws',club?club.row[3]:'—'],['VPCL losses',club?club.row[4]:'—'],['VPCL GF',club?club.row[5]:'—'],['VPCL points',club?club.row[7]:'—']].map(function(x){
-    return '<div><b>'+esc(x[1]==null?'—':x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>'+
+   '</div>'+
    '<div class="pp-club">'+crest+'<span>'+(club?'<a href="#club/'+slug(club.name)+'"><b>'+esc(club.name)+'</b></a> · '+esc(club.division.name)+' · Season VI':'<b>'+esc(b.club)+'</b>')+
    ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'VPCL position to be confirmed')+''+'</span></div>';
   var tabs=[['resumen','Summary'],['trayectoria','Journey'],['estadisticas','Statistics'],['partidos','Matches'],['palmares','Honours'],['redes','Socials']];
@@ -101,9 +99,7 @@
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+
    '<div class="pp-elo"><h3>Player ELO index</h3><div class="big">'+(elo===null?'No data':elo)+'</div><p id="pp-elo-breakdown" data-base="'+(elo===null?'':elo)+'"></p>'+
    '<p>Starts at <b>0</b> and rises or falls with performance; it can go negative. It is measured by: average rating (reference 6.5), win % (reference 50%), attack (goals/assists per match), passing (success % and passes/match), defence (tackle % and clean sheets), impact; on the negative side, low rating, failed passes, failed tackles and goals conceded subtract more than red cards, damped with few matches and in full from 60. Provisional index calculated from verified EA Clubs performance until a VPCL match history is recorded; the statistics shown below are only from their club\'s VPCL matches.</p></div>'+
-   '<div class="pp-boxes">'+[['Club VPCL matches',club?club.row[1]:'—'],['VPCL wins',club?club.row[2]:'—'],['VPCL goals scored',club?club.row[5]:'—'],['VPCL points',club?club.row[7]:'—']].map(function(x){
-    return '<div class="pp-box"><b>'+esc(x[1]==null?'—':x[1])+'</b>'+x[0]+'</div>';}).join('')+'</div>'+
-   '<p class="note">Statistics from their club\'s VPCL matches in Season VI only. Individual VPCL statistics will be added once line-ups/matches per player are recorded.</p></section>';
+   '<p class="note">Statistics are in the Statistics tab.</p></section>';
   var trayectoria='<section class="pp-panel" data-pp-panel="trayectoria" hidden><div data-career-journey></div></section>';
   var estadisticas='<section class="pp-panel" data-pp-panel="estadisticas" hidden><div data-career-stats></div></section>';
   var partidos='<section class="pp-panel" data-pp-panel="partidos" hidden><h2>Their club\'s matches · Season VI</h2>'+
@@ -121,6 +117,24 @@
    '<p class="note">Social accounts the player adds to their VPCL account will appear here only if they choose to make them public. Private contacts are never shown.</p></section>';
   root.innerHTML=head+tabbar+resumen+trayectoria+estadisticas+partidos+palmares+redes;
   if(window.VPCL_CAREER)window.VPCL_CAREER.mount(root,{eaId:b.eaId,vpclId:b.vpclId,botId:b.botId});
+  /* Only a photo verified by Didac is public (public_player_photos view);
+     pending uploads are private and never read here. */
+  (function(){
+   var cfg=window.VPCL_SUPABASE||{};if(!cfg.url||!cfg.anonKey)return;
+   var q=b.vpclId&&b.vpclId!=='—'?'vpcl_id=eq.'+encodeURIComponent(b.vpclId)
+     :'ea_id_norm=eq.'+encodeURIComponent(String(b.eaId||'').trim().toLowerCase());
+   fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/public_player_photos?'+q+'&select=approved_path&limit=1',
+     {headers:{'apikey':cfg.anonKey}})
+   .then(function(r){return r.ok?r.json():[];})
+   .then(function(rows){
+     var path=rows&&rows[0]&&rows[0].approved_path;if(!path)return;
+     var img=root.querySelector('[data-public-photo]');if(!img)return;
+     img.src=cfg.url.replace(/\/$/,'')+'/storage/v1/object/public/player-photos-approved/'+
+       path.split('/').map(encodeURIComponent).join('/');
+     img.alt='Verified profile photo of '+b.eaId;img.hidden=false;
+   }).catch(function(){});
+  })();
+
   root.querySelectorAll('[data-pp-tab]').forEach(function(btn){
    btn.addEventListener('click',function(){
     root.querySelectorAll('[data-pp-tab]').forEach(function(x){x.classList.toggle('on',x===btn);});

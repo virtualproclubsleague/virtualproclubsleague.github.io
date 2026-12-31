@@ -622,11 +622,65 @@
     box.hidden=false;
    }).catch(function(){});
  }
+
+ /* Automatic club profile (Didac, 31 Dec 2026): a club created in the
+    admin panel (club_placeholders) gets its public profile immediately,
+    even before it plays a season. Players come from its pre-created
+    player profiles; no division, standings or statistics are invented. */
+ function renderAutoClub(root,key){
+  var cfg=window.VPCL_SUPABASE||{};
+  root.innerHTML='<section class="block"><p class="note">Loading club profile…</p></section>';
+  if(!cfg.url){root.innerHTML='<section class="block"><h1>Club not found</h1><p><a href="#competitions">View leagues</a></p></section>';return;}
+  var headers={apikey:cfg.anonKey};
+  Promise.all([
+   fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/club_placeholders?select=bot_id,club,claimed_at,created_at&limit=1000',{headers:headers})
+     .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
+   fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,positions,claimed_at&limit=2000',{headers:headers})
+     .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+  ]).then(function(all){
+   var row=(all[0]||[]).filter(function(x){return slug(x.club)===key||norm(x.club)===norm(String(key).replace(/-/g,' '));})[0];
+   if(!row){root.innerHTML='<section class="block"><h1>Club not found</h1><p class="note">No VPCL club with that name yet. The admin can create it in the admin panel and its profile will appear here automatically.</p><p><a href="#competitions">View leagues</a></p></section>';return;}
+   var players=(all[1]||[]).filter(function(p){return sameClub(p.club,row.club);}).slice(0,25);
+   var initials=row.club.replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).slice(0,2)
+     .map(function(x){return x.charAt(0).toUpperCase();}).join('')||'VP';
+   root.innerHTML='<p class="crumbs"><a href="#competitions">← Leagues</a> / '+esc(row.club)+'</p>'+
+    '<div class="club-intro"><div><p class="eyebrow">Club profile · VPCL</p>'+
+    '<h1><span class="profile-avatar" style="display:inline-grid;vertical-align:middle;margin-right:12px;background:var(--pink);color:#16000a">'+esc(initials)+'</span><span>'+esc(row.club)+'</span></h1>'+
+    '<p class="sub">Club created on the VPCL website · placeholder <b>'+esc(row.bot_id)+'</b>. '+
+    'Its division and standings will appear here once the divisions are closed and real VPCL data exists; nothing is invented before that.</p>'+
+    '<div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
+    '<aside class="club-core"><h2>Team core</h2>'+
+    (players.length?'<ol>'+players.slice(0,5).map(function(p,i){
+      return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></span><b>'+esc((p.positions||[]).join(' · ')||'Position to be confirmed')+'</b></li>';}).join('')+'</ol>'
+      :'<p class="note">No players linked yet. They will appear here when their profiles are assigned to '+esc(row.club)+'.</p>')+
+    '</aside></div>'+
+    '<div class="tabs club-tabs" role="tablist" aria-label="Club profile">'+
+    '<button class="tabbtn on" type="button" role="tab" aria-selected="true" data-club-tab="players">Players</button>'+
+    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="honours" data-vpcl-label="honours">Honours</button>'+
+    '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="progress">Progress</button></div>'+
+    '<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Squad</p><h2 class="title">Players</h2>'+
+    (players.length?'<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Player (EA ID)</th><th class="l">Usual position</th><th>Profile</th></tr></thead><tbody>'+
+      players.map(function(p){return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></td><td class="l">'+esc((p.positions||[]).join(' · ')||'VPCL position to be confirmed')+'</td><td>'+(p.claimed_at?'Claimed':'Pre-created')+'</td></tr>';}).join('')+
+      '</tbody></table></div><p class="note">'+players.length+' / 25 players linked to this club.</p>'
+      :'<p class="note">No players are linked to this club yet.</p>')+'</section>'+
+    '<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">VPCL <span data-vpcl-label="honours">Honours</span></p><h2 class="title">0 titles</h2><p class="note">This club has no VPCL titles yet.</p></section>'+
+    '<section class="block club-panel" data-club-panel="progress" hidden><p class="eyebrow">Progress</p><h2 class="title">Journey and matches</h2><p class="note">No matches or standings are recorded for this club yet; none are invented. They will appear here automatically from real VPCL fixtures and results.</p></section>';
+   root.querySelectorAll('[data-club-tab]').forEach(function(button){
+    button.addEventListener('click',function(){
+     root.querySelectorAll('[data-club-tab]').forEach(function(b){var on=b===button;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+     root.querySelectorAll('[data-club-panel]').forEach(function(panel){panel.hidden=panel.dataset.clubPanel!==button.dataset.clubTab;});
+    });
+   });
+   loadClubSocials({name:row.club});
+   if(window.vpclApplyLabels)window.vpclApplyLabels();
+   document.title=row.club+' — VPCL';
+  });
+ }
  window.renderClubProfile=function(key){
   ensureStyles();
   var root=document.getElementById('club-root'); if(!root)return false;
   var club=findClub(key);
-  if(!club){root.innerHTML='<section class="block"><h1>Club not found</h1><p><a href="#rankings">View clubs</a></p></section>';return true;}
+  if(!club){renderAutoClub(root,key);return true;}
   var r=club.row,squad=squadFor(club),titles=titlesFor(club),crests=crestHistoryFor(club),progress=progressFor(club),allMatches=allMatchesFor(club);
   var eaClubId=squad.length?squad[0].eaClubId:'';
   var core=squad.slice().sort(function(a,b){return (+b.eaStats.ratingAve||0)-(+a.eaStats.ratingAve||0)||(+b.eaStats.gamesPlayed||0)-(+a.eaStats.gamesPlayed||0);}).slice(0,5);

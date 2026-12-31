@@ -130,4 +130,15 @@ try:
 except Exception as e:
     print('FAIL', 'vii-hidden', e); fail.append('vii-hidden')
 
+
+# Interactive personalised profile + admin create club (Didac, 31 Dec 2026)
+try:
+    ok = ('Interactive personalised profile' in html
+          and 'id="adm-create-club"' in html
+          and 'automatic club profile' in html)
+    print(('OK  ' if ok else 'FAIL'), 'profile-admin-club')
+    if not ok: fail.append('profile-admin-club')
+except Exception as e:
+    print('FAIL', 'profile-admin-club', e); fail.append('profile-admin-club')
+
 sys.exit(1 if fail else 0)

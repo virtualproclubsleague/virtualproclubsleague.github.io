@@ -319,23 +319,114 @@
         }).join('')+'</div>';
       }).catch(function(){});
   }
+  /* Interactive personalised profile (Didac, 31 Dec 2026): tabs for
+     Overview / My competitions / Personalise / Account. Personalisation
+     (accent colour, density, default tab, show contacts/statistics) is
+     saved on this device per VPCL ID; no server data is changed. */
+  function profilePrefs(s){
+    var key='vpcl_profile_prefs_'+(s.vpclId||s.email||'me'),p={};
+    try{p=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
+    return {key:key,accent:p.accent||'#ff005f',density:p.density||'comfortable',
+      tab:p.tab||'overview',contacts:p.contacts!==false,stats:p.stats!==false};
+  }
   function renderPlayerPage(s){
     var page=$('player-profile'); if(!page)return;
     if(!s){page.innerHTML='';if(location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')location.hash='#register';return;}
+    var prefs=profilePrefs(s);
+    var name=s.eaId||s.platformId||s.email||'Player';
+    var initials=String(name).replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).slice(0,2)
+      .map(function(x){return x.charAt(0).toUpperCase();}).join('')||'VP';
     var contacts=[s.discord?'Discord: <b>'+esc(s.discord)+'</b>':'',s.twitter?'Twitter/X: <b>'+esc(s.twitter)+'</b>':'',
       s.instagram?'Instagram: <b>'+esc(s.instagram)+'</b>':'',s.phone?'Phone: <b>'+esc(s.phone)+'</b>':''].filter(Boolean);
-    page.innerHTML='<span class="pid">'+esc(s.vpclId||'')+'</span> <b style="color:#fff;font-size:20px">'+esc(s.eaId||s.platformId||s.email)+'</b>'+
-      '<p style="line-height:1.9;margin:14px 0 0">'+
-      'Your VPCL ID: <b>'+esc(s.vpclId||'—')+'</b><br>'+(s.identityType==='platform'?esc(s.platform||'Platform')+' ID: <b>'+esc(s.platformId||'—')+'</b> · '+esc(s.platformState||'Pending verification')+' (admin checks it manually; not verified automatically)<br>':'Your EA ID (player): <b>'+esc(s.eaId||'—')+'</b><br>')+(s.playerBotId?'Player pre-created profile assigned to you: <b>'+esc(s.playerBotId)+'</b>'+(s.botClub?' · EA club '+esc(s.botClub):'')+'<br>':'')+(s.club?'Club: <b>'+esc(s.club)+'</b><br>':'Situation: <b>'+esc(s.situation||'Looking for a club')+'</b> · no club assigned<br>')+
-      ((s.positions&&s.positions.length)?'Positions: <b>'+esc(s.positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '))+'</b><br>':'Positions: <b>—</b><br>')+(s.country?'Country: <b>'+esc(s.country)+'</b>'+(s.platform?' · Platform: <b>'+esc(s.platform)+'</b>':'')+'<br>':'')+'VPCL statistics: <b>'+esc(statsText(s))+'</b><br>'+'Role: <span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
-      'EA link: <span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span><br>'+
-      '<span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
-      (contacts.length?''+contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+
-      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder (separate from your player ID): '+esc(s.botId):'')+
-      myCompetitionsHTML(s)+whatsappHTML(s.country)+
-      '<span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span>'+
-      '</p>';
-    loadSeasonVIICompetitions(s);
+    var tile=function(label,value){return '<div class="profile-tile"><small>'+label+'</small><b>'+value+'</b></div>';};
+    var accents=[['#ff005f','VPCL pink'],['#22c55e','Green'],['#38bdf8','Blue'],['#f59e0b','Gold'],['#a855f7','Purple'],['#ef4444','Red']];
+    page.className='profilecard density-'+prefs.density;
+    page.style.setProperty('--profile-accent',prefs.accent);
+    page.innerHTML=
+      '<div class="profile-hero"><div class="profile-avatar" aria-hidden="true">'+esc(initials)+'</div><div>'+
+      '<span class="pid">'+esc(s.vpclId||'')+'</span><h2>'+esc(name)+'</h2>'+
+      '<span class="rolebadge '+(s.role==='Manager'?'manager':'player')+'">'+esc(s.role||'Player')+'</span> '+
+      '<span class="statebadge '+(s.linkState==='Approved'?'ok':s.linkState==='Rejected'?'no':'')+'">'+esc(s.linkState||'Pending approval')+'</span>'+
+      (s.club?' <a class="btn ghost small" href="#club/'+esc(String(s.club).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'">My club profile</a>':'')+
+      '</div></div>'+
+      '<div class="profile-tabs" role="tablist" aria-label="My profile">'+
+      [['overview','Overview'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
+        .map(function(t){return '<button type="button" role="tab" data-profile-tab="'+t[0]+'" aria-selected="'+(prefs.tab===t[0])+'" class="'+(prefs.tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+
+      '</div>'+
+      '<section class="profile-panel" data-profile-panel="overview"'+(prefs.tab==='overview'?'':' hidden')+'><div class="profile-grid">'+
+      tile('VPCL ID',esc(s.vpclId||'—'))+
+      tile(s.identityType==='platform'?esc(s.platform||'Platform')+' ID':'EA ID (player)',
+        esc(s.identityType==='platform'?(s.platformId||'—')+' · '+(s.platformState||'Pending verification'):(s.eaId||'—')))+
+      tile('Club',s.club?esc(s.club):esc(s.situation||'Looking for a club')+' · no club assigned')+
+      tile('Positions',esc((s.positions&&s.positions.length)?s.positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '):'—'))+
+      (s.country?tile('Country',esc(s.country)+(s.platform?' · '+esc(s.platform):'')):'')+
+      (s.playerBotId?tile('Pre-created profile',esc(s.playerBotId)+(s.botClub?' · EA club '+esc(s.botClub):'')):'')+
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?tile('Club placeholder',esc(s.botId)):'')+
+      (prefs.stats?tile('VPCL statistics',esc(statsText(s))):'')+
+      '</div>'+
+      (prefs.contacts?'<p style="line-height:1.9"><span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
+        (contacts.length?contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+'</p>':'')+
+      '</section>'+
+      '<section class="profile-panel" data-profile-panel="competitions"'+(prefs.tab==='competitions'?'':' hidden')+'>'+
+      myCompetitionsHTML(s)+whatsappHTML(s.country)+'</section>'+
+      '<section class="profile-panel" data-profile-panel="personalise"'+(prefs.tab==='personalise'?'':' hidden')+'>'+
+      '<h3>Personalise your profile</h3><p class="note">Saved on this device only. It changes how your profile looks here, never your VPCL data.</p>'+
+      '<div class="personalise-row"><div><b>Accent colour</b><br><span class="note">Hero, tabs and highlights</span></div><div class="accent-row">'+
+      accents.map(function(c){return '<button type="button" class="accent-dot'+(prefs.accent===c[0]?' on':'')+'" data-accent="'+c[0]+'" style="background:'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'"></button>';}).join('')+
+      '</div></div>'+
+      '<div class="personalise-row"><div><b>Density</b><br><span class="note">Comfortable or compact cards</span></div>'+
+      '<select data-pref="density" aria-label="Profile density"><option value="comfortable"'+(prefs.density==='comfortable'?' selected':'')+'>Comfortable</option><option value="compact"'+(prefs.density==='compact'?' selected':'')+'>Compact</option></select></div>'+
+      '<div class="personalise-row"><div><b>Open my profile on</b><br><span class="note">First tab you see</span></div>'+
+      '<select data-pref="tab" aria-label="Default profile tab">'+
+      [['overview','Overview'],['competitions','My competitions'],['personalise','Personalise'],['account','Account']]
+        .map(function(t){return '<option value="'+t[0]+'"'+(prefs.tab===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select></div>'+
+      '<div class="personalise-row"><div><b>Show my contacts</b><br><span class="note">Email and optional contacts in Overview</span></div>'+
+      '<button type="button" class="switch" role="switch" aria-checked="'+prefs.contacts+'" data-pref-toggle="contacts" aria-label="Show my contacts"></button></div>'+
+      '<div class="personalise-row"><div><b>Show my statistics</b><br><span class="note">VPCL statistics tile in Overview</span></div>'+
+      '<button type="button" class="switch" role="switch" aria-checked="'+prefs.stats+'" data-pref-toggle="stats" aria-label="Show my statistics"></button></div>'+
+      '<p><button type="button" class="btn ghost small" data-pref-reset>Reset personalisation</button></p>'+
+      '</section>'+
+      '<section class="profile-panel" data-profile-panel="account"'+(prefs.tab==='account'?'':' hidden')+'>'+
+      '<div class="profile-grid">'+tile('Email',esc(s.email))+tile('Role',esc(s.role||'Player'))+
+      tile('EA link',esc(s.linkState||'Pending approval'))+'</div>'+
+      '<p><button type="button" class="btn ghost auth-logout-btn">Log out on this device</button></p>'+
+      '<p><span class="pdelete"><a href="mailto:virtualproclubsleague.official@gmail.com?subject='+encodeURIComponent('Delete my VPCL account')+'&body='+encodeURIComponent('Please delete my VPCL account and profile. Account email: '+s.email+(s.vpclId?' - VPCL ID: '+s.vpclId:''))+'" style="color:var(--pink2);font-weight:700">Request account deletion</a> <span class="note">(we confirm by email once deleted)</span></span></p>'+
+      '</section>';
+    function savePrefs(){try{localStorage.setItem(prefs.key,JSON.stringify(prefs));}catch(e){}}
+    page.querySelectorAll('[data-profile-tab]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        page.querySelectorAll('[data-profile-tab]').forEach(function(b){
+          var on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+        page.querySelectorAll('[data-profile-panel]').forEach(function(panel){
+          panel.hidden=panel.dataset.profilePanel!==btn.dataset.profileTab;});
+      });
+    });
+    page.querySelectorAll('[data-accent]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        prefs.accent=btn.dataset.accent;savePrefs();
+        page.style.setProperty('--profile-accent',prefs.accent);
+        page.querySelectorAll('[data-accent]').forEach(function(b){b.classList.toggle('on',b===btn);});
+      });
+    });
+    page.querySelectorAll('[data-pref]').forEach(function(sel){
+      sel.addEventListener('change',function(){
+        prefs[sel.dataset.pref]=sel.value;savePrefs();
+        if(sel.dataset.pref==='density')page.className='profilecard density-'+prefs.density;
+      });
+    });
+    page.querySelectorAll('[data-pref-toggle]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var k=btn.dataset.prefToggle;prefs[k]=!prefs[k];savePrefs();renderPlayerPage(s);
+        var tab=page.querySelector('[data-profile-tab="personalise"]');if(tab)tab.click();
+      });
+    });
+    var reset=page.querySelector('[data-pref-reset]');
+    if(reset)reset.addEventListener('click',function(){
+      try{localStorage.removeItem(prefs.key);}catch(e){}renderPlayerPage(s);
+      var tab=page.querySelector('[data-profile-tab="personalise"]');if(tab)tab.click();
+    });
+    /* Season VII fixtures/standings stay hidden until divisions are
+       closed (Didac, 31 Dec 2026): no VII load from the profile. */
   }
   var FORMATIONS={'4-3-3':[['POR'],['LI','DFC','DFC','LD'],['MC','MCD','MC'],['EI','DC','ED']],
     '4-2-3-1':[['POR'],['LI','DFC','DFC','LD'],['MCD','MCD'],['MI','MCO','MD'],['DC']],
@@ -1232,6 +1323,40 @@
       });
     });
   }
+
+  /* Admin: create a club; its public profile is generated automatically
+     at #club/<slug> from club_placeholders (clubs.js). Admin-only write
+     is enforced by Supabase RLS; the form lives in the admin panel. */
+  var createClubBound=false;
+  function bindCreateClub(){
+    var form=$('adm-create-club');if(!form||createClubBound)return;createClubBound=true;
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var name=($('adm-new-club').value||'').trim();
+      var country=($('adm-new-club-country')||{}).value||'Spain';
+      var out=$('adm-create-club-status');
+      if(!name){if(out)out.textContent='Write the exact club name first.';return;}
+      var slug=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      var botId='VPCL-CLUB-'+Math.random().toString(36).slice(2,8).toUpperCase();
+      if(out)out.textContent='Creating '+name+'…';
+      sb('/rest/v1/club_placeholders',{method:'POST',
+        headers:{Prefer:'return=representation'},
+        body:JSON.stringify({bot_id:botId,club:name})})
+      .then(function(rows){
+        var row=(rows&&rows[0])||{bot_id:botId,club:name};
+        if(out)out.innerHTML='Club created: <b>'+esc(row.club)+'</b> ('+esc(country)+
+          ') · placeholder '+esc(row.bot_id)+
+          ' · automatic profile: <a href="#club/'+esc(slug)+'"><b>#club/'+esc(slug)+'</b></a>'+
+          ' — open it to check Players, Honours and Progress.';
+        form.reset();renderPlaceholders();
+      }).catch(function(err){
+        if(out)out.textContent=/duplicate|unique/i.test(err.message||'')
+          ?'That club already exists. Its profile is at #club/'+slug
+          :'Create club failed: '+err.message;
+      });
+    });
+  }
   function renderPlaceholders(){
     var box=$('adm-placeholders'); if(!box||!queueMe)return;
     var isAdmin=queueMe.role==='admin';
@@ -1290,7 +1415,7 @@
     if(me)queueMe=me;
     var q=$('adm-queue'); if(!q||!queueMe)return Promise.resolve();
     var title=$('adm-panel-title'); if(title)title.textContent=queueMe.role==='admin'?'Admin panel · Didac (only admin)':'Mod panel · limited';
-    if(queueMe.role==='admin')renderAdminClubSocials();
+    if(queueMe.role==='admin'){renderAdminClubSocials();bindCreateClub();}
     var note=$('adm-role-note'); if(note)note.textContent=queueMe.role==='admin'
       ?'You can approve/reject registrations and edit or delete every profile and placeholder. Roles available: Player, Manager and Mod. Admin cannot be granted to anyone else.'
       :'You can approve/reject registrations and edit ordinary profile data. You cannot change roles, VPCL IDs, emails, placeholders, delete profiles, or edit Didac.';

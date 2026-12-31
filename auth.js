@@ -163,7 +163,8 @@
      no intro text, no intermediate box or buttons. */
   window.addEventListener('hashchange',function(){
     if((location.hash==='#profile'||location.hash==='#perfil'||location.hash==='#player')&&!session())location.hash='#register';
-    else if((location.hash==='#register'||location.hash==='#registro')&&session())location.hash='#profile';
+    /* Join VPCL / Register always opens the register page, even signed in:
+       never bounce #register to #profile (Didac, 2026-12-31). */
   });
   /* Other tabs on this device follow sign-in/sign-out instantly. */
   window.addEventListener('storage',function(e){
@@ -811,7 +812,7 @@
   }
   function showProfile(s){
     updateAuthNav(!!s||!!session());
-    if(s&&(location.hash==='#register'||location.hash==='#registro'))location.hash='#profile';
+    /* No redirect away from #register: Join VPCL must land on Register. */
     var box=$('auth-profile'); renderPlayerPage(s); renderManagerClub(s); if(!box)return;
     if(!s){box.hidden=true;gateAdmin('');return;}
     box.hidden=false;

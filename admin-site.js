@@ -257,16 +257,18 @@ window.addEventListener('hashchange',function(){apply(draft||settings);renderEdi
 
 /* Admin sub-tabs inside the panel (Didac, 31 Dec 2026): one section at
    a time, Website editor first, the rest grouped under their headings. */
-var admTab='adm-sec-website', admGrouped=false;
+var admTab='adm-sec-website';
 function groupAdmin(){
-  var panel=document.getElementById('adm-panel');if(!panel||admGrouped)return;
+  var panel=document.getElementById('adm-panel');if(!panel)return;
   var current=null;
   Array.prototype.slice.call(panel.children).forEach(function(el){
+    if(el.classList.contains('seasonbar')){delete el.dataset.admGroup;return;}
+    if(el.classList.contains('step-head')){el.dataset.admGroup='adm-sec-registrations';return;}
+    if(el.classList.contains('adm-custom')){el.dataset.admGroup='adm-sec-website';return;}
+    if(el.id==='adm-status'||el.id==='adm-list'){el.dataset.admGroup='adm-sec-registrations';return;}
     if(el.id&&/^adm-sec-/.test(el.id))current=el.id;
-    if(current&&!el.classList.contains('seasonbar')&&!el.classList.contains('adm-custom')&&!el.classList.contains('step-head'))
-      el.dataset.admGroup=current;
+    if(current)el.dataset.admGroup=current;
   });
-  admGrouped=true;
 }
 function showAdminTab(id){
   admTab=id||admTab;groupAdmin();

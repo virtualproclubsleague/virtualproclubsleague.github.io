@@ -224,4 +224,17 @@ try:
 except Exception as e:
     print('FAIL', 'admin-tab-only-admin', e); fail.append('admin-tab-only-admin')
 
+# Bot accounts paginated in own sub-tab; each admin sub-tab own content (Didac, 31 Dec 2026)
+try:
+    auth=open('auth.js',encoding='utf-8').read(); adm=open('admin-site.js',encoding='utf-8').read()
+    ok=('data-adm-jump="adm-sec-bots"' in html and 'id="adm-sec-bots"' in html
+        and 'data-adm-jump="adm-sec-socials"' in html and 'id="adm-sec-socials"' in html
+        and '#adm-panel [data-adm-group][hidden]' in html
+        and 'phPageSize=25' in auth and 'data-phpage' in auth and 'Page ' in auth
+        and "el.dataset.admGroup='adm-sec-registrations'" in adm)
+    print(('OK  ' if ok else 'FAIL'),'admin-bots-pages-subtabs')
+    if not ok: fail.append('admin-bots-pages-subtabs')
+except Exception as e:
+    print('FAIL','admin-bots-pages-subtabs',e);fail.append('admin-bots-pages-subtabs')
+
 sys.exit(1 if fail else 0)

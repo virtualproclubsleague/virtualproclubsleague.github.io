@@ -1527,7 +1527,7 @@
           ') · placeholder '+esc(row.bot_id)+
           ' · automatic profile: <a href="#club/'+esc(slug)+'"><b>#club/'+esc(slug)+'</b></a>'+
           ' — open it to check Players, Honours and Progress.';
-        form.reset();renderPlaceholders();
+        form.reset();renderPlaceholders(true);
       }).catch(function(err){
         if(out)out.textContent=/duplicate|unique/i.test(err.message||'')
           ?'That club already exists. Its profile is at #club/'+slug
@@ -1535,21 +1535,32 @@
       });
     });
   }
-  function renderPlaceholders(){
+  var phCache=null, phPage=1, phPageSize=25;
+  function renderPlaceholders(force){
     var box=$('adm-placeholders'); if(!box||!queueMe)return;
     var isAdmin=queueMe.role==='admin';
-    Promise.all([
-      sb('/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,ea_stats,claimed_at&order=club.asc&limit=2000').catch(function(){return [];}),
-      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_by,created_at&order=club.asc&limit=1000').catch(function(){return [];})
-    ]).then(function(all){
+    function draw(){
       var term=(($('adm-ph-search')||{}).value||'').toLowerCase();
-      var players=(all[0]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
-      var clubs=(all[1]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
-      box.innerHTML='<p class="note">'+players.length+' player pre-created profiles · '+clubs.length+' club placeholders shown. '+
-        (isAdmin?'As the only admin you can edit/delete them.':'Mods can view them, not edit or delete them.')+'</p>'+
-        players.slice(0,200).map(function(ph){
+      var players=(phCache[0]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
+      var clubs=(phCache[1]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});
+      var total=players.length+clubs.length;
+      var pages=Math.max(1,Math.ceil(total/phPageSize));
+      if(phPage>pages)phPage=pages; if(phPage<1)phPage=1;
+      var from=(phPage-1)*phPageSize, to=from+phPageSize;
+      var pagePlayers=players.slice(from,Math.min(to,players.length));
+      var pageClubs=to>players.length?clubs.slice(Math.max(0,from-players.length),to-players.length):[];
+      function pager(){
+        return '<div class="qactions" style="align-items:center;flex-wrap:wrap;margin:10px 0">'+
+        '<button type="button" data-phpage="prev"'+(phPage<=1?' disabled':'')+'>← Previous</button>'+
+        '<b>Page '+phPage+' of '+pages+'</b><span class="note" style="margin:0">Showing '+(total?(from+1):0)+'–'+Math.min(to,total)+' of '+total+' bot accounts</span>'+
+        '<button type="button" data-phpage="next"'+(phPage>=pages?' disabled':'')+'>Next →</button>'+
+        '<label class="note" style="margin:0">Per page <select data-phsize>'+[10,25,50,100].map(function(n){return '<option value="'+n+'"'+(n===phPageSize?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label></div>';
+      }
+      box.innerHTML='<p class="note">'+players.length+' player bot accounts · '+clubs.length+' club placeholders. '+
+        (isAdmin?'As the only admin you can edit/delete them.':'Mods can view them, not edit or delete them.')+'</p>'+pager()+
+        pagePlayers.map(function(ph){
           return '<article class="qitem" data-ph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.ea_id)+'</b>'+
-          '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_at?'Claimed':'Unclaimed')+'</span></div>'+
+          '<span class="statebadge '+(ph.claimed_at?'ok':'')+'">'+(ph.claimed_at?'Claimed':'Unclaimed')+'</span></div>'+
           '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px">'+
           field('EA ID','ea_id',ph.ea_id,{disabled:!isAdmin})+field('VPCL ID','vpcl_id',ph.vpcl_id,{disabled:!isAdmin})+
           field('Club','club',ph.club,{disabled:!isAdmin})+field('EA club ID','ea_club_id',ph.ea_club_id,{disabled:!isAdmin})+
@@ -1557,18 +1568,25 @@
           field('Statistics (JSON)','ea_stats',ph.ea_stats?JSON.stringify(ph.ea_stats):'',{textarea:true,disabled:!isAdmin})+'</div>'+
           (isAdmin?'<div class="qactions"><button type="button" data-phact="save">Save placeholder</button><button type="button" class="reject" data-phact="delete">Delete placeholder</button></div>':'')+'</article>';
         }).join('')+
-        clubs.slice(0,200).map(function(ph){
+        pageClubs.map(function(ph){
           return '<article class="qitem" data-clubph="'+esc(ph.bot_id)+'"><div class="qitem-head"><span class="pid">'+esc(ph.bot_id)+'</span><b>'+esc(ph.club)+'</b>'+
-          '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_at?'Claimed':'Unclaimed')+'</span></div>'+
+          '<span class="statebadge '+(ph.claimed_by?'ok':'')+'">'+(ph.claimed_by?'Claimed':'Unclaimed')+'</span></div>'+
           '<div class="reg" style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px">'+
           field('Club','club',ph.club,{disabled:!isAdmin})+'</div>'+
           (isAdmin?'<div class="qactions"><button type="button" data-clubact="save">Save club placeholder</button><button type="button" class="reject" data-clubact="delete">Delete club placeholder</button></div>':'')+'</article>';
-        }).join('');
+        }).join('')+pager();
+      box.querySelectorAll('[data-phpage]').forEach(function(b){b.addEventListener('click',function(){
+        phPage+=b.dataset.phpage==='next'?1:-1;draw();
+        var h=document.getElementById('adm-sec-bots');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});
+      });});
+      box.querySelectorAll('[data-phsize]').forEach(function(sel){sel.addEventListener('change',function(){
+        phPageSize=parseInt(sel.value,10)||25;phPage=1;draw();
+      });});
       box.querySelectorAll('[data-ph]').forEach(function(card){
         card.querySelectorAll('[data-phact]').forEach(function(b){b.addEventListener('click',function(){
           var id=encodeURIComponent(card.dataset.ph);
           if(b.dataset.phact==='delete'){if(!window.confirm('Delete this player placeholder?'))return;
-            sb('/rest/v1/player_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(renderPlaceholders).catch(function(e){status('Delete failed: '+e.message);});return;}
+            sb('/rest/v1/player_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(function(){renderPlaceholders(true);}).catch(function(e){status('Delete failed: '+e.message);});return;}
           var patch={};card.querySelectorAll('[data-f]').forEach(function(inp){var v=inp.value.trim();
             if(inp.dataset.f==='positions')patch.positions=v?v.split(',').map(function(x){return x.trim();}).filter(Boolean):[];
             else if(inp.dataset.f==='ea_stats'){try{patch.ea_stats=v?JSON.parse(v):null;}catch(e){patch.__bad=true;}}
@@ -1576,20 +1594,25 @@
           if(patch.__bad){status('Statistics must be valid JSON.');return;}
           patch.updated_at=new Date().toISOString();
           sb('/rest/v1/player_placeholders?bot_id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(patch)})
-            .then(function(){status('Placeholder saved.');renderPlaceholders();}).catch(function(e){status('Save failed: '+e.message);});
+            .then(function(){status('Placeholder saved.');renderPlaceholders(true);}).catch(function(e){status('Save failed: '+e.message);});
         });});
       });
       box.querySelectorAll('[data-clubph]').forEach(function(card){
         card.querySelectorAll('[data-clubact]').forEach(function(b){b.addEventListener('click',function(){
           var id=encodeURIComponent(card.dataset.clubph);
           if(b.dataset.clubact==='delete'){if(!window.confirm('Delete this club placeholder?'))return;
-            sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(renderPlaceholders).catch(function(e){status('Delete failed: '+e.message);});return;}
+            sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(function(){renderPlaceholders(true);}).catch(function(e){status('Delete failed: '+e.message);});return;}
           var club=card.querySelector('[data-f="club"]').value.trim();
           sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({club:club})})
-            .then(function(){status('Club placeholder saved.');renderPlaceholders();}).catch(function(e){status('Save failed: '+e.message);});
+            .then(function(){status('Club placeholder saved.');renderPlaceholders(true);}).catch(function(e){status('Save failed: '+e.message);});
         });});
       });
-    });
+    }
+    if(phCache&&!force){draw();return;}
+    Promise.all([
+      sb('/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,ea_stats,claimed_at&order=club.asc&limit=2000').catch(function(){return [];}),
+      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_by,created_at&order=club.asc&limit=1000').catch(function(){return [];})
+    ]).then(function(all){phCache=all;draw();});
   }
   function renderServerQueue(me){
     if(me)queueMe=me;
@@ -1602,7 +1625,7 @@
     if(!queueBound){queueBound=true;
       ['adm-search','adm-filter'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',renderQueueRows);if(e)e.addEventListener('change',renderQueueRows);});
       var r=$('adm-refresh');if(r)r.addEventListener('click',function(){renderServerQueue(queueMe);});
-      var phs=$('adm-ph-search');if(phs)phs.addEventListener('input',renderPlaceholders);
+      var phs=$('adm-ph-search');if(phs)phs.addEventListener('input',function(){phPage=1;renderPlaceholders();});
     }
     return (function fetchAll(off,acc){
       return sb('/rest/v1/profiles?select='+PROFILE_COLS+'&order=created_at.desc&limit=1000&offset='+off)

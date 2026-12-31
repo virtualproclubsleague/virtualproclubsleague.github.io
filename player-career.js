@@ -85,7 +85,7 @@
           function () { return !!window.VPCL_SEASON_VI_EAFCSTATS; }),
         loadScript('totw-vi-data.js?v=20261226-totw-vi',
           function () { return !!window.VPCL_TOTW_VI; }),
-        loadScript('player-history-i-v.js?v=20261231-transferplay-i-v',
+        loadScript('player-history-i-v.js?v=20261231-eafcstats-ii-premier',
           function () { return !!window.VPCL_PLAYER_HISTORY_I_V; })
       ]).then(function () { return careerData(); });
     }
@@ -133,8 +133,8 @@
           competition: r.competition || '', division: divisionName(r.competition || ''),
           matchdays: 0, eaId: r.ea_id, club: r.club, matches: num(r.matches),
           goals: num(r.goals), assists: num(r.assists), rating: num(r.avg_rating),
-          saves: num(r.saves), mvps: num(r.mvps), positions: r.positions || [],
-          source: 'TransferPlay' });
+          saves: num(r.saves), mvps: num(r.mvps), starts: num(r.starts), positions: r.positions || [],
+          source: r.source || 'TransferPlay' });
       }
     });
     var order = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
@@ -224,7 +224,7 @@
     if (!rows.length) {
       return '<h3>Statistics</h3><p class="note">No individual VPCL statistics are recorded for ' +
         idSpan((identity && identity.eaId) || (bot && bot.eaId) || 'this ID') +
-        ' in the verified TransferPlay Seasons I–V / EAFC Stats Season VI data loaded on this website. Nothing is invented: when this ID plays a recorded VPCL season, matches, goals, assists and rating will appear here by season, club and division.</p>' +
+        ' in the verified EAFC Stats Seasons I–V / Season VI data loaded on this website. Nothing is invented: when this ID plays a recorded VPCL season, matches, goals, assists and rating will appear here by season, club and division.</p>' +
         '<div class="career-grid">' + eaSnapshotHTML(bot) + '</div>';
     }
     var total = aggregate(rows);
@@ -251,7 +251,7 @@
     }
     return '<h3>Statistics · VPCL career</h3>' +
       '<p class="note">Verified individual statistics for ' + idSpan(rows[0].eaId) +
-      ' by season, club and division (TransferPlay Seasons I–V when loaded; EAFC Stats Season VI). Rating is weighted by matches when a player appears for more than one club/division.</p>' +
+      ' by season, club and division (EAFC Stats Seasons I–V squads/stats/XIs when loaded, TransferPlay clubs/standings; EAFC Stats Season VI). Rating is weighted by matches when a player appears for more than one club/division.</p>' +
       '<div class="career-kpis">' +
       [['Matches', total.matches], ['Goals', total.goals], ['Assists', total.assists],
        ['Goal involvements', total.involvements], ['Average rating', fmt(total.rating)],
@@ -318,12 +318,12 @@
       var romanOrder = { I: 11, II: 12, III: 13, IV: 14, V: 15 };
       entries.push({ order: romanOrder[r.seasonKey] || 30, season: r.season, club: r.club,
         division: r.division,
-        note: r.seasonKey ? ('Verified TransferPlay squad/statistics row' +
+        note: r.seasonKey ? ('Verified ' + (r.source || 'TransferPlay') + ' squad/statistics row' +
             ((r.positions || []).length ? ' · ' + r.positions.join(' · ') : ''))
           : (club ? club.division + ' · finished ' + club.position + ' · ' + club.points + ' pts' : r.division),
         chips: [r.matches + ' matches', r.goals + ' goals', r.assists + ' assists',
           fmt(r.rating) + ' rating'].concat(r.saves ? [r.saves + ' saves'] : [])
-          .concat(r.mvps ? [r.mvps + ' MVP'] : []) });
+          .concat(r.mvps ? [r.mvps + ' MVP'] : []).concat(r.starts ? [r.starts + ' starts'] : []) });
     });
     if (options.currentClub) {
       entries.push({ order: 40, season: 'Current registered club', club: options.currentClub,

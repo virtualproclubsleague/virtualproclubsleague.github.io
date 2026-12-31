@@ -247,7 +247,11 @@
   var DIVISIONS = ['Premier', 'Championship', 'One', 'VPCL Two',
     'National League', 'Copa VPCL', 'Supercopa VPCL'];
   var state = { rows: null, corrections: {}, error: null,
-    competition: 'Premier', matchday: '', month: '' };
+    competition: 'Premier', matchday: '', month: '',
+    xiType: 'TOTW', xiComp: 'Premier',
+    xiDate: new Date().toISOString().slice(0, 10), xiMatchday: '',
+    xiSel: ['', '', '', '', '', '', '', '', '', '', ''],
+    xiStatus: '', xiRegistering: false, xiDoneKey: '' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -312,11 +316,20 @@
       sb('/rest/v1/vpcl_award_corrections?select=*').catch(function () { return []; })
     ]).then(function (res) {
       state.rows = res[0] || [];
+      /* Season in play first; with no Season VII EA stats yet, the
+         TOTW/TOTS selector loads the last completed season (VI). */
+      if (!state.rows.length) return loadLastSeason().then(function () { return res; });
+      return res;
+    }).then(function (res) {
       state.corrections = {};
       (res[1] || []).forEach(function (c) { state.corrections[c.award_key] = c; });
       state.error = null;
     }).catch(function (e) {
-      state.rows = null; state.error = e.message;
+      state.error = e.message;
+      return loadLastSeason().then(function () {
+        if (!window.VPCL_SEASON_VI_EAFCSTATS) state.rows = null;
+        else if (!state.rows) state.rows = [];
+      });
     });
   }
 
@@ -448,14 +461,243 @@
       return new Date(base).toISOString().slice(0, 10);
     } catch (e) { return String(iso || '').slice(0, 10); }
   }
+
+  /* ---------- TOTW / TOTS XI selector (admin) ----------
+     Stats source: Season VII in play when EA rows exist; otherwise
+     last completed Season VI (EAFC Stats, all players). Didac puts
+     the 11; as soon as 11 different players are selected the XI is
+     registered automatically in vpcl_award_registry (honours + ELO
+     bonus TOTW +4 / TOTS +15). The table unique key prevents any
+     double registration. A suggested XI is shown but never
+     registered until Didac puts it. */
+  function loadScript(src, ready) {
+    return new Promise(function (resolve) {
+      if (ready()) return resolve();
+      var sc = document.createElement('script');
+      sc.src = src; sc.onload = resolve; sc.onerror = resolve;
+      document.head.appendChild(sc);
+    });
+  }
+  function loadLastSeason() {
+    return Promise.all([
+      loadScript('season-vi-eafcstats-data.js?v=20261225-drakotitans-vi',
+        function () { return !!window.VPCL_SEASON_VI_EAFCSTATS; }),
+      loadScript('totw-vi-data.js?v=20261226-totw-vi',
+        function () { return !!window.VPCL_TOTW_VI; }),
+      loadScript('player-bots.js?v=20261221-bots',
+        function () { return !!window.VPCL_PLAYER_BOTS; })
+    ]);
+  }
+  function xiSeason() { return (state.rows && state.rows.length) ? 'VII' : 'VI'; }
+  function xiPool() {
+    var comp = state.xiComp;
+    if (xiSeason() === 'VII') {
+      var rows = state.rows.filter(function (r) { return r.competition === comp; });
+      /* TOTW: stats of the week of the selected date; TOTS: season. */
+      if (state.xiType === 'TOTW') {
+        var wk = mondayKey(state.xiDate + 'T12:00:00');
+        var week = rows.filter(function (r) { return mondayKey(r.scheduled_at) === wk; });
+        if (week.length) rows = week;
+      }
+      return aggregate(rows).map(function (a) {
+        var pos = positionAggregate(rows.filter(function (r) {
+          return String(r.ea_id).toLowerCase() === String(a.ea_id).toLowerCase();
+        })).sort(compareAgg)[0];
+        a.position = pos ? pos.position : '';
+        return a;
+      }).sort(compareAgg);
+    }
+    var data = window.VPCL_SEASON_VI_EAFCSTATS;
+    var bots = {};
+    (window.VPCL_PLAYER_BOTS || []).forEach(function (b) {
+      bots[String(b.eaId).toLowerCase()] = b;
+    });
+    var out = [];
+    ((data && data.competitions) || []).forEach(function (c) {
+      if (c.name !== comp) return;
+      (c.player_rows || []).forEach(function (r) {
+        var b = bots[String(r.ea_id).toLowerCase()];
+        out.push({ ea_id: r.ea_id, club: r.club, matches: num(r.matches),
+          goals: num(r.goals), assists: num(r.assists),
+          avg_rating: num(r.avg_rating), saves: num(r.saves),
+          position: b && b.positions ? b.positions[0] : '' });
+      });
+    });
+    return out.sort(compareAgg);
+  }
+  function xiSuggested(pool) {
+    if (xiSeason() === 'VI' && state.xiType === 'TOTW') {
+      var weeks = (window.VPCL_TOTW_VI || {})[state.xiComp] || [];
+      if (weeks.length) return (weeks[0].players || []).slice(0, 11);
+    }
+    var used = {};
+    return SLOTS.map(function (slot) {
+      var pick = pool.filter(function (a) {
+        return !used[String(a.ea_id).toLowerCase()] &&
+          exactPosition({ ea_position: a.position }) === slot.pos &&
+          a.matches >= (state.xiType === 'TOTS' ? 5 : 2);
+      })[0] || pool.filter(function (a) {
+        return !used[String(a.ea_id).toLowerCase()] &&
+          lineOf(a.position) === slot.line;
+      })[0] || null;
+      if (pick) used[String(pick.ea_id).toLowerCase()] = 1;
+      return pick ? pick.ea_id : '';
+    });
+  }
+  function xiPeriod() {
+    return state.xiType === 'TOTS' ? 'season'
+      : mondayKey(state.xiDate + 'T12:00:00');
+  }
+  function xiMaybeRegister(pool) {
+    var sel = state.xiSel.filter(Boolean);
+    var distinct = {};
+    sel.forEach(function (x) { distinct[String(x).toLowerCase()] = 1; });
+    if (sel.length !== 11 || Object.keys(distinct).length !== 11 ||
+        state.xiRegistering) return;
+    var key = [state.xiType, xiSeason(), state.xiComp, xiPeriod()]
+      .concat(sel.map(function (x) { return String(x).toLowerCase(); })).join('|');
+    if (key === state.xiDoneKey) return;
+    state.xiRegistering = true;
+    state.xiStatus = 'Registering the XI automatically…';
+    var byEa = {};
+    pool.forEach(function (a) { byEa[String(a.ea_id).toLowerCase()] = a; });
+    var bonus = state.xiType === 'TOTS' ? 15 : 4;
+    Promise.all(sel.map(function (ea) {
+      return sb('/rest/v1/vpcl_award_registry', {
+        method: 'POST', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          award_type: state.xiType, season: xiSeason(),
+          competition: state.xiComp, period_key: xiPeriod(),
+          matchday: state.xiMatchday ? +state.xiMatchday : null,
+          award_date: state.xiDate, ea_id: ea,
+          club: (byEa[String(ea).toLowerCase()] || {}).club || null,
+          elo_bonus: bonus,
+          note: 'XI selected in admin panel; auto-registered'
+        })
+      }).then(function () { return 'new'; })
+        .catch(function (e) {
+          return /duplicate|unique/i.test(e.message) ? 'already' : e.message;
+        });
+    })).then(function (res) {
+      state.xiRegistering = false;
+      var fresh = res.filter(function (x) { return x === 'new'; }).length;
+      var already = res.filter(function (x) { return x === 'already'; }).length;
+      var failed = res.filter(function (x) { return x !== 'new' && x !== 'already'; });
+      if (!failed.length) state.xiDoneKey = key;
+      state.xiStatus = failed.length
+        ? 'Auto-register failed for ' + failed.length + ': ' + failed[0]
+        : 'XI registered automatically: ' + fresh + ' new, ' + already +
+          ' already registered. It counts in honours and ELO (+' + bonus + ' each).';
+      render();
+    });
+  }
+  function xiHTML() {
+    var pool = xiPool();
+    var suggested = xiSuggested(pool);
+    var comps = xiSeason() === 'VII'
+      ? DIVISIONS.filter(function (d) {
+          return state.rows.some(function (r) { return r.competition === d; });
+        })
+      : ['Premier', 'Championship', 'One', 'VPCL Two', 'National League'];
+    if (!comps.length) comps = DIVISIONS.slice();
+    var byEa = {};
+    pool.forEach(function (a) { byEa[String(a.ea_id).toLowerCase()] = a; });
+    var stat = function (a) {
+      return a ? fmt(a.avg_rating) + ' avg · ' + a.matches + ' match(es) · ' +
+        a.goals + ' goal(s) · ' + a.assists + ' assist(s)' +
+        (a.position ? ' · ' + a.position : '') : '';
+    };
+    return '<section class="block"><h3 class="subhead">Select your TOTW / TOTS XI</h3>' +
+      '<p class="note">Stats loaded from ' +
+      (xiSeason() === 'VII'
+        ? '<b>Season VII, in play</b> (EA rows' +
+          (state.xiType === 'TOTW' ? ', week of the selected date' : ', whole season') + ').'
+        : '<b>Season VI, last completed season</b> (EAFC Stats, all players), ' +
+          'because Season VII has no EA stats yet. When VII matches arrive, ' +
+          'this selector switches to VII automatically.') +
+      ' Put your 11: <b>as soon as 11 different players are selected, the XI ' +
+      'registers automatically</b> in honours and ELO (' +
+      (state.xiType === 'TOTS' ? 'TOTS +15' : 'TOTW +4') +
+      ' each), with no double counting. The suggested XI below is only a ' +
+      'suggestion until you put it.</p>' +
+      '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
+      '<label>Award <select id="aw-xi-type">' +
+      ['TOTW', 'TOTS'].map(function (t) {
+        return '<option' + (t === state.xiType ? ' selected' : '') + '>' + t + '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Division / competition <select id="aw-xi-comp">' +
+      comps.map(function (d) {
+        return '<option' + (d === state.xiComp ? ' selected' : '') + '>' + esc(d) + '</option>';
+      }).join('') + '</select></label>' +
+      '<label>Date <input id="aw-xi-date" type="date" value="' + esc(state.xiDate) + '"></label>' +
+      '<label>Matchday (optional) <input id="aw-xi-md" type="number" min="1" max="40" value="' +
+      esc(state.xiMatchday) + '" placeholder="—"></label>' +
+      '<button class="btn ghost small" type="button" id="aw-xi-suggested">' +
+      'Put suggested XI</button></div>' +
+      '<p class="note">Suggested XI (' + esc(state.xiComp) + '): ' +
+      suggested.filter(Boolean).map(function (ea) {
+        var a = byEa[String(ea).toLowerCase()];
+        return '<span class="notranslate">' + esc(ea) + '</span>' +
+          (a ? ' (' + stat(a) + ')' : '');
+      }).join(' · ') + '</p>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">' +
+      SLOTS.map(function (slot, i) {
+        var cur = state.xiSel[i] || '';
+        var a = byEa[String(cur).toLowerCase()];
+        return '<div><label for="aw-xi-' + i + '">' + (i + 1) + '. ' + esc(slot.pos) +
+          '</label><select id="aw-xi-' + i + '" data-xi-slot="' + i + '">' +
+          '<option value="">— select player —</option>' +
+          pool.map(function (p) {
+            return '<option value="' + esc(p.ea_id) + '"' +
+              (String(p.ea_id).toLowerCase() === String(cur).toLowerCase() ? ' selected' : '') +
+              '>' + esc(p.ea_id) + ' · ' + esc(p.club || '') + ' · ' + stat(p) + '</option>';
+          }).join('') + '</select>' +
+          '<p class="note" style="margin:4px 0 0">' +
+          (a ? crest(a.club) + ' ' + stat(a) : 'Stats appear here when selected.') +
+          '</p></div>';
+      }).join('') + '</div>' +
+      '<p class="note" id="aw-xi-status" role="status">' + esc(state.xiStatus) + '</p>' +
+      '</section>';
+  }
+  function bindXI() {
+    var pool = xiPool();
+    var onMeta = function (id, key) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        state[key] = el.value; state.xiSel = state.xiSel.map(function () { return ''; });
+        state.xiStatus = ''; render();
+      });
+    };
+    onMeta('aw-xi-type', 'xiType'); onMeta('aw-xi-comp', 'xiComp');
+    var date = document.getElementById('aw-xi-date');
+    if (date) date.addEventListener('change', function () {
+      state.xiDate = date.value; render();
+    });
+    var md = document.getElementById('aw-xi-md');
+    if (md) md.addEventListener('change', function () { state.xiMatchday = md.value; });
+    var sug = document.getElementById('aw-xi-suggested');
+    if (sug) sug.addEventListener('click', function () {
+      state.xiSel = xiSuggested(pool).concat(state.xiSel).slice(0, 11);
+      render(); xiMaybeRegister(pool);
+    });
+    document.querySelectorAll('[data-xi-slot]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        state.xiSel[+el.dataset.xiSlot] = el.value;
+        render(); xiMaybeRegister(pool);
+      });
+    });
+  }
+
   function render() {
     var box = document.getElementById('admin-awards-app');
     if (!box) return;
-    if (state.rows === null) {
-      box.innerHTML = '<p class="note"><b>No EA award data yet.</b> Awards generate ' +
-        'automatically when the first Season VII matchday closes with EA player ' +
-        'stats and accepted contracts. Until then there are no winners to show, ' +
-        'and none are invented.</p>' + criteriaHTML();
+    if (state.rows === null || !state.rows.length) {
+      box.innerHTML = xiHTML() +
+        '<p class="note"><b>No Season VII EA award data yet.</b> Automatic ' +
+        'awards generate when the first Season VII matchday closes with EA ' +
+        'player stats and accepted contracts; until then the selector above ' +
+        'uses Season VI stats. No winners are invented.</p>' + criteriaHTML();
+      bindXI();
       renderAdmin();
       return;
     }
@@ -549,7 +791,7 @@
       return String(a.scheduled_at).localeCompare(String(b.scheduled_at));
     });
 
-    box.innerHTML =
+    box.innerHTML = xiHTML() +
       '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
       '<label>Division / competition <select id="aw-comp">' +
       comps.map(function (d) {
@@ -671,6 +913,7 @@
     };
     bind('aw-comp', 'competition'); bind('aw-md', 'matchday');
     bind('aw-month', 'month');
+    bindXI();
     renderAdmin();
   }
 

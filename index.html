@@ -2854,12 +2854,12 @@ function fmtDate(iso){
     ['Audaces FC',1,'Rovella eSports',2],
     ['Los Argamusinos FC',0,'Zenithf FCB',1],
     ['Doom Reapers',3,'FERA eSports',2],
-    ['Black Owls FC',1,'Nórdika eSports',0],['Nórdika eSports',0,'Black Owls FC',0],
-    ['Nastel FC',3,'DPR eSports',0],['DPR eSports',1,'Nastel FC',3],
-    ['NYTO eSports',1,'ADICTOS CF',0],['ADICTOS CF',0,'NYTO eSports',0],
-    ['Novaskil FC',2,'Sinsajo Imperial',0],['Sinsajo Imperial',0,'Novaskil FC',1],
-    ['Albacete Pomada',2,'Audaces FC',3],['Audaces FC',2,'Albacete Pomada',3],
-    ['Rovella eSports',4,'Biota FC',1],['Biota FC',4,'Rovella eSports',1],
+    ['Black Owls FC',1,'Nórdika eSports',0],
+    ['Nastel FC',3,'DPR eSports',0],
+    ['NYTO eSports',1,'ADICTOS CF',0],
+    ['Novaskil FC',2,'Sinsajo Imperial',0],
+    ['Albacete Pomada',2,'Audaces FC',3],
+    ['Rovella eSports',4,'Biota FC',1],
     ['Doom Reapers',4,'Bl4ck Arrow',2],['Inter España',0,'Golden Lions FC',1],
     ['Jwalkers eSport',1,'Chile EU',0],['TroiT1A LGF',1,'FERA eSports',0],
     ['Malakito FC',1,'Raccoon Gaming',0],['ADR ESPORTS',1,'Guanchester City',1],
@@ -2874,6 +2874,14 @@ function fmtDate(iso){
     ['Audaces FC',1,'NovaX eSports',0],['Nothingan Prisa',0,'Hispanos FC',1],
     ['Els Bous',0,'Exile Reapers',1]
   ];
+  /* Sin duplicados: un partido por cruce, también si viene con
+     local/visitante invertidos (ida y vuelta pegadas). */
+  var seen={};
+  items=items.filter(function(m){
+    var key=[m[0],m[2]].sort().join('|');
+    if(seen[key])return false;
+    seen[key]=1;return true;
+  });
   var bar=document.getElementById('ticker');
   if(!items.length){bar.style.display='none';return;}
   function crest(name){ return crestImg(name,'tlogo'); }

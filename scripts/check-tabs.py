@@ -115,7 +115,11 @@ try:
           and 'section 1.5' in principles and 'section 1.6' in principles
           and 'section 7.1' in principles and 'section 7.4' in principles
           and 'id="view-about"' in html and 'data-nav="about"' in html
-          and html.index('id="about"') > html.index('Latest Finals'))
+          and html.index('id="about"') > html.index('Latest Finals')
+          and 'id="view-partner"' in html
+          and html.index('Partner with <em>VPCL</em>') > html.index('Latest Finals')
+          and 'principles-grid' in html and 'principle-num' in html
+          and 'data-live-inc="players"' in html)
     print(('OK  ' if ok else 'FAIL'), 'principles-translate')
     if not ok: fail.append('principles-translate')
 except ValueError:

@@ -51,9 +51,15 @@
       Object.keys(next).forEach(function(key){
         if(next[key]!==current[key]){render(key,next[key],true);current[key]=next[key];}
       });
+      /* Fixed verified base + live increment, merged in one number:
+         the badge only shows how much of the total arrived live. */
+      [['players',all[0]],['clubs',all[1]],['matches',all[2]]].forEach(function(pair){
+        document.querySelectorAll('[data-live-inc="'+pair[0]+'"]').forEach(function(el){
+          el.textContent=pair[1]>0?'live +'+pair[1]:'live';
+        });
+      });
       var note=document.querySelector('[data-live-stats-note]');
-      if(note)note.textContent='Live: +'+all[0]+' registered player profiles · +'+all[1]+
-        ' clubs registered on the web · +'+all[2]+' new played results recorded here. Updated '+
+      if(note)note.textContent='One merged number each: verified base (1,544 players · 69 clubs · 2,848 matches) plus live registrations/results on this website, shown as live +N. Updated '+
         new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.';
     });
   }

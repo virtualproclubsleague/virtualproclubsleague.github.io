@@ -667,7 +667,7 @@ header.site .langsel{grid-area:lang;margin:0}
   border-radius:999px;background:var(--pink);color:#16000a;text-decoration:none;
   font-size:13.5px;font-weight:900;white-space:nowrap}
 .account-actions a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav.main{grid-area:nav;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+nav.main{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
   margin:2px 0 0;padding:4px;background:rgba(255,255,255,.035);
   border:1px solid var(--line);border-radius:16px}
 nav.main a,nav.main button.more-btn{display:flex;align-items:center;justify-content:center;gap:8px;
@@ -695,16 +695,16 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
 .more-grid b{font-size:14.5px}.more-grid small{color:var(--muted);font-size:12px;line-height:1.3}
 .more-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
   border:1px solid var(--line);background:transparent;color:#fff;font-size:20px;cursor:pointer}
-.section-nav{border-bottom:1px solid var(--line);background:rgba(13,13,22,.96)}
-.section-nav .wrap{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;
-  padding-top:9px;padding-bottom:9px;-webkit-overflow-scrolling:touch}
+.section-nav{position:sticky;top:0;z-index:80;border-bottom:1px solid var(--line);background:rgba(13,13,22,.94);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.section-nav .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+  padding-top:7px;padding-bottom:7px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .section-nav .wrap::-webkit-scrollbar{display:none}
 .section-nav .section-name{flex:0 0 auto;color:var(--pink2);font:900 11px ui-monospace,Menlo,monospace;
   letter-spacing:.14em;text-transform:uppercase;margin-right:4px}
-.section-nav a{flex:0 0 auto;padding:8px 13px;border:1px solid var(--line);border-radius:999px;
+.section-nav a{flex:0 0 auto;scroll-snap-align:start;padding:7px 12px;border:1px solid var(--line);border-radius:999px;
   color:#cfcfe0;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}
 .section-nav a:hover{color:#fff;border-color:var(--pink)}
-.section-nav a.on{background:#fff;color:#111;border-color:#fff}
+.section-nav a.on{background:var(--pink);color:#16000a;border-color:var(--pink);box-shadow:0 5px 16px rgba(255,0,95,.35)}
 @media(max-width:980px){
   header.site .wrap{grid-template-columns:auto auto 1fr auto auto;
     grid-template-areas:"brand beta search lang account" "nav nav nav nav nav"}
@@ -719,7 +719,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   .account-actions a{height:38px;padding:0 13px}
   header.site .langsel select{max-width:118px;height:38px}
   nav.main{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
-    z-index:96;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;
+    z-index:96;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0;
     padding:6px;border-radius:20px;background:rgba(12,12,20,.97);
     box-shadow:0 18px 44px rgba(0,0,0,.58);backdrop-filter:blur(16px)}
   nav.main a,nav.main button.more-btn{height:58px;min-width:0;padding:5px 1px;flex-direction:column;gap:4px;border-radius:15px}
@@ -775,6 +775,8 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
 
 @keyframes vpclLivePulse{0%{transform:scale(1)}35%{transform:scale(1.14);color:var(--pink2)}100%{transform:scale(1)}}
 .live-pulse{display:inline-block;animation:vpclLivePulse .7s ease}
+.live-badge{font-style:normal;color:#3ddc84;font-weight:900;white-space:nowrap}.live-badge::before{content:"● ";font-size:9px;vertical-align:2px}
+.principles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.principle-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(150deg,rgba(255,0,95,.13),rgba(255,255,255,.03) 55%)}.principle-card:first-child{border-color:rgba(255,0,95,.65);background:linear-gradient(150deg,rgba(255,0,95,.28),rgba(255,255,255,.04) 60%)}.principle-num{font:950 42px/1 ui-monospace,Menlo,monospace;color:transparent;-webkit-text-stroke:1.5px var(--pink2);opacity:.9}.principle-card h3{font-size:20px;margin:12px 0 8px}.principle-card p{color:var(--muted);line-height:1.65;margin:0 0 10px}
 </style>
 <script>try{var __vpclS=JSON.parse(localStorage.getItem('vpcl_session')||'null');if(__vpclS&&__vpclS.access_token)document.documentElement.classList.add('auth-has-profile');}catch(e){}</script>
 </head>
@@ -816,6 +818,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <a href="#elo"><b>ELO rankings</b><small>Top clubs and players</small></a>
   </div></div>
   <div class="more-group"><h3>VPCL</h3><div class="more-grid">
+    <a href="#partner"><b>Partner with VPCL</b><small>Sponsorship and supported-by visibility</small></a>
     <a href="#about"><b>What is VPCL?</b><small>The league and its principles</small></a>
     <a href="#admin"><b>Admins</b><small>Who runs each competition</small></a>
     <a href="#shop"><b>Shop</b><small>Subscriptions and merch, coming soon</small></a>
@@ -866,18 +869,12 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
         </article>
       </div>
       <div class="stats">
-        <div class="stat"><b data-live-stat="players" data-live-prefix="+">+1,544</b><span>players playing VPCL · live</span></div>
-        <div class="stat"><b data-live-stat="clubs">69</b><span>clubs in Spain Season VI · live</span></div>
-        <div class="stat"><b data-live-stat="matches" data-live-prefix="+">+2,848</b><span>matches played in VPCL · live</span></div>
+        <div class="stat"><b data-live-stat="players" data-live-prefix="+">+1,544</b><span>players playing VPCL <em class="live-badge" data-live-inc="players">live</em></span></div>
+        <div class="stat"><b data-live-stat="clubs">69</b><span>clubs in Spain Season VI <em class="live-badge" data-live-inc="clubs">live</em></span></div>
+        <div class="stat"><b data-live-stat="matches" data-live-prefix="+">+2,848</b><span>matches played in VPCL <em class="live-badge" data-live-inc="matches">live</em></span></div>
       </div><p class="note" data-live-stats-note>Live numbers: they react when players and clubs register on this website and when new played results are recorded here. Figures checked 20 December 2026: players from EA Clubs club members; clubs and matches from EAFC Stats / TransferPlay history, plus the Mundillo Fútbol Torneos qualifying league (checked 24 December 2026).</p>
     </div>
 
-    <section class="block">
-      <p class="eyebrow">Supported by</p>
-      <h2 class="title">Partner with <em>VPCL</em></h2>
-      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of <span data-live-stat="players" data-live-prefix="+">+1,544</span> players and <span data-live-stat="clubs">69</span> clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
-      <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
-    </section>
     <section class="block">
       <h2 class="title">Latest Finals</h2>
       <div id="home-latest-finals"></div>
@@ -885,6 +882,24 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   </div>
 </section>
 
+
+
+<!-- ================= PARTNER (own tab, outside Home) ================= -->
+<section class="view" id="view-partner" lang="en">
+  <div class="wrap">
+    <div class="hero">
+      <p class="eyebrow">Supported by</p>
+      <h1>Partner with <em>VPCL</em></h1>
+      <p class="sub">Support the league without becoming its title: visibility in designs, content and the weekly programme.</p>
+    </div>
+    <section class="block">
+      <p class="eyebrow">Supported by</p>
+      <h2 class="title">Partner with <em>VPCL</em></h2>
+      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of <span data-live-stat="players" data-live-prefix="+">+1,544</span> players and <span data-live-stat="clubs">69</span> clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
+      <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
+    </section>
+  </div>
+</section>
 
 <!-- ================= WHAT IS VPCL (own tab, outside Home) ================= -->
 <section class="view" id="view-about" lang="en">
@@ -911,13 +926,13 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <p class="eyebrow">From the VPCL Rules v2.1</p>
       <h2 class="title">VPCL <em>principles</em></h2>
       <p class="intro">VPCL is an amateur 11v11 Pro Clubs competition played on EA SPORTS FC, based on the principles of <b>competitive equality, sporting integrity, transparency and respect</b> (VPCL Rules v2.1, General Provisions).</p>
-      <div class="grid3">
-        <article class="card"><h3>VPCL principle of free participation</h3><p>Club participation in competitions organised by VPCL will always be free of charge. No club will be required to pay fees, charges, registration fees, financial contributions or any other payment to VPCL in order to take part, regardless of the country in which the competition takes place (section 1.1).</p><p>This principle is a fundamental and non-negotiable value of VPCL and will apply in every territory in which it operates.</p></article>
-        <article class="card"><h3>Competitive equality</h3><p>Decisions affecting participants' sporting interests must respect equality, proportionality and competitive integrity, and be reasoned where appropriate (sections 1.4–1.5). Rule changes may not arbitrarily favour or harm particular clubs (section 1.6).</p></article>
-        <article class="card"><h3>Sporting integrity &amp; fair play</h3><p>The disciplinary system exists to protect competitive integrity, guarantee fair play and prevent rule-breaking and repeat offending (section 7.1). Teams must keep respectful, sporting conduct throughout every match.</p></article>
-        <article class="card"><h3>Transparency</h3><p>Substantial changes to the competitive system are officially communicated before the competition they apply to, generally take effect the following season and are not retroactive; exceptional in-season changes must state the change, its justification and its start date (section 1.6).</p></article>
-        <article class="card"><h3>Respect</h3><p>Respect is one of the founding principles in the General Provisions. Unsporting, offensive or disrespectful conduct in official VPCL channels can be sanctioned even outside a match (section 7.4), and visual elements that are offensive, discriminatory or against VPCL values are prohibited (section 3.2).</p></article>
-        <article class="card"><h3>Impartiality &amp; guarantees</h3><p>Nobody may take part in deciding a case where a direct conflict of interest compromises their impartiality; when a decision directly affects the person responsible for adopting it, it is reviewed by two neutral referees (section 1.4). Interpretation cannot create offences or sanctions by analogy, circumvent the established guarantees or impose retroactive sanctions (section 1.5), and an incident does not automatically mean a sanction: the proven facts, the nature of the conduct, possible negligence or bad faith and the competitive impact are assessed.</p></article>
+      <div class="principles-grid">
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">01</span><h3>VPCL principle of free participation</h3><p>Club participation in competitions organised by VPCL will always be free of charge. No club will be required to pay fees, charges, registration fees, financial contributions or any other payment to VPCL in order to take part, regardless of the country in which the competition takes place (section 1.1).</p><p>This principle is a fundamental and non-negotiable value of VPCL and will apply in every territory in which it operates.</p></article>
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">02</span><h3>Competitive equality</h3><p>Decisions affecting participants' sporting interests must respect equality, proportionality and competitive integrity, and be reasoned where appropriate (sections 1.4–1.5). Rule changes may not arbitrarily favour or harm particular clubs (section 1.6).</p></article>
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">03</span><h3>Sporting integrity &amp; fair play</h3><p>The disciplinary system exists to protect competitive integrity, guarantee fair play and prevent rule-breaking and repeat offending (section 7.1). Teams must keep respectful, sporting conduct throughout every match.</p></article>
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">04</span><h3>Transparency</h3><p>Substantial changes to the competitive system are officially communicated before the competition they apply to, generally take effect the following season and are not retroactive; exceptional in-season changes must state the change, its justification and its start date (section 1.6).</p></article>
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">05</span><h3>Respect</h3><p>Respect is one of the founding principles in the General Provisions. Unsporting, offensive or disrespectful conduct in official VPCL channels can be sanctioned even outside a match (section 7.4), and visual elements that are offensive, discriminatory or against VPCL values are prohibited (section 3.2).</p></article>
+        <article class="principle-card"><span class="principle-num" aria-hidden="true">06</span><h3>Impartiality &amp; guarantees</h3><p>Nobody may take part in deciding a case where a direct conflict of interest compromises their impartiality; when a decision directly affects the person responsible for adopting it, it is reviewed by two neutral referees (section 1.4). Interpretation cannot create offences or sanctions by analogy, circumvent the established guarantees or impose retroactive sanctions (section 1.5), and an incident does not automatically mean a sanction: the proven facts, the nature of the conduct, possible negligence or bad faith and the competitive impact are assessed.</p></article>
       </div>
       <p class="note">These principles are taken from the official VPCL Rules v2.1. In Spain the full rules and the official PDF are in the Spain section; in Italy, the Regolamento VPCL Italia applies on eProClubs.</p>
       <div class="cta"><a class="btn ghost" href="#spain">VPCL España rules</a><a class="btn ghost" href="vpcl-italia/regolamento/">Regolamento VPCL Italia</a></div>
@@ -3557,7 +3572,7 @@ document.getElementById('divgrid').innerHTML=DIVISIONS.map(function(d){
   }
 })();
 
-var VIEWS=['transparency','home','about','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
+var VIEWS=['transparency','home','about','partner','spain','italy','contact','competitions','player-stats','news','shop','calendar','rankings','admin','register','profile','privacy','cookies','terms','eula'];
 var LEGACY={'competiciones':'competitions','noticias':'news','tienda':'shop','calendario':'calendar','elo':'rankings','registro':'register','perfil':'profile','contacto':'contact','privacidad':'privacy','politica-de-privacidad':'privacy','politica-de-cookies':'cookies'};
 function route(){
   var h=(location.hash||'#home').slice(1);
@@ -3597,7 +3612,7 @@ function route(){
   else if(h==='spain/historico'||h==='historico'){view='spain';nav='competitions';scrollToId='spain-historico';}
   else if(LEGACY[h]){view=LEGACY[h];nav=LEGACY[h];}
   else if(VIEWS.indexOf(h)>=0){view=h;
-    nav=(h==='rankings'||h==='admin'||h==='shop'||h==='contact'||h==='transparency'||h==='privacy'||h==='cookies'||h==='terms'||h==='eula')?'more':h;}
+    nav=(h==='partner'||h==='rankings'||h==='admin'||h==='shop'||h==='contact'||h==='transparency'||h==='privacy'||h==='cookies'||h==='terms'||h==='eula')?'more':h;}
   document.querySelectorAll('.view').forEach(function(v){
     v.classList.toggle('on',v.id==='view-'+view);
   });
@@ -3629,11 +3644,13 @@ function route(){
     leagues:{name:'Leagues',links:[['#competitions','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#player-stats/vi/Premier','Player statistics'],['#elo','ELO rankings']]},
     calendar:{name:'Calendar',links:[['#calendar','All matchdays'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
     news:{name:'News',links:[['#news','Latest posts'],['#admin','Admins'],['#contact','Contact'],['#shop','Shop']]},
-    more:{name:'More',links:[['#elo','ELO rankings'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admins'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
+    partner:{name:'Partner',links:[['#partner','Partner with VPCL'],['#about','What is VPCL?'],['#principles','Principles'],['#contact','Contact'],['#transparency','Transparency']]},
+    more:{name:'More',links:[['#elo','ELO rankings'],['#partner','Partner with VPCL'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admins'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
   };
   function groupFor(view){
     if(view==='home')return 'home';
     if(view==='about')return 'about';
+    if(view==='partner')return 'partner';
     if(['competitions','spain','italy','division','club','player-stats'].indexOf(view)>=0)return 'leagues';
     if(view==='calendar')return 'calendar';
     if(view==='news')return 'news';
@@ -3871,7 +3888,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
   });
 })();
 </script>
-<script src="live-stats.js?v=20261231-numeros-vivos" defer></script>
+<script src="live-stats.js?v=20261231-numeros-fusionados" defer></script>
 <script src="translator.js?v=20261230-divisiones"></script>
 </body>
 </html>

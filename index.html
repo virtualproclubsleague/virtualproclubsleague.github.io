@@ -2667,7 +2667,9 @@ var TOURNAMENTS=[
    seasons:archiveSeasons(['Liga clasificatoria'])}
 ];
 function seasonBar(base,seasons,activeKey){
-  if(seasons.length<2)return '';
+  /* Season bar in every division and competition, every season, like
+     Season VI (Didac, 31 Dec 2026): even divisions that only exist in
+     Season VI (VPCL Two, VPCL National League) show the bar. */
   return '<div class="seasonbar" role="navigation" aria-label="Choose season">'+
     '<span class="sb-label">Season</span>'+seasons.map(function(s){
       var on=s.key===activeKey;
@@ -2824,7 +2826,11 @@ function renderCompetition(kind,comp,seasonKey){
   /* Divisiones abajo y, debajo, de dónde salen los datos según la temporada. */
   html+='<section class="block" style="padding-top:8px"><p class="eyebrow">VPCL Spain</p>'+
     '<h2 class="title">Divisions</h2><div class="cta">'+
-    DIVISIONS.map(function(d){return '<a class="btn small'+(kind==='division'&&d.id===comp.id?'':' ghost')+'" href="#division/'+d.id+'/vi">'+esc(d.tier)+' · VPCL '+esc(d.name)+'</a>';}).join('')+
+    DIVISIONS.map(function(d){
+      /* Keep the season being viewed when that division existed then;
+         divisions born later (Two/National in VI) open on Season VI. */
+      var has=divisionSeasons(d).some(function(x){return x.key===s.key;});
+      return '<a class="btn small'+(kind==='division'&&d.id===comp.id?'':' ghost')+'" href="#division/'+d.id+'/'+(has?s.key:'vi')+'">'+esc(d.tier)+' · VPCL '+esc(d.name)+'</a>';}).join('')+
     '<a class="btn small ghost" href="#player-stats/'+s.key+'/'+encodeURIComponent(name)+'">Player statistics · '+esc(displayName)+' · '+esc(s.label)+'</a>'+
     '<a class="btn small ghost" href="#spain">← VPCL Spain</a></div>'+
     '<p class="note">Data taken from '+(s.source?'<b>'+esc(s.source)+'</b>':(s.upcoming?'<b>VPCL website · EA match data</b>, Season VII through this website':(s.archive?'<b>TransferPlay</b>, official platform for Seasons I–V':'<b>EAFC Stats</b>, official platform, Season VI')))+

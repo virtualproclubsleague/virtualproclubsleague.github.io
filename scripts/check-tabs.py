@@ -199,4 +199,14 @@ try:
 except Exception as e:
     print('FAIL', 'profile-statistics-journey', e); fail.append('profile-statistics-journey')
 
+# Season bar in every division/season like Season VI (Didac, 31 Dec 2026)
+try:
+    ok = ('Season bar in every division and competition' in html
+          and 'if(seasons.length<2)return' not in html
+          and 'class="seasonbar"' in html)
+    print(('OK  ' if ok else 'FAIL'), 'season-bar-all-divisions')
+    if not ok: fail.append('season-bar-all-divisions')
+except Exception as e:
+    print('FAIL', 'season-bar-all-divisions', e); fail.append('season-bar-all-divisions')
+
 sys.exit(1 if fail else 0)

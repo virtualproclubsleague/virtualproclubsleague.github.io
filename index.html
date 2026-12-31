@@ -2212,7 +2212,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
   function loadCoreAssets(attempt){
     if(window.VPCL_ASSETS){hydrate();return;}
     var sc=document.createElement('script');
-    sc.src='assets.js?v=20261230-logo-guard'+(attempt?'-r'+attempt:'');
+    sc.src='assets.js?v=20261231-10barca-logo'+(attempt?'-r'+attempt:'');
     sc.onload=function(){hydrate();if(window.vpclRoute)window.vpclRoute();hydrate();};
     sc.onerror=function(){if(attempt<3)setTimeout(function(){loadCoreAssets(attempt+1);},800*(attempt+1));};
     document.head.appendChild(sc);
@@ -2256,6 +2256,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
    Si esa edición no tenía escudo (default en TransferPlay) se usa el escudo verificado
    del mismo club en otra edición; si nunca tuvo, solo aparece el nombre. */
 var CLUB_LOGOS={
+  "10Barça eSports":"assets/logos/10barca-esports.png",
   "Doom Reapers":"assets/logos/doom-reapers.png",
   "Jwalkers eSport":"assets/logos/jwalkers-esport.png",
   "Bl4ck Arrow":"assets/logos/bl4ck-arrow.png",
@@ -3686,7 +3687,7 @@ if(need())load();addEventListener('hashchange',function(){if(need())load();});
 addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('input,button,a'))load();},{once:true});
 if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,3000);})();</script>
 <script src="players.js?v=20261228-completo" defer></script>
-<script src="clubs.js?v=20261231-10barca-fix" defer></script>
+<script src="clubs.js?v=20261231-10barca-logo" defer></script>
 <script src="player-career.js?v=20261231-estadisticas-trayectoria" defer></script>
 <script src="player-profile.js?v=20261231-foto-verificada" defer></script>
 <script src="auth.js?v=20261231-10barca-fix" defer></script>

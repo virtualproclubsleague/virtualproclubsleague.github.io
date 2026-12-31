@@ -645,7 +645,7 @@
      .map(function(x){return x.charAt(0).toUpperCase();}).join('')||'VP';
    root.innerHTML='<p class="crumbs"><a href="#competitions">← Leagues</a> / '+esc(row.club)+'</p>'+
     '<div class="club-intro"><div><p class="eyebrow">Club profile · VPCL</p>'+
-    '<h1><span class="profile-avatar" style="display:inline-grid;vertical-align:middle;margin-right:12px;background:var(--pink);color:#16000a">'+esc(initials)+'</span><span>'+esc(row.club)+'</span></h1>'+
+    '<h1>'+(window.crestImg&&window.crestSrc&&window.crestSrc(row.club)?window.crestImg(row.club,'crest club-crest-large'):'<span class="profile-avatar" style="display:inline-grid;vertical-align:middle;margin-right:12px;background:var(--pink);color:#16000a">'+esc(initials)+'</span>')+'<span>'+esc(row.club)+'</span></h1>'+
     '<p class="sub">Club created on the VPCL website · placeholder <b>'+esc(row.bot_id)+'</b>. '+
     'Its division and standings will appear here once the divisions are closed and real VPCL data exists; nothing is invented before that.</p>'+
     '<div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+

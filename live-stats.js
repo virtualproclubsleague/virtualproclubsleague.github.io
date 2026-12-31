@@ -44,7 +44,7 @@
     if(!cfg.url)return;
     Promise.all([
       count(cfg,'player_placeholders?select=bot_id&claimed_at=not.is.null'),
-      count(cfg,'club_placeholders?select=bot_id'),
+      count(cfg,'club_placeholders?select=bot_id&bot_id=like.VPCL-CLUB-*'),
       count(cfg,'vpcl_results?select=season&home_score=not.is.null&away_score=not.is.null')
     ]).then(function(all){
       var next={players:BASE.players+all[0],clubs:BASE.clubs+all[1],matches:BASE.matches+all[2]};

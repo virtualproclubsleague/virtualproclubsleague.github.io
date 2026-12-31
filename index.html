@@ -484,7 +484,19 @@ form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rolebadge.manager{background:#14532d}
 .rolebadge.player{background:var(--panel2);border:1px solid var(--line);color:#cfcfe0}
 .ealink .cta{margin-top:14px}
-.adminpanel{margin-top:14px}
+.adminpanel{margin-top:14px;--adm-accent:#ff005f}
+.adminpanel h3.subhead{border-left:4px solid var(--adm-accent);padding:6px 0 6px 12px;background:linear-gradient(90deg,rgba(255,0,95,.10),transparent);border-radius:0 10px 10px 0;scroll-margin-top:130px}
+.adminpanel .seasonbar{border:1px solid var(--line);border-radius:14px;padding:10px}
+.adminpanel .seasonpill{user-select:none;-webkit-user-select:none}
+.adm-custom{display:flex;gap:14px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.adm-custom b{color:#fff}
+.adm-swatches{display:flex;gap:8px}
+.adm-swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.adm-swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--adm-accent)}
+.adminpanel.adm-compact .qitem,.adminpanel.adm-compact .queue{gap:6px}
+.adminpanel.adm-compact .qitem{padding:10px 12px}
+.adminpanel.adm-compact h3.subhead{margin:16px 0 8px}
+@media(max-width:640px){.adminpanel .seasonbar{overflow-x:auto;flex-wrap:nowrap}.adminpanel .seasonpill{white-space:nowrap}}
 .rolelist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .rolelist li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14.5px}
 .rolelist li b{color:#fff}
@@ -821,7 +833,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
   <div class="more-group"><h3>VPCL</h3><div class="more-grid">
     <a href="#partner"><b>Partner with VPCL</b><small>Sponsorship and supported-by visibility</small></a>
     <a href="#about"><b>What is VPCL?</b><small>The league and its principles</small></a>
-    <a href="#admin"><b>Admins</b><small>Who runs each competition</small></a>
+    <a href="#admin" data-admin-only hidden><b>Admin panel</b><small>Only you, Didac: registrations, photos, clubs, awards</small></a>
     <a href="#shop"><b>Shop</b><small>Subscriptions and merch, coming soon</small></a>
     <a href="#contact"><b>Contact</b><small>Official channels and socials</small></a>
     <a href="#transparency"><b>Transparency</b><small>Accounts, legal notice and media kit</small></a>
@@ -1672,11 +1684,11 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <p id="adm-role-note">Didac Mariscal is the <b>only admin</b> and can approve registrations and edit everything here.
       <b>Mods</b> have a limited panel: approve/reject and edit ordinary profile data, never roles or admin access.
       Every new registration starts as a <b>Player</b>; Manager and Mod are granted here, never at sign-up.</p></div></div>
-    <h3 class="subhead" style="margin-top:4px">Live registrations · people trying to register</h3>
+    <div class="adm-custom" aria-label="Personalise admin panel"><b>Personalise</b><span>Accent</span><span class="adm-swatches"><button type="button" class="adm-swatch" data-adm-accent="#ff005f" style="background:#ff005f" aria-label="VPCL pink" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#38bdf8" style="background:#38bdf8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#f59e0b" style="background:#f59e0b" aria-label="Gold" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="false"></button><button type="button" class="adm-swatch" data-adm-accent="#ef4444" style="background:#ef4444" aria-label="Red" aria-pressed="false"></button></span><span>Density</span><button type="button" class="btn ghost small" data-adm-density="comfortable">Comfortable</button><button type="button" class="btn ghost small" data-adm-density="compact">Compact</button><span class="note" style="margin:0">Saved on this device.</span></div><nav class="seasonbar" aria-label="Admin panel sections" style="position:sticky;top:64px;z-index:5;background:var(--bg,#0b0b12)"><span class="sb-label">Admin</span><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-registrations">Registrations</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-profiles">Profiles</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-photos">Photos</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-matches">Matches</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-callups">Call-ups</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-awards">Awards</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-market">Market</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-clubs">Clubs</a><a class="seasonpill" href="#admin" data-adm-jump="adm-sec-placeholders">Historical IDs</a></nav><h3 class="subhead" id="adm-sec-registrations" style="margin-top:4px">Live registrations · people trying to register</h3>
     <p class="note" id="adm-live-summary">Loading live registrations…</p>
     <p class="note">This updates automatically every 15 seconds while the panel is open (it pauses while you are editing a field). Every registration attempt appears here — including captcha not completed, failed signup and email confirmation pending — and you can edit every field, mark it approved/rejected/ignored or delete it. Only you, the admin, can see this.</p>
     <div class="queue" id="adm-attempts"><p class="note" style="margin:0">Loading registration attempts…</p></div>
-    <h3 class="subhead">Profiles, emails and roles · edit everything</h3>
+    <h3 class="subhead" id="adm-sec-profiles">Profiles, emails and roles · edit everything</h3>
     <div class="reg" style="display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:14px">
       <div><label for="adm-search">Search profiles</label><input id="adm-search" autocomplete="off" placeholder="Email, EA ID, club, VPCL ID…"></div>
       <div><label for="adm-filter">Show</label><select id="adm-filter"><option value="all">All profiles</option><option value="pending" selected>Pending approval</option><option value="unapproved">Registration not approved</option><option value="platform">Platform ID pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="mods">Mods</option><option value="managers">Managers</option></select></div>
@@ -1702,7 +1714,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <button class="btn ghost" type="button" id="adm-from-reg">Use current registration</button>
     </div>
     <p class="note" id="adm-role-status" role="status" style="margin-top:10px"></p>
-    <h3 class="subhead">Automatic EA matches · fixtures and corrections</h3>
+    <h3 class="subhead" id="adm-sec-matches">Automatic EA matches · fixtures and corrections</h3>
     <p class="note">Create VPCL matches only, with both EA club IDs and kickoff (Europe/Madrid). VPCL matches are always played as EA friendlies (friendlyMatch), and that is the only kind of match you can create here. Between 22:00 and 23:00 the sync reads the match directly from EA, checks both rivals and the time, and stores the result with every player stat. Below, every fixture lets you enter or change the result by hand, draw included (2–2, 0–0…), even if EA never reports the match; your manual result always wins over EA and the sync never overwrites it. Clear it to go back to the EA result.</p>
     <form id="ea-fixture-form" class="reg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <div><label for="ea-fx-home">Home club</label><input id="ea-fx-home" list="vpcl-clubs" required placeholder="Doom Reapers"></div>
@@ -1719,26 +1731,26 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
     <div id="ea-sync-monitor" aria-live="polite"></div>
     <p><button class="btn ghost small" type="button" id="ea-export-csv">Export results CSV</button></p>
     <div id="ea-admin-list"></div>
-    <h3 class="subhead">Match call-ups · contracts and possible improper lineups</h3>
+    <h3 class="subhead" id="adm-sec-callups">Match call-ups · contracts and possible improper lineups</h3>
     <p class="note">Each manager sends one contract per player for each VPCL match (11 starters by position plus substitutes). Season VII contracts only go to registered real players: player bots are Season II–VI history, are never offered for a call-up and the server rejects a contract without a real profile. If a registering EA ID matches a historical bot, that bot is replaced by the real person, who can then receive contracts. The player accepts or rejects in their profile. The club manager always has 999 match contracts, a fixed balance that never goes down, and only you, the admin, grant or remove the Manager role and assign the club. The call-up locks for the manager 30 minutes before kickoff; you, the admin, can cancel or correct contracts at any time. When EA reports a match, anyone who played without a contract, with a contract for the other club, or after rejecting is flagged below as a possible improper lineup for your review. The website never sanctions anyone or changes a result on its own.</p>
     <div id="admin-callups"><p class="note">Loading call-ups…</p></div>
-    <h3 class="subhead">Awards · private decision support · admin only</h3>
+    <h3 class="subhead" id="adm-sec-awards">Awards · private decision support · admin only</h3>
     <p class="note">TOTW, POTW, POTM, TOTS and POTS are decided by you privately: the automatic calculations below only support your decision and publish nothing. Select your TOTW/TOTS XI in the selector below and it registers automatically when the 11 are put; other appearances are registered in the award registry under this section; only then does it appear in the player’s honours and add its ELO bonus (TOTW +4, POTW +5, POTM +10, TOTS +15, POTS +20; each match MVP +2). Top scorer, top assistant, best goalkeeper, most MVP and best rating are public statistics per division and season. <b>Only the admin role can see this section and its data</b>: there is no public awards page, and the server only returns award data and corrections to the admin. Normativa v2.1 point 10 covers top scorer, top assistant and best goalkeeper in the five divisions and Copa VPCL; TOTW/POTW/POTM/TOTS/POTS are VPCL sporting criteria, not normativa criteria. Your correction wins over the automatic award and is marked “corrected by admin”; clear it to go back to automatic. Nothing is published publicly from here until you register it.</p>
     <div id="admin-awards-app"><p class="note">Loading automatic awards…</p></div>
     <h4>Correct an award by hand</h4>
     <div id="admin-awards"><p class="note">Loading award corrections…</p></div>
     <h4>Award registry · register TOTW / POTW / POTM / TOTS / POTS</h4>
     <div id="admin-award-registry"><p class="note">Loading award registry…</p></div>
-    <h3 class="subhead">Squad market · closed unless you open it</h3>
+    <h3 class="subhead" id="adm-sec-market">Squad market · closed unless you open it</h3>
     <p class="note">Season VII squads are 12–25 registered real players; historical Season II–VI bots never count and are never signable. The market is <b>closed by default</b>: managers can only sign free registered players (the player accepts in their profile) and request releases while you open it here, optionally with dates. A release only frees the player when you authorise it below; authorising cancels their future pending/accepted match contracts. You can correct any move by hand at any time, market open or closed, and every move is recorded in the history. Sanction markers only flag a warning for your review; nothing sanctions anyone automatically. Players are identified by EA ID here; the private VPCL ID is never shown in market lists.</p>
     <div id="admin-market"><p class="note">Loading squad market…</p></div>
     <h3 class="subhead">Club socials · Twitch, YouTube, TikTok, Instagram, X</h3>
     <p class="note">Each club manager edits their own club socials in their profile; you, the admin, can load, correct or delete any club here. Leave a field empty to remove that network. Full official URL or @handle both work. Saved socials appear on the public club profile; clubs without socials show nothing.</p>
     <div id="adm-club-socials"><p class="note">Loading club socials editor…</p></div>
-    <h3 class="subhead">Profile photos · verification before publishing</h3>
+    <h3 class="subhead" id="adm-sec-photos">Profile photos · verification before publishing</h3>
     <p class="note">Player profile photos stay private until you verify them here. Verify and publish to show the photo on the player profile, or reject and delete it. Only you, the admin, can see pending photos.</p>
     <div class="queue" id="adm-photo-reviews"><p class="note" style="margin:0">Loading profile photos waiting for verification…</p></div>
-    <h3 class="subhead">Create a club · automatic club profile</h3>
+    <h3 class="subhead" id="adm-sec-clubs">Create a club · automatic club profile</h3>
     <p class="note">Create the club here and its public club profile is generated automatically at <b>#club/&lt;club-name&gt;</b>, with Players, Honours and Progress sections. No division, standings or statistics are invented: they appear when real VPCL data exists. Only the admin can create clubs (server-enforced).</p>
     <form id="adm-create-club" class="reg" style="display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:12px">
       <div><label for="adm-new-club">Club name</label><input id="adm-new-club" required autocomplete="off" placeholder="Exact club name"></div>
@@ -1746,7 +1758,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <div style="align-self:end"><button class="btn" type="submit">Create club + profile</button></div>
     </form>
     <p class="note" id="adm-create-club-status" role="status"></p>
-    <h3 class="subhead">Pre-created profiles and club placeholders</h3>
+    <h3 class="subhead" id="adm-sec-placeholders">Pre-created profiles and club placeholders</h3>
     <div class="reg" style="margin-bottom:12px"><div><label for="adm-ph-search">Search historical IDs / placeholders</label><input id="adm-ph-search" autocomplete="off" placeholder="EA ID, VPCL ID, bot ID or club…"></div></div>
     <div class="queue" id="adm-placeholders"><p class="note" style="margin:0">Loading placeholders…</p></div>
     <p class="note" id="adm-status" role="status" style="margin-top:16px">Hidden from the public. Opens only with a server-verified admin or Mod session; Supabase RLS enforces the limits. Approving here approves the registration/profile; the account email itself is still confirmed through the Supabase confirmation link.</p>
@@ -2089,7 +2101,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
           <li data-auth-nav="register"><a href="#register">Register / Sign in</a></li>
           <li data-auth-nav="profile" hidden><a href="#profile">My player profile</a></li>
           <li><a href="#contact">Contact &amp; socials</a></li>
-          <li><a href="#admin">Admins</a></li>
+          <li data-admin-only hidden><a href="#admin">Admin panel</a></li>
         </ul>
       </nav>
       <nav aria-label="Legal">
@@ -3662,9 +3674,9 @@ function route(){
     about:{name:'What is VPCL?',links:[['#about','What is VPCL?'],['#principles','Principles'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#register','Join VPCL']]},
     leagues:{name:'Leagues',links:[['#competitions','Overview'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#player-stats/vi/Premier','Player statistics'],['#elo','ELO rankings']]},
     calendar:{name:'Calendar',links:[['#calendar','All matchdays'],['#spain','VPCL España'],['#italy','VPCL Italia'],['#news','News']]},
-    news:{name:'News',links:[['#news','Latest posts'],['#admin','Admins'],['#contact','Contact'],['#shop','Shop']]},
+    news:{name:'News',links:[['#news','Latest posts'],['#admin','Admin panel','admin'],['#contact','Contact'],['#shop','Shop']]},
     partner:{name:'Partner',links:[['#partner','Partner with VPCL'],['#about','What is VPCL?'],['#principles','Principles'],['#contact','Contact'],['#transparency','Transparency']]},
-    more:{name:'More',links:[['#elo','ELO rankings'],['#partner','Partner with VPCL'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admins'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
+    more:{name:'More',links:[['#elo','ELO rankings'],['#partner','Partner with VPCL'],['#player-stats/vi/Premier','Player statistics'],['#admin','Admin panel','admin'],['#shop','Shop'],['#contact','Contact'],['#transparency','Transparency']]}
   };
   function groupFor(view){
     if(view==='home')return 'home';
@@ -3679,12 +3691,38 @@ function route(){
     var host=document.getElementById('section-nav');if(!host)return;
     var g=groups[groupFor(view)],current='#'+hash;
     host.innerHTML='<div class="wrap"><span class="section-name">'+g.name+'</span>'+
-      g.links.map(function(l){
+      g.links.filter(function(l){return l[2]!=='admin'||window.VPCL_IS_ADMIN===true;}).map(function(l){
         var on=(l[0]===current)||(view==='spain'&&l[0]==='#spain')||(view==='italy'&&l[0]==='#italy')||
           (view==='rankings'&&l[0]==='#elo')||(view==='player-stats'&&l[0].indexOf('#player-stats')===0);
         return '<a href="'+l[0]+'"'+(on?' class="on" aria-current="page"':'')+'>'+l[1]+'</a>';
       }).join('')+'</div>';
   };
+  /* Admin panel personalisation (Didac, 31 Dec 2026): accent + density,
+     saved on this device only. */
+  (function(){
+    var panel=document.getElementById('adm-panel');if(!panel)return;
+    var prefs={accent:'#ff005f',density:'comfortable'};
+    try{Object.assign(prefs,JSON.parse(localStorage.getItem('vpcl_adm_prefs')||'{}'));}catch(e){}
+    function apply(){
+      panel.style.setProperty('--adm-accent',prefs.accent);
+      panel.classList.toggle('adm-compact',prefs.density==='compact');
+      panel.querySelectorAll('[data-adm-accent]').forEach(function(b){
+        b.setAttribute('aria-pressed',b.dataset.admAccent===prefs.accent?'true':'false');});
+      try{localStorage.setItem('vpcl_adm_prefs',JSON.stringify(prefs));}catch(e){}
+    }
+    panel.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('[data-adm-accent]');
+      var d=e.target.closest&&e.target.closest('[data-adm-density]');
+      if(a){prefs.accent=a.dataset.admAccent;apply();}
+      if(d){prefs.density=d.dataset.admDensity;apply();}
+    });
+    apply();
+  })();
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('[data-adm-jump]');if(!a)return;
+    e.preventDefault();var t=document.getElementById(a.dataset.admJump);
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   var panel=document.getElementById('more-panel'),
       btn=document.querySelector('nav.main button.more-btn');
   function setMore(open){
@@ -3907,7 +3945,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
   });
 })();
 </script>
-<script src="live-stats.js?v=20261231-numeros-fusionados" defer></script>
+<script src="live-stats.js?v=20261231-numeros-clubes-admin" defer></script>
 <script src="translator.js?v=20261230-divisiones"></script>
 </body>
 </html>

@@ -209,4 +209,15 @@ try:
 except Exception as e:
     print('FAIL', 'season-bar-all-divisions', e); fail.append('season-bar-all-divisions')
 
+# Admin panel tab visible only to admin + reorganised panel (Didac, 31 Dec 2026)
+try:
+    ok = ('data-admin-only hidden' in html and 'Admin panel' in html
+          and 'data-adm-jump="adm-sec-photos"' in html
+          and 'id="adm-sec-registrations"' in html
+          and "l[2]!=='admin'||window.VPCL_IS_ADMIN===true" in html)
+    print(('OK  ' if ok else 'FAIL'), 'admin-tab-only-admin')
+    if not ok: fail.append('admin-tab-only-admin')
+except Exception as e:
+    print('FAIL', 'admin-tab-only-admin', e); fail.append('admin-tab-only-admin')
+
 sys.exit(1 if fail else 0)

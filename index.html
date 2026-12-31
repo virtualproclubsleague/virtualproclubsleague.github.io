@@ -771,6 +771,9 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
 .switch[aria-checked="true"]::after{left:25px;background:#16000a}
 @media(max-width:560px){.profile-hero h2{font-size:23px}.profile-avatar{width:58px;height:58px;font-size:21px}}
 
+
+@keyframes vpclLivePulse{0%{transform:scale(1)}35%{transform:scale(1.14);color:var(--pink2)}100%{transform:scale(1)}}
+.live-pulse{display:inline-block;animation:vpclLivePulse .7s ease}
 </style>
 <script>try{var __vpclS=JSON.parse(localStorage.getItem('vpcl_session')||'null');if(__vpclS&&__vpclS.access_token)document.documentElement.classList.add('auth-has-profile');}catch(e){}</script>
 </head>
@@ -860,16 +863,16 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
         </article>
       </div>
       <div class="stats">
-        <div class="stat"><b>+1,544</b><span>players playing VPCL</span></div>
-        <div class="stat"><b>69</b><span>clubs in Spain Season VI</span></div>
-        <div class="stat"><b>+2,848</b><span>matches played in VPCL</span></div>
-      </div><p class="note">Figures checked 20 December 2026: players from EA Clubs club members; clubs and matches from EAFC Stats / TransferPlay history, plus the Mundillo Fútbol Torneos qualifying league (checked 24 December 2026).</p>
+        <div class="stat"><b data-live-stat="players" data-live-prefix="+">+1,544</b><span>players playing VPCL · live</span></div>
+        <div class="stat"><b data-live-stat="clubs">69</b><span>clubs in Spain Season VI · live</span></div>
+        <div class="stat"><b data-live-stat="matches" data-live-prefix="+">+2,848</b><span>matches played in VPCL · live</span></div>
+      </div><p class="note" data-live-stats-note>Live numbers: they react when players and clubs register on this website and when new played results are recorded here. Figures checked 20 December 2026: players from EA Clubs club members; clubs and matches from EAFC Stats / TransferPlay history, plus the Mundillo Fútbol Torneos qualifying league (checked 24 December 2026).</p>
     </div>
 
     <section class="block">
       <p class="eyebrow">Supported by</p>
       <h2 class="title">Partner with <em>VPCL</em></h2>
-      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of +1,544 players and 69 clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
+      <p class="intro">VPCL is looking for a supporting brand for Season VII in Spain and Season 1 in Italy: logo presence in league designs and content, weekly programme, Team of the Week and a community of <span data-live-stat="players" data-live-prefix="+">+1,544</span> players and <span data-live-stat="clubs">69</span> clubs in Spain Season VI (EA Clubs / EAFC Stats, checked 20 December 2026). Sponsor funds go to league systems, prizes and casters, with documented expenses. VPCL is a community competition, not affiliated with or endorsed by EA SPORTS; sponsors appear as "supported by", never in the competition title.</p>
       <div class="cta"><a class="btn" href="mailto:virtualproclubsleague.official@gmail.com?subject=VPCL%20sponsorship">Sponsorship enquiries</a><a class="btn ghost" href="#contact">Contact &amp; socials</a></div>
     </section>
     <section class="block" id="about">
@@ -3850,6 +3853,7 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
   });
 })();
 </script>
+<script src="live-stats.js?v=20261231-numeros-vivos" defer></script>
 <script src="translator.js?v=20261230-divisiones"></script>
 </body>
 </html>

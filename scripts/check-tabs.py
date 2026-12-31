@@ -150,4 +150,15 @@ try:
 except Exception as e:
     print('FAIL', 'historical-ids', e); fail.append('historical-ids')
 
+
+# Live home numbers react to web registrations (Didac, 31 Dec 2026)
+try:
+    ok = ('data-live-stat="players"' in html and 'data-live-stat="clubs"' in html
+          and 'data-live-stat="matches"' in html and 'live-stats.js' in html
+          and '+1,544' in html and '+2,848' in html)
+    print(('OK  ' if ok else 'FAIL'), 'live-stats')
+    if not ok: fail.append('live-stats')
+except Exception as e:
+    print('FAIL', 'live-stats', e); fail.append('live-stats')
+
 sys.exit(1 if fail else 0)

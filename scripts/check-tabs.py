@@ -237,4 +237,16 @@ try:
 except Exception as e:
     print('FAIL','admin-bots-pages-subtabs',e);fail.append('admin-bots-pages-subtabs')
 
+# TOTW weekly range / TOTS season range, never one day (Didac, 31 Dec 2026)
+try:
+    aw=open('awards.js',encoding='utf-8').read()
+    ok=('aw-xi-from' in aw and 'aw-xi-to' in aw and 'Week from' in aw
+        and 'Season from' in aw and 'max 7 days' in aw
+        and 'aw-xi-date' not in aw and 'xiDate' not in aw
+        and 'awards.js?v=20261231-totw-tots-rangos' in html)
+    print(('OK  ' if ok else 'FAIL'),'totw-tots-date-ranges')
+    if not ok: fail.append('totw-tots-date-ranges')
+except Exception as e:
+    print('FAIL','totw-tots-date-ranges',e);fail.append('totw-tots-date-ranges')
+
 sys.exit(1 if fail else 0)

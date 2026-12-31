@@ -249,7 +249,9 @@
   var state = { rows: null, corrections: {}, error: null,
     competition: 'Premier', matchday: '', month: '',
     xiType: 'TOTW', xiComp: 'Premier',
-    xiDate: new Date().toISOString().slice(0, 10), xiMatchday: '',
+    xiRanges: { TOTW: { from: '', to: '' }, TOTS: { from: '', to: '' } },
+    xiRangeInit: { TOTW: false, TOTS: false },
+    xiMatchday: '',
     xiSel: ['', '', '', '', '', '', '', '', '', '', ''], xiFormation: '4-3-3',
     xiStatus: '', xiRegistering: false, xiDoneKey: '' };
 
@@ -462,6 +464,33 @@
     } catch (e) { return String(iso || '').slice(0, 10); }
   }
 
+  function madridDateKey(iso) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date(iso));
+      var y = '', m = '', d = '';
+      parts.forEach(function (part) {
+        if (part.type === 'year') y = part.value;
+        if (part.type === 'month') m = part.value;
+        if (part.type === 'day') d = part.value;
+      });
+      return y + '-' + m + '-' + d;
+    } catch (e) { return String(iso || '').slice(0, 10); }
+  }
+  function addDaysKey(key, days) {
+    var p = String(key || '').split('-').map(Number);
+    if (p.length !== 3 || p.some(isNaN)) return '';
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + days))
+      .toISOString().slice(0, 10);
+  }
+  function rangeDays(from, to) {
+    var a = Date.parse(from + 'T12:00:00Z');
+    var b = Date.parse(to + 'T12:00:00Z');
+    return isNaN(a) || isNaN(b) ? NaN : Math.round((b - a) / 864e5) + 1;
+  }
+
   /* ---------- TOTW / TOTS XI selector (admin) ----------
      Stats source: Season VII in play when EA rows exist; otherwise
      last completed Season VI (EAFC Stats, all players). Didac puts
@@ -489,15 +518,55 @@
     ]);
   }
   function xiSeason() { return (state.rows && state.rows.length) ? 'VII' : 'VI'; }
+  /* Didac (31 Dec 2026): never one single day. TOTW is a weekly
+     range (from-to, max 7 days); TOTS is the season range
+     (from-to). The chosen range filters the Season VII stats and
+     is the registered period. */
+  function xiRange() {
+    var r = state.xiRanges[state.xiType];
+    if (!state.xiRangeInit[state.xiType]) {
+      state.xiRangeInit[state.xiType] = true;
+      if (state.xiType === 'TOTW') {
+        r.from = mondayKey(new Date().toISOString());
+        r.to = addDaysKey(r.from, 6);
+      } else if (xiSeason() === 'VII') {
+        var dates = state.rows.map(function (row) {
+          return madridDateKey(row.scheduled_at);
+        }).filter(Boolean).sort();
+        if (dates.length) { r.from = dates[0]; r.to = dates[dates.length - 1]; }
+      }
+    }
+    return r;
+  }
+  function xiRangeError() {
+    var r = xiRange();
+    if (!r.from || !r.to) return state.xiType === 'TOTS'
+      ? 'Put the season range first: from which date to which date.'
+      : 'Put the week range first: from which date to which date.';
+    var days = rangeDays(r.from, r.to);
+    if (isNaN(days) || days < 1) return 'The end date cannot be before the start date.';
+    if (state.xiType === 'TOTW' && days > 7) {
+      return 'TOTW is weekly: choose a range of at most 7 days, from-to.';
+    }
+    return '';
+  }
+  function xiRangeLabel() {
+    var r = xiRange();
+    return r.from && r.to ? r.from + ' → ' + r.to : '';
+  }
   function xiPool() {
     var comp = state.xiComp;
     if (xiSeason() === 'VII') {
       var rows = state.rows.filter(function (r) { return r.competition === comp; });
-      /* TOTW: stats of the week of the selected date; TOTS: season. */
-      if (state.xiType === 'TOTW') {
-        var wk = mondayKey(state.xiDate + 'T12:00:00');
-        var week = rows.filter(function (r) { return mondayKey(r.scheduled_at) === wk; });
-        if (week.length) rows = week;
+      /* Stats of the chosen range only: TOTW = that week,
+         TOTS = that season range. No single-day scope. */
+      if (xiRangeError()) rows = [];
+      else {
+        var range = xiRange();
+        rows = rows.filter(function (r) {
+          var day = madridDateKey(r.scheduled_at);
+          return day >= range.from && day <= range.to;
+        });
       }
       return aggregate(rows).map(function (a) {
         var pos = positionAggregate(rows.filter(function (r) {
@@ -581,8 +650,9 @@
       }).join('') + '</div>';
   }
   function xiPeriod() {
-    return state.xiType === 'TOTS' ? 'season'
-      : mondayKey(state.xiDate + 'T12:00:00');
+    var r = xiRange();
+    return (state.xiType === 'TOTS' ? 'season_' : 'week_') +
+      r.from + '_to_' + r.to;
   }
   function xiMaybeRegister(pool) {
     var sel = state.xiSel.filter(Boolean);
@@ -590,6 +660,11 @@
     sel.forEach(function (x) { distinct[String(x).toLowerCase()] = 1; });
     if (sel.length !== 11 || Object.keys(distinct).length !== 11 ||
         state.xiRegistering) return;
+    if (xiRangeError()) {
+      state.xiStatus = xiRangeError() + ' The XI is not registered yet.';
+      render();
+      return;
+    }
     var key = [state.xiType, xiSeason(), state.xiComp, xiPeriod()]
       .concat(sel.map(function (x) { return String(x).toLowerCase(); })).join('|');
     if (key === state.xiDoneKey) return;
@@ -605,10 +680,12 @@
           award_type: state.xiType, season: xiSeason(),
           competition: state.xiComp, period_key: xiPeriod(),
           matchday: state.xiMatchday ? +state.xiMatchday : null,
-          award_date: state.xiDate, ea_id: ea,
+          award_date: xiRange().to, ea_id: ea,
           club: (byEa[String(ea).toLowerCase()] || {}).club || null,
           elo_bonus: bonus,
-          note: 'XI selected in admin panel; auto-registered'
+          note: 'XI selected in admin panel; auto-registered; ' +
+            (state.xiType === 'TOTS' ? 'season range ' : 'week range ') +
+            xiRangeLabel()
         })
       }).then(function () { return 'new'; })
         .catch(function (e) {
@@ -646,8 +723,10 @@
     return '<section class="block"><h3 class="subhead">Select your TOTW / TOTS XI</h3>' +
       '<p class="note">Stats loaded from ' +
       (xiSeason() === 'VII'
-        ? '<b>Season VII, in play</b> (EA rows' +
-          (state.xiType === 'TOTW' ? ', week of the selected date' : ', whole season') + ').'
+        ? '<b>Season VII, in play</b> (EA rows in the ' +
+          (state.xiType === 'TOTW' ? 'week range' : 'season range') +
+          ' you put below' +
+          (xiRangeLabel() ? ': <b>' + esc(xiRangeLabel()) + '</b>' : '') + ').'
         : '<b>Season VI, last completed season</b> (EAFC Stats, all players), ' +
           'because Season VII has no EA stats yet. When VII matches arrive, ' +
           'this selector switches to VII automatically.') +
@@ -655,7 +734,11 @@
       'registers automatically</b> in honours and ELO (' +
       (state.xiType === 'TOTS' ? 'TOTS +15' : 'TOTW +4') +
       ' each), with no double counting. The suggested XI below is only a ' +
-      'suggestion until you put it.</p>' +
+      'suggestion until you put it. <b>' +
+      (state.xiType === 'TOTW'
+        ? 'TOTW is weekly: put from which date to which date (max 7 days).'
+        : 'TOTS is for the season: put from which date to which date.') +
+      '</b></p>' +
       '<div class="toolbar" style="display:flex;gap:12px;flex-wrap:wrap">' +
       '<label>Award <select id="aw-xi-type">' +
       ['TOTW', 'TOTS'].map(function (t) {
@@ -665,7 +748,10 @@
       comps.map(function (d) {
         return '<option' + (d === state.xiComp ? ' selected' : '') + '>' + esc(d) + '</option>';
       }).join('') + '</select></label>' +
-      '<label>Date <input id="aw-xi-date" type="date" value="' + esc(state.xiDate) + '"></label>' +
+      '<label>' + (state.xiType === 'TOTW' ? 'Week from' : 'Season from') +
+      ' <input id="aw-xi-from" type="date" value="' + esc(xiRange().from) + '"></label>' +
+      '<label>' + (state.xiType === 'TOTW' ? 'Week to' : 'Season to') +
+      ' <input id="aw-xi-to" type="date" value="' + esc(xiRange().to) + '"></label>' +
       '<label>Matchday (optional) <input id="aw-xi-md" type="number" min="1" max="40" value="' +
       esc(state.xiMatchday) + '" placeholder="—"></label>' +
       '<label>Formation (EA FC 27) <select id="aw-xi-formation">' +
@@ -696,7 +782,8 @@
           (a ? crest(a.club) + ' ' + stat(a) : 'Stats appear here when selected.') +
           '</p></div>';
       }).join('') + '</div>' +
-      '<p class="note" id="aw-xi-status" role="status">' + esc(state.xiStatus) + '</p>' +
+      '<p class="note" id="aw-xi-status" role="status">' +
+      esc(xiRangeError() || state.xiStatus) + '</p>' +
       '</section>';
   }
   function bindXI() {
@@ -713,9 +800,15 @@
     if (form) form.addEventListener('change', function () {
       state.xiFormation = form.value; render();
     });
-    var date = document.getElementById('aw-xi-date');
-    if (date) date.addEventListener('change', function () {
-      state.xiDate = date.value; render();
+    ['from', 'to'].forEach(function (which) {
+      var el = document.getElementById('aw-xi-' + which);
+      if (!el) return;
+      el.addEventListener('change', function () {
+        xiRange()[which] = el.value;
+        state.xiSel = state.xiSel.map(function () { return ''; });
+        state.xiStatus = '';
+        render();
+      });
     });
     var md = document.getElementById('aw-xi-md');
     if (md) md.addEventListener('change', function () { state.xiMatchday = md.value; });

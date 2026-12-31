@@ -249,4 +249,29 @@ try:
 except Exception as e:
     print('FAIL','totw-tots-date-ranges',e);fail.append('totw-tots-date-ranges')
 
+# Admin panel hours always Europe/Madrid (Didac, 31 Dec 2026)
+try:
+    mk=open('market.js',encoding='utf-8').read(); ea=open('ea-live.js',encoding='utf-8').read(); au=open('auth.js',encoding='utf-8').read()
+    ok=('madridInputToISO' in mk and 'madridInputToISO' in ea
+        and "timeZone:'Europe/Madrid'" in au
+        and 'new Date(opens).toISOString()' not in mk
+        and 'new Date(until).toISOString()' not in mk
+        and 'panel-horas-madrid' in html)
+    print(('OK  ' if ok else 'FAIL'),'admin-panel-madrid-hours')
+    if not ok: fail.append('admin-panel-madrid-hours')
+except Exception as e:
+    print('FAIL','admin-panel-madrid-hours',e);fail.append('admin-panel-madrid-hours')
+
+# Writable hour:minute clock in admin panel (Didac, 31 Dec 2026)
+try:
+    mk=open('market.js',encoding='utf-8').read(); ea=open('ea-live.js',encoding='utf-8').read()
+    ok=('clockrow' in html and 'ea-fx-hour' in html and 'ea-fx-minute' in html
+        and 'clockHTML' in mk and 'readClock' in mk
+        and 'datetime-local' not in html and 'datetime-local' not in mk
+        and 'reloj-escribible' in html)
+    print(('OK  ' if ok else 'FAIL'),'admin-writable-clock')
+    if not ok: fail.append('admin-writable-clock')
+except Exception as e:
+    print('FAIL','admin-writable-clock',e);fail.append('admin-writable-clock')
+
 sys.exit(1 if fail else 0)

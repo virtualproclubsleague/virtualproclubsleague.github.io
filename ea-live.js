@@ -42,6 +42,34 @@
     } catch (e) { return iso; }
   }
 
+  /* Admin panel hours are always Madrid wall time (Didac, 31 Dec
+     2026), whatever timezone the device is in, DST included. */
+  function madridParts(date) {
+    var out = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date).forEach(function (p) { out[p.type] = p.value; });
+    return out;
+  }
+  function madridInputToISO(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || '');
+    if (!m) return null;
+    var want = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var utc = want;
+    for (var i = 0; i < 3; i++) {
+      var p = madridParts(new Date(utc));
+      var wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+      utc += want - wall;
+    }
+    return new Date(utc).toISOString();
+  }
+  function madridInputValue(iso) {
+    if (!iso) return '';
+    var p = madridParts(new Date(iso));
+    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
+  }
+
   /* ---------- public: Season VII automatic results ---------- */
   function renderPublic() {
     var box = document.getElementById('ea-live-results');
@@ -291,17 +319,23 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var v = function (id) { return document.getElementById(id).value.trim(); };
-      // datetime-local is Didac's Madrid wall time; store with +01/+02 by
-      // letting the browser (Madrid) convert to UTC.
-      var whenLocal = new Date(v('ea-fx-when'));
-      if (isNaN(whenLocal)) { adminStatus('Pick date and time.'); return; }
+      // Date + writable hour:minute is Madrid wall time on any device: convert
+      // with the Europe/Madrid offset (+01/+02, DST included).
+      var fxHour = v('ea-fx-hour'), fxMinute = v('ea-fx-minute');
+      var fxClock = /^\d{4}-\d{2}-\d{2}$/.test(v('ea-fx-date')) &&
+        /^\d{1,2}$/.test(fxHour) && /^\d{1,2}$/.test(fxMinute) &&
+        +fxHour <= 23 && +fxMinute <= 59
+        ? v('ea-fx-date') + 'T' + (+fxHour < 10 ? '0' : '') + (+fxHour) +
+          ':' + (+fxMinute < 10 ? '0' : '') + (+fxMinute) : '';
+      var whenISO = madridInputToISO(fxClock);
+      if (!whenISO) { adminStatus('Write date, hour 0-23 and minute 0-59.'); return; }
       sb('/rest/v1/vpcl_fixtures', {
         method: 'POST', headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({
           season: v('ea-fx-season') || 'VII',
           competition: v('ea-fx-comp') || 'Premier',
           matchday: v('ea-fx-round') || null,
-          scheduled_at: whenLocal.toISOString(),
+          scheduled_at: whenISO,
           home_club: v('ea-fx-home'), away_club: v('ea-fx-away'),
           home_ea_club_id: v('ea-fx-home-id'), away_ea_club_id: v('ea-fx-away-id'),
           // VPCL matches only: always EA friendlyMatch, only VPCL matches.

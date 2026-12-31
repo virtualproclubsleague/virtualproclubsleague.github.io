@@ -354,12 +354,60 @@
   }
 
   /* ---------------- admin: open/close, decide, correct ---------------- */
+  /* Admin panel hours are always Madrid wall time (Didac, 31 Dec
+     2026), whatever timezone the device is in, DST included. */
+  function madridParts(date) {
+    var out = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date).forEach(function (p) { out[p.type] = p.value; });
+    return out;
+  }
+  function madridInputToISO(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || '');
+    if (!m) return null;
+    var want = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var utc = want;
+    for (var i = 0; i < 3; i++) {
+      var p = madridParts(new Date(utc));
+      var wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+      utc += want - wall;
+    }
+    return new Date(utc).toISOString();
+  }
   function localInputValue(iso) {
     if (!iso) return '';
-    var d = new Date(iso);
-    function pad(n) { return (n < 10 ? '0' : '') + n; }
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var p = madridParts(new Date(iso));
+    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
+  }
+
+  /* Writable clock (Didac, 31 Dec 2026): date + hour : minute in
+     separate easy boxes, 24h Madrid. */
+  function clockHTML(id, label, iso) {
+    var v = localInputValue(iso);
+    var date = v ? v.slice(0, 10) : '', hour = v ? v.slice(11, 13) : '',
+        minute = v ? v.slice(14, 16) : '';
+    return '<div><label for="' + id + '-date">' + label + '</label>' +
+      '<div class="clockrow"><input id="' + id + '-date" type="date" value="' + esc(date) + '">' +
+      '<input id="' + id + '-hour" class="clocknum" type="text" inputmode="numeric" ' +
+      'pattern="[0-9]*" maxlength="2" value="' + esc(hour) + '" placeholder="22" ' +
+      'aria-label="Hour, 0 to 23"><span class="clocksep">:</span>' +
+      '<input id="' + id + '-minute" class="clocknum" type="text" inputmode="numeric" ' +
+      'pattern="[0-9]*" maxlength="2" value="' + esc(minute) + '" placeholder="20" ' +
+      'aria-label="Minute, 0 to 59"></div></div>';
+  }
+  function readClock(box, id) {
+    var get = function (suffix) {
+      var el = box.querySelector('#' + id + suffix);
+      return el ? el.value.trim() : '';
+    };
+    var date = get('-date'), hour = get('-hour'), minute = get('-minute');
+    if (!date && !hour && !minute) return '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}$/.test(hour) ||
+        !/^\d{1,2}$/.test(minute) || +hour > 23 || +minute > 59) return null;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return date + 'T' + pad(+hour) + ':' + pad(+minute);
   }
   function renderAdminMarket() {
     var box = document.getElementById('admin-market');
@@ -380,10 +428,8 @@
       box.innerHTML =
         statusHTML(st) +
         '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px">' +
-        '<div><label for="mkt-opens">Opens at (Madrid, optional)</label>' +
-        '<input id="mkt-opens" type="datetime-local" value="' + esc(localInputValue(st.opens_at)) + '"></div>' +
-        '<div><label for="mkt-closes">Closes at (Madrid, optional)</label>' +
-        '<input id="mkt-closes" type="datetime-local" value="' + esc(localInputValue(st.closes_at)) + '"></div>' +
+        clockHTML('mkt-opens', 'Opens at (Madrid, optional) · hour : minute', st.opens_at) +
+        clockHTML('mkt-closes', 'Closes at (Madrid, optional) · hour : minute', st.closes_at) +
         '<div><label for="mkt-note">Note for managers (optional)</label>' +
         '<input id="mkt-note" autocomplete="off" value="' + esc(st.note || '') +
         '" placeholder="e.g. Winter market"></div></div>' +
@@ -436,8 +482,7 @@
         '<div class="reg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px">' +
         '<div><label for="mkt-san-ea">Player EA ID</label>' +
         '<input id="mkt-san-ea" autocomplete="off" placeholder="EA ID exactly as registered"></div>' +
-        '<div><label for="mkt-san-until">Sanctioned until (empty = clear)</label>' +
-        '<input id="mkt-san-until" type="datetime-local"></div>' +
+        clockHTML('mkt-san-until', 'Sanctioned until (Madrid, empty = clear) · hour : minute', null) +
         '<div><label for="mkt-san-note">Note</label>' +
         '<input id="mkt-san-note" autocomplete="off" placeholder="Internal note"></div></div>' +
         '<div style="margin:12px 0"><button class="btn ghost" type="button" id="mkt-san">Save sanction marker</button></div>' +
@@ -459,12 +504,16 @@
         if (m) m.textContent = t;
       }
       function setMarket(open) {
-        var opens = (box.querySelector('#mkt-opens') || {}).value || '';
-        var closes = (box.querySelector('#mkt-closes') || {}).value || '';
+        var opens = readClock(box, 'mkt-opens');
+        var closes = readClock(box, 'mkt-closes');
+        if (opens === null || closes === null) {
+          msg('Write the clock correctly: date, hour 0-23 and minute 0-59.');
+          return;
+        }
         rpc('vpcl_market_set', {
           p_open: open,
-          p_opens_at: opens ? new Date(opens).toISOString() : null,
-          p_closes_at: closes ? new Date(closes).toISOString() : null,
+          p_opens_at: opens ? madridInputToISO(opens) : null,
+          p_closes_at: closes ? madridInputToISO(closes) : null,
           p_note: (box.querySelector('#mkt-note') || {}).value || null
         }).then(function () { renderAdminMarket(); })
           .catch(function (e) { msg('Could not change the market: ' + e.message); });
@@ -506,11 +555,15 @@
       });
       box.querySelector('#mkt-san').addEventListener('click', function () {
         var ea = ((box.querySelector('#mkt-san-ea') || {}).value || '').trim();
-        var until = (box.querySelector('#mkt-san-until') || {}).value || '';
+        var until = readClock(box, 'mkt-san-until');
+        if (until === null) {
+          msg('Write the clock correctly: date, hour 0-23 and minute 0-59, or leave it empty.');
+          return;
+        }
         if (!ea) { msg('Enter the player EA ID first.'); return; }
         rpc('vpcl_admin_set_sanction', {
           p_ea_id: ea,
-          p_until: until ? new Date(until).toISOString() : null,
+          p_until: until ? madridInputToISO(until) : null,
           p_note: (box.querySelector('#mkt-san-note') || {}).value || null
         }).then(function () { msg('Sanction marker saved for ' + ea + '.'); })
           .catch(function (e) { msg('Could not save sanction marker: ' + e.message); });

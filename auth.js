@@ -991,7 +991,7 @@
   }
   function fmtWhen(x){
     if(!x)return '—';
-    try{return new Date(x).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+    try{return new Date(x).toLocaleString('es-ES',{timeZone:'Europe/Madrid',hourCycle:'h23',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
     catch(e){return String(x).slice(0,16).replace('T',' ');}
   }
   function renderLiveSummary(){

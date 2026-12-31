@@ -413,6 +413,7 @@ nav.main a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 form.reg,.reg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .reg label{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
 .reg input,.reg select,.reg textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 13px;font:600 15px system-ui,sans-serif}
+.clockrow{display:flex;align-items:center;gap:6px}.clockrow input[type=date]{flex:1;min-width:0}.clockrow .clocknum{width:64px;flex:0 0 64px;text-align:center;font-size:18px!important;padding:11px 6px!important}.clockrow .clocksep{font:900 20px system-ui,sans-serif;color:var(--pink)}
 .reg .full{grid-column:1/-1}
 .reg textarea{min-height:120px;resize:vertical}
 /* registro jugador / club */
@@ -1761,7 +1762,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       <div><label for="ea-fx-away">Away club</label><input id="ea-fx-away" list="vpcl-clubs" required placeholder="Golden Lions FC"></div>
       <div><label for="ea-fx-home-id">Home EA club ID</label><input id="ea-fx-home-id" required inputmode="numeric" placeholder="41941"></div>
       <div><label for="ea-fx-away-id">Away EA club ID</label><input id="ea-fx-away-id" required inputmode="numeric" placeholder="30833"></div>
-      <div><label for="ea-fx-when">Kickoff (Madrid)</label><input id="ea-fx-when" type="datetime-local" required value="2027-01-18T22:20"></div>
+      <div><label for="ea-fx-date">Kickoff (Madrid) · date + hour : minute</label><div class="clockrow"><input id="ea-fx-date" type="date" required value="2027-01-18"><input id="ea-fx-hour" class="clocknum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" required value="22" aria-label="Kickoff hour, 0 to 23" placeholder="22"><span class="clocksep">:</span><input id="ea-fx-minute" class="clocknum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" required value="20" aria-label="Kickoff minute, 0 to 59" placeholder="20"></div></div>
       <div><label for="ea-fx-comp">Competition / division</label><input id="ea-fx-comp" value="Premier"></div>
       <div><label for="ea-fx-season">Season</label><input id="ea-fx-season" value="VII"></div>
       <div><label for="ea-fx-round">Matchday</label><input id="ea-fx-round" placeholder="J1"></div>
@@ -3808,11 +3809,11 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 <script src="clubs.js?v=20261231-10barca-logo" defer></script>
 <script src="player-career.js?v=20261231-estadisticas-trayectoria" defer></script>
 <script src="player-profile.js?v=20261231-foto-verificada" defer></script>
-<script src="auth.js?v=20261231-bots-pages" defer></script>
-<script src="ea-live.js?v=20261231-vii-oculta" defer></script>
+<script src="auth.js?v=20261231-panel-horas-madrid" defer></script>
+<script src="ea-live.js?v=20261231-reloj-escribible" defer></script>
 <script src="callups.js?v=20261225-callup-pitch-eaid" defer></script>
 <script src="manager-help.js?v=20261225-manager-help-small-images" defer></script>
-<script src="market.js?v=20261231-admin-panel-tab" defer></script>
+<script src="market.js?v=20261231-reloj-escribible" defer></script>
 <script src="awards.js?v=20261231-totw-tots-rangos" defer></script>
 <script src="player-stats.js?v=20261231-vii-oculta" defer></script>
 <script src="award-registry.js?v=20261228-completo" defer></script>

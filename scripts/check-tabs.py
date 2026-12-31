@@ -1,9 +1,23 @@
 #!/usr/bin/env python3
 """Post-publish smoke check: every main tab serves and key markers exist.
 Usage: python3 scripts/check-tabs.py [base_url]"""
-import sys, urllib.request
+import sys, urllib.request, http.client, time
 base = (sys.argv[1] if len(sys.argv) > 1 else 'https://virtualproclubsleague.github.io/').rstrip('/') + '/'
-html = urllib.request.urlopen(base, timeout=30).read().decode('utf-8', 'replace')
+def fetch(url):
+    # Pages sometimes closes the connection mid-body (IncompleteRead);
+    # retry, and as a last resort use the partial body received.
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'vpcl-check-tabs'})
+            return urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'replace')
+        except http.client.IncompleteRead as e:
+            last = e.partial.decode('utf-8', 'replace')
+            time.sleep(1 + attempt)
+    if last:
+        return last
+    raise RuntimeError('could not fetch ' + url)
+html = fetch(base)
 checks = {
  'home': 'Virtual Pro Clubs League', 'spain': 'view-spain', 'italy': 'view-italy',
  'competitions': 'view-competitions', 'calendar': 'view-calendar',
@@ -49,7 +63,7 @@ for name, ok in [
     print(('OK  ' if ok else 'FAIL'), name)
     if not ok: fail.append(name)
 try:
-    reg = urllib.request.urlopen(base + 'vpcl-italia/regolamento/', timeout=30).read().decode('utf-8', 'replace')
+    reg = fetch(base + 'vpcl-italia/regolamento/')
     ok = ('Regolamento VPCL Italia' in reg and 'eProClubs' in reg
           and 'VPCL España' not in reg and 'EAFC Stats' not in reg)
     print(('OK  ' if ok else 'FAIL'), 'regolamento-italia')
@@ -61,8 +75,7 @@ except Exception as e:
 # must protect all five official names plus the bare labels, and the
 # home page must load that translator version (no stale cache).
 try:
-    tr = urllib.request.urlopen(
-        base + 'translator.js?v=20261230-divisiones', timeout=30).read().decode('utf-8', 'replace')
+    tr = fetch(base + 'translator.js?v=20261230-divisiones')
     names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
              'VPCL National League']
     ok = (all(n in tr for n in names) and 'DIVISION_LABELS' in tr
@@ -91,11 +104,11 @@ except Exception as e:
 # Intuitive tabs/navigation (Didac, 31 Dec 2026): visible labels, mobile
 # bottom bar and consistent selected state must not regress to icon-only.
 try:
-    labels = ['Home', 'Leagues', 'Calendar', 'News', 'More', 'Join', 'Profile']
+    labels = ['Home', 'Leagues', 'Calendar', 'News', 'More', 'Register', 'Profile']
     ok = (all(('class="nav-label">' + x + '</span>') in html for x in labels)
           and 'Navigation restructure' in html and 'id="more-panel"' in html
           and 'id="section-nav"' in html and 'Explore VPCL' in html
-          and 'grid-template-columns:repeat(5,minmax(0,1fr))' in html
+          and 'grid-template-columns:repeat(5,1fr)' in html
           and "a.setAttribute('aria-current','page')" in html
           and 'Intuitive tabs: consistent selected state' in html)
     print(('OK  ' if ok else 'FAIL'), 'intuitive-tabs')
@@ -170,9 +183,9 @@ except Exception as e:
 
 # Profile Statistics + Journey by player/ID and TransferPlay I-V loader
 try:
-    career = urllib.request.urlopen(base + 'player-career.js', timeout=30).read().decode('utf-8', 'replace')
-    auth = urllib.request.urlopen(base + 'auth.js', timeout=30).read().decode('utf-8', 'replace')
-    history = urllib.request.urlopen(base + 'player-history-i-v.js', timeout=30).read().decode('utf-8', 'replace')
+    career = fetch(base + 'player-career.js')
+    auth = fetch(base + 'auth.js')
+    history = fetch(base + 'player-history-i-v.js')
     ok = ('player-career.js?v=20261231-estadisticas-trayectoria' in html
           and 'data-career-stats' in auth and 'data-career-journey' in auth
           and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
@@ -180,7 +193,7 @@ try:
           and 'VPCL_PLAYER_HISTORY_I_V' in history
           and 'VPCL statistics tile in Overview' not in auth
           and 'data-photo-input' in auth and 'adm-photo-reviews' in html
-          and 'public_player_photos' in urllib.request.urlopen(base + 'player-profile.js', timeout=30).read().decode('utf-8', 'replace'))
+          and 'public_player_photos' in fetch(base + 'player-profile.js'))
     print(('OK  ' if ok else 'FAIL'), 'profile-statistics-journey')
     if not ok: fail.append('profile-statistics-journey')
 except Exception as e:

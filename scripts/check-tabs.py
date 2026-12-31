@@ -274,4 +274,21 @@ try:
 except Exception as e:
     print('FAIL','admin-writable-clock',e);fail.append('admin-writable-clock')
 
+
+# Admin sub-tab bar swipeable, last sub-tab fully visible (Didac, 31 Dec 2026)
+try:
+    adm=open('admin-site.js',encoding='utf-8').read()
+    ok=('class="seasonbar adm-subtabs"' in html
+        and '.adminpanel .adm-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto' in html
+        and 'width:100%;max-width:100%;min-width:0;box-sizing:border-box' in html
+        and '.adminpanel .adm-subtabs>*{flex:0 0 auto}' in html
+        and '.adminpanel .adm-subtabs .seasonpill:last-child' in html
+        and 'touch-action:pan-x pan-y' in html
+        and 'nav.scrollTo({left:Math.max(0,left)' in adm
+        and 'admin-subtabs-deslizables' in html)
+    print(('OK  ' if ok else 'FAIL'),'admin-subtabs-swipeable')
+    if not ok: fail.append('admin-subtabs-swipeable')
+except Exception as e:
+    print('FAIL','admin-subtabs-swipeable',e);fail.append('admin-subtabs-swipeable')
+
 sys.exit(1 if fail else 0)

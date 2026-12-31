@@ -286,7 +286,10 @@ function showAdminTab(id){
 document.addEventListener('click',function(ev){
   var a=ev.target.closest&&ev.target.closest('[data-adm-jump]');if(!a)return;
   ev.preventDefault();ev.stopPropagation();showAdminTab(a.dataset.admJump);
-  var nav=a.closest('.seasonbar');if(nav)nav.scrollIntoView({behavior:'smooth',block:'start'});
+  var nav=a.closest('.seasonbar');
+  if(nav){var left=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;
+    nav.scrollTo({left:Math.max(0,left),behavior:'smooth'});
+    nav.scrollIntoView({behavior:'smooth',block:'start'});}
 },true);
 window.VPCL_ADMIN_TAB=showAdminTab;
 

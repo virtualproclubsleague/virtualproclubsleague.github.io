@@ -2192,6 +2192,11 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
     document.querySelectorAll("[data-asset-href]").forEach(function(el){
       var v=assets[el.dataset.assetHref]; if(v)el.href=v;
     });
+    /* 31 Dec 2026: any view rendering a historic crest (home honours,
+       Spain, calendar...) must load the historic pack, not only the
+       routes needsHistorico() lists - otherwise those logos stay as
+       transparent placeholders forever ("logos bugeados"). */
+    if(document.querySelector('img[data-asset^="assets/logos-historico/"][src^="data:image/gif"]'))loadPack('historico');
   }
   window.__vpclHydrateLogos=hydrate;
   window.__vpclLogoGuard=true;
@@ -2211,7 +2216,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
   function loadCoreAssets(attempt){
     if(window.VPCL_ASSETS){hydrate();return;}
     var sc=document.createElement('script');
-    sc.src='assets.js?v=20261231-10barca-logo'+(attempt?'-r'+attempt:'');
+    sc.src='assets.js?v=20261231-logos-fix'+(attempt?'-r'+attempt:'');
     sc.onload=function(){hydrate();if(window.vpclRoute)window.vpclRoute();hydrate();};
     sc.onerror=function(){if(attempt<3)setTimeout(function(){loadCoreAssets(attempt+1);},800*(attempt+1));};
     document.head.appendChild(sc);
@@ -2221,7 +2226,7 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
      (0.7 MB) used to block every first visit inside assets.js. They now
      load only when a view that needs them is opened (or hovered). */
   var packs={
-    historico:{src:'assets-historico.js?v=20261231-dogny',loaded:false},
+    historico:{src:'assets-historico.js?v=20261231-logos-fix',loaded:false},
     normativa:{src:'assets-normativa.js?v=20261231-mantenimiento',loaded:false}
   };
   function loadPack(name){
@@ -2249,7 +2254,12 @@ Print this page as PDF for a one-page media kit.</p></section></div></section>
      club is ever left with a broken/blank logo space. */
   document.addEventListener('error',function(ev){
     var el=ev.target;if(!el||el.tagName!=='IMG')return;
-    if(el.dataset.asset&&(!el.src||el.src.indexOf('data:image/gif')===0||el.src==='data:,')){hydrate();return;}
+    if(el.dataset.asset){
+      /* Never replace a pack crest with initials: reset to the pending
+         placeholder and let hydrate() put the real logo back. */
+      if(!el.dataset.logoRetry){el.dataset.logoRetry='1';el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';setTimeout(hydrate,60);}
+      return;
+    }
     if(!(el.classList.contains('crest')||el.classList.contains('tlogo')||el.closest('.histchip')))return;
     if(!el.dataset.logoRetry){el.dataset.logoRetry='1';var src=el.src;el.removeAttribute('src');setTimeout(function(){el.src=src;},60);return;}
     var name=(el.alt||el.title||'VPCL').trim(),ini=name.split(/\s+/).slice(0,2).map(function(x){return x.charAt(0);}).join('').toUpperCase()||'VP';
@@ -2392,7 +2402,7 @@ function crestPath(name){
 }
 function crestImg(name, cls){
   var src=crestSrc(name),label=String(name||'VPCL').replace(/^.*\):\s*/,'').trim();
-  if(src)return '<img class="'+(cls||'crest')+' notranslate" translate="no" src="'+src+'" alt="'+esc(label)+'" title="'+esc(label)+'" loading="lazy" decoding="async">';
+  if(src){var p0=crestPath(name);return '<img class="'+(cls||'crest')+' notranslate" translate="no" src="'+src+'"'+(p0?' data-asset="'+esc(p0)+'"':'')+' alt="'+esc(label)+'" title="'+esc(label)+'" loading="lazy" decoding="async">';}
   /* Assets load async: emit a hydratable img instead of initials, so the
      Latest Results ticker (rendered before assets.js arrives) gets its
      logos as soon as hydrate() runs. */

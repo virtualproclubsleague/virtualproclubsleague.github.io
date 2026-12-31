@@ -26,8 +26,11 @@ for n in sorted(names):
         fail.append(f'ticker club without crest: {n}')
 if re.search(r'<img[^>]*src="data:,"', h):
     fail.append('invalid img placeholder src="data:," present (breaks logos)')
-for marker in ['__vpclLogoGuard', 'MutationObserver', "el.src.indexOf('data:image/gif')",
-               'loadCoreAssets', 'tteam notranslate']:
+for marker in ['__vpclLogoGuard', 'MutationObserver', 'Never replace a pack crest with initials',
+               'loadCoreAssets', 'tteam notranslate',
+               'img[data-asset^="assets/logos-historico/"]']:
+    # last marker: hydrate() must auto-load the historic pack on ANY view
+    # rendering a historic crest (home honours bug, 31 Dec 2026)
     if marker not in h:
         fail.append(f'logo guard marker missing: {marker}')
 for bad in ['Same identity', 'Own channels']:
@@ -40,5 +43,15 @@ for bad in ['VPCL España', 'EAFC Stats', 'translator.js']:
 for good in ['Regolamento VPCL Italia', 'eProClubs', '25 gennaio 2027', 'Coppa VPCL Italia']:
     if good not in reg:
         fail.append(f'regolamento Italia missing: {good}')
+import base64 as _b64
+for pack in ['assets.js', 'assets-historico.js']:
+    for path, b64 in re.findall(r'"(assets/[^"]+)":"data:image/\w+;base64,([^"]+)"', (root / pack).read_text()):
+        try:
+            raw = _b64.b64decode(b64, validate=True)
+        except Exception:
+            fail.append(f'corrupt base64 crest: {path}')
+            continue
+        if len(raw) > 40960:
+            fail.append(f'oversized crest ({len(raw)} bytes, slows every logo): {path}')
 print('FAIL\n' + '\n'.join(fail) if fail else f'OK logos: {len(club)} club + {len(hist)} historic crests, {len(names)} ticker clubs, guard present')
 sys.exit(1 if fail else 0)

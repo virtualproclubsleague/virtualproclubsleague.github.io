@@ -633,7 +633,7 @@
   if(!cfg.url){root.innerHTML='<section class="block"><h1>Club not found</h1><p><a href="#competitions">View leagues</a></p></section>';return;}
   var headers={apikey:cfg.anonKey};
   Promise.all([
-   fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/club_placeholders?select=bot_id,club,claimed_at,created_at&limit=1000',{headers:headers})
+   fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/club_placeholders?select=bot_id,club,claimed_by,created_at&limit=1000',{headers:headers})
      .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}),
    fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,positions,claimed_at&limit=2000',{headers:headers})
      .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})

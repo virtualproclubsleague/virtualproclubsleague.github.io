@@ -1535,7 +1535,7 @@
     var isAdmin=queueMe.role==='admin';
     Promise.all([
       sb('/rest/v1/player_placeholders?select=bot_id,vpcl_id,ea_id,club,ea_club_id,positions,ea_stats,claimed_at&order=club.asc&limit=2000').catch(function(){return [];}),
-      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_at&order=club.asc&limit=1000').catch(function(){return [];})
+      sb('/rest/v1/club_placeholders?select=bot_id,club,claimed_by,created_at&order=club.asc&limit=1000').catch(function(){return [];})
     ]).then(function(all){
       var term=(($('adm-ph-search')||{}).value||'').toLowerCase();
       var players=(all[0]||[]).filter(function(x){return !term||JSON.stringify(x).toLowerCase().indexOf(term)>-1;});

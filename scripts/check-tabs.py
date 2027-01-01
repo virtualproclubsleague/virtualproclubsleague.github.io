@@ -364,8 +364,13 @@ except Exception as e:
 try:
     vp=open('vpcl-positions.js',encoding='utf-8').read()
     ok=('VPCL_MAIN_POSITION' in vp and 'VPCL_POSITION_OR' in vp
-        and 'goalkeeper ranking' in vp
-        and 'vpcl-positions.js?v=20270102-posicion-mas-jugada' in html
+        and 'Premier 264: 352 rows' in vp and 'National League 282: 215' in vp
+        and vp.count('"competition":"VPCL Premier')==352
+        and vp.count('"competition":"VPCL Championship')==420
+        and vp.count('"competition":"VPCL One')==312
+        and vp.count('"competition":"VPCL Two')==378
+        and vp.count('"competition":"VPCL National League')==215
+        and 'vpcl-positions.js?v=20270102-posiciones-5-divisiones' in html
         and 'VPCL_POSITION_OR' in open('clubs.js',encoding='utf-8').read()
         and 'VPCL_POSITION_OR' in open('players.js',encoding='utf-8').read()
         and 'VPCL_POSITION_OR' in open('player-profile.js',encoding='utf-8').read()

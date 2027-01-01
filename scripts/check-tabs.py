@@ -186,7 +186,7 @@ try:
     career = fetch(base + 'player-career.js')
     auth = fetch(base + 'auth.js')
     history = fetch(base + 'player-history-i-v.js')
-    ok = ('player-career.js?v=20261231-estadisticas-trayectoria' in html
+    ok = ('player-career.js?v=20270101-bugs33' in html
           and 'data-career-stats' in auth and 'data-career-journey' in auth
           and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
           and 'player-history-i-v.js' in career

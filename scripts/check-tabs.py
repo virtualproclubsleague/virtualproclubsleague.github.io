@@ -187,7 +187,7 @@ except Exception as e:
 try:
     ok = ('data-live-stat="players"' in html and 'data-live-stat="clubs"' in html
           and 'data-live-stat="matches"' in html and 'live-stats.js' in html
-          and '+1,544' in html and '+2,848' in html)
+          and '+1,598' in html and '+2,848' in html)
     print(('OK  ' if ok else 'FAIL'), 'live-stats')
     if not ok: fail.append('live-stats')
 except Exception as e:

@@ -331,4 +331,16 @@ try:
 except Exception as e:
     print('FAIL','sin-plantilla-abandonaron',e);fail.append('sin-plantilla-abandonaron')
 
+# Header logo removed, Home tab remains (Didac, 1 Jan 2027)
+try:
+    header=html[html.index('<header class="site">'):html.index('</header>')]
+    ok=('class="logo"' not in header and 'data-nav="home"' in header
+        and 'id="vpcl-search"' in header and 'data-nav="register"' in header
+        and 'aria-label="VPCL"><img' in html)
+    print(('OK  ' if ok else 'FAIL'),'header-sin-logo-home')
+    if not ok: fail.append('header-sin-logo-home')
+except Exception as e:
+    print('FAIL','header-sin-logo-home',e);fail.append('header-sin-logo-home')
+
+
 sys.exit(1 if fail else 0)

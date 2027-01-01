@@ -705,7 +705,7 @@
 
   var seasonSquads=seasonSquadsFor(club,squad,progress);
   var playersHTML='<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Players by season</p><h2 class="title">Players</h2>'+
-   '<p class="note">One season at a time. An official <b>squad</b> (maximum 25 registrations) is shown only where verified on EAFC Stats. Clubs with no official squad, or that were defaults, show <b>no squad</b>: only the IDs that played for the team in VPCL, with their VPCL matches.</p>'+
+   '<p class="note">One season at a time. An official <b>squad</b> (maximum 25 registrations) is shown only where verified on EAFC Stats. Clubs with no official squad, or that abandoned the league, show <b>no squad</b>: only the IDs that played for the team in VPCL, with their VPCL matches.</p>'+
    '<p class="note"><span class="club-role club-role-c">C</span> <b>Captain</b>, in charge of the team · <span class="club-role club-role-mg">MG</span> <b>Manager</b>, runs the team.'+
    (assignedRoles?'':' This club\'s C/MG assignment is not in the verified data yet; the badge will appear next to their ID once assigned.')+'</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="players" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'');
@@ -715,7 +715,7 @@
     if(group.official)
      playersHTML+='<p class="note"><b>Official VPCL squad</b> registered on EAFC Stats ('+group.players.length+' registrations), with each player\'s VPCL matches. VPCL data only.</p>';
     else if(group.season==='Temporada VI')
-     playersHTML+='<p class="note"><b>No squad shown for this club</b>'+(group.defaultClub?' (default in Season VI)':'')+': only the IDs that played for this team in VPCL Season VI on EAFC Stats ('+group.players.length+' IDs), with their VPCL matches. VPCL data only.</p>';
+     playersHTML+='<p class="note"><b>No squad shown for this club</b>'+(group.defaultClub?' (abandoned in Season VI)':'')+': only the IDs that played for this team in VPCL Season VI on EAFC Stats ('+group.players.length+' IDs), with their VPCL matches. VPCL data only.</p>';
     playersHTML+='<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Player (EA ID)</th><th class="l">Usual position</th><th>VPCL matches played</th></tr></thead><tbody>'+
      group.players.map(function(b){
       return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc((b.eaStats||{}).gamesPlayed||'0')+'</b></td></tr>';}).join('')+
@@ -723,7 +723,7 @@
    }else if(group.noSquadLoad&&group.season==='Temporada VI'){
     playersHTML+='<p class="note"><b>No squad loaded.</b> This club left the league midway through Season VI, so its squad and IDs are not loaded.</p>';
    }else if(group.season==='Temporada VI'){
-    playersHTML+='<p class="note"><b>No squad and no IDs shown.</b> '+(isDefaultClub(club)?'Default club in Season VI with ':'')+'No VPCL player list for this club on EAFC Stats, so no generic EA Clubs members are shown as a squad and no IDs are invented.</p>';
+    playersHTML+='<p class="note"><b>No squad and no IDs shown.</b> '+(isDefaultClub(club)?'This club abandoned Season VI. ':'')+'No VPCL player list for this club on EAFC Stats, so no generic EA Clubs members are shown as a squad and no IDs are invented.</p>';
    }else{
     playersHTML+='<p class="note"><b>No squad for '+esc(seasonEn(group.season))+': IDs that played are not available in the verified public source.</b> TransferPlay does not expose a reliable season-by-season squad for this club (its general player list mixes spells/clubs and full statistics sit behind the app/login), so no names are invented and no players are borrowed from another season. The club\'s matches by season and its season ELO are recorded under Progress.</p>';
    }
@@ -798,7 +798,7 @@
 
   root.innerHTML='<p class="crumbs"><a href="#spain">← VPCL Spain</a>'+(club.current?' / <a href="#division/'+club.division.id+'/vi">'+esc(club.division.name)+'</a>':' / History')+' / '+esc(club.name)+'</p>'+
    '<div class="club-intro"><div><p class="eyebrow">Club profile · '+esc(club.division.tier)+' '+esc(club.division.name)+(club.current?' · Season VI':' · TransferPlay history')+'</p>'+
-   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" title="Default club in Season VI">DEFAULT</span>':'')+'</h1>'+
+   '<h1>'+(window.crestImg?window.crestImg(club.name):'')+'<span>'+esc(club.name)+'</span>'+founderBadge(club)+(isDefaultClub(club)?' <span class="club-default" data-vpcl-label="abandoned" title="Abandoned in Season VI">Abandonment</span>':'')+'</h1>'+
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
    (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+

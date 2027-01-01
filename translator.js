@@ -18,56 +18,58 @@ current=BASE;
    German (de-CH). */
 var GT={ch:'de'};function gt(l){return GT[l]||l;}
 
-/* Controlled sports labels. Google Translate renders the ambiguous
+/* Controlled sports labels. "Abandoned" (a club that left/defaulted) is
+   controlled too: Google rendered "Default" as "predeterminado" in
+   Spanish; Didac corrected it to "Abandono" (1 Jan 2027). Google Translate renders the ambiguous
    "Honours"/"Competitions" as honours/contests in some languages, so these
    four labels are never left to it: every offered language has its exact
    sporting equivalent here (es: Palmarés / Competiciones /
    Subcompeticiones), and tagged elements are marked notranslate. */
-var LABEL_KEYS=['honours','competitions','subcompetitions','mainCompetitions','crestHistory'];
+var LABEL_KEYS=['honours','competitions','subcompetitions','mainCompetitions','crestHistory','abandoned'];
 var LABELS={
-en:['Honours','Competitions','Sub-competitions','Main competitions','Crest history'],
-es:['Palmarés','Competiciones','Subcompeticiones','Competiciones principales','Historia de escudos'],
-ca:['Palmarès','Competicions','Subcompeticions','Competicions principals','Història dels escuts'],
-eu:['Palmaresa','Lehiaketak','Azpilehiaketak','Lehiaketa nagusiak','Armarrien historia'],
-gl:['Palmarés','Competicións','Subcompeticións','Competicións principais','Historia dos escudos'],
-it:['Palmarès','Competizioni','Competizioni secondarie','Competizioni principali','Storia degli stemmi'],
-fr:['Palmarès','Compétitions','Sous-compétitions','Compétitions principales','Histoire des blasons'],
-pt:['Palmarés','Competições','Subcompetições','Competições principais','História dos emblemas'],
-de:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe','Wappengeschichte'],
-ch:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe','Wappengeschichte'],
-nl:['Erelijst','Competities','Subcompetities','Hoofdcompetities','Geschiedenis van de emblemen'],
-lb:['Palmarès','Kompetitiounen','Ënnerkompetitiounen','Haaptkompetitiounen','Geschicht vun de Wopen'],
-ga:['Onóracha','Comórtais','Fo-chomórtais','Príomhchomórtais','Stair na suaitheantas'],
-cy:['Anrhydeddau','Cystadlaethau','Is-gystadlaethau','Prif gystadlaethau','Hanes y bathodynnau'],
-da:['Titler','Turneringer','Underturneringer','Hovedturneringer','Klublogoets historie'],
-sv:['Meriter','Tävlingar','Undertävlingar','Huvudtävlingar','Klubbmärkets historia'],
-no:['Meritter','Konkurranser','Underkonkurranser','Hovedkonkurranser','Klubbmerkehistorie'],
-fi:['Saavutukset','Kilpailut','Alakilpailut','Pääkilpailut','Seuratunnuksen historia'],
-is:['Afrek','Keppnir','Undirkeppnir','Aðalkeppnir','Saga skjaldarmerkisins'],
-et:['Tiitlid','Võistlused','Alamvõistlused','Põhivõistlused','Klubi vapi ajalugu'],
-lv:['Tituli','Sacensības','Apakšsacensības','Galvenās sacensības','Kluba ģerboņa vēsture'],
-lt:['Titulai','Varžybos','Antrinės varžybos','Pagrindinės varžybos','Klubo herbo istorija'],
-pl:['Sukcesy','Rozgrywki','Rozgrywki podrzędne','Główne rozgrywki','Historia herbów'],
-cs:['Úspěchy','Soutěže','Podsoutěže','Hlavní soutěže','Historie znaků'],
-sk:['Úspechy','Súťaže','Podsúťaže','Hlavné súťaže','História znakov'],
-sl:['Lovorike','Tekmovanja','Podtekmovanja','Glavna tekmovanja','Zgodovina grbov'],
-hr:['Trofeji','Natjecanja','Podnatjecanja','Glavna natjecanja','Povijest grbova'],
-bs:['Trofeji','Takmičenja','Podtakmičenja','Glavna takmičenja','Historija grbova'],
-sr:['Трофеји','Такмичења','Подтакмичења','Главна такмичења','Историја грбова'],
-sq:['Trofe','Garat','Nën-garat','Garat kryesore','Historia e stemave'],
-mk:['Трофеи','Натпреварувања','Поднатпреварувања','Главни натпреварувања','Историја на грбовите'],
-bg:['Трофеи','Състезания','Подсъстезания','Основни състезания','История на гербовете'],
-ro:['Palmares','Competiții','Subcompetiții','Competiții principale','Istoria stemelor'],
-hu:['Trófeák','Versenyek','Alversenyek','Főversenyek','Címertörténet'],
-el:['Τίτλοι','Διοργανώσεις','Υποδιοργανώσεις','Κύριες διοργανώσεις','Ιστορία εμβλημάτων'],
-mt:['Unuri','Kompetizzjonijiet','Subkompetizzjonijiet','Kompetizzjonijiet ewlenin','Storja tal-istemmi'],
-tr:['Başarılar','Müsabakalar','Alt müsabakalar','Ana müsabakalar','Arma tarihi'],
-uk:['Трофеї','Змагання','Підзмагання','Основні змагання','Історія гербів'],
-ru:['Трофеи','Соревнования','Подсоревнования','Основные соревнования','История гербов'],
-be:['Трафеі','Спаборніцтвы','Падспаборніцтвы','Асноўныя спаборніцтвы','Гісторыя гербаў'],
-hy:['Գավաթներ','Մրցումներ','Ենթամրցումներ','Հիմնական մրցումներ','Զինանշանների պատմություն'],
-ka:['ტიტულები','შეჯიბრებები','ქვეშეჯიბრებები','ძირითადი შეჯიბრებები','გერბების ისტორია'],
-az:['Kuboklar','Yarışlar','Alt yarışlar','Əsas yarışlar','Gerblərin tarixi']};
+en:['Honours','Competitions','Sub-competitions','Main competitions','Crest history','Abandonment'],
+es:['Palmarés','Competiciones','Subcompeticiones','Competiciones principales','Historia de escudos','Abandono'],
+ca:['Palmarès','Competicions','Subcompeticions','Competicions principals','Història dels escuts','Abandonament'],
+eu:['Palmaresa','Lehiaketak','Azpilehiaketak','Lehiaketa nagusiak','Armarrien historia','Uztea'],
+gl:['Palmarés','Competicións','Subcompeticións','Competicións principais','Historia dos escudos','Abandono'],
+it:['Palmarès','Competizioni','Competizioni secondarie','Competizioni principali','Storia degli stemmi','Abbandono'],
+fr:['Palmarès','Compétitions','Sous-compétitions','Compétitions principales','Histoire des blasons','Abandon'],
+pt:['Palmarés','Competições','Subcompetições','Competições principais','História dos emblemas','Abandono'],
+de:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe','Wappengeschichte','Rückzug'],
+ch:['Erfolge','Wettbewerbe','Unterwettbewerbe','Hauptwettbewerbe','Wappengeschichte','Rückzug'],
+nl:['Erelijst','Competities','Subcompetities','Hoofdcompetities','Geschiedenis van de emblemen','Terugtrekking'],
+lb:['Palmarès','Kompetitiounen','Ënnerkompetitiounen','Haaptkompetitiounen','Geschicht vun de Wopen','Opgiwen'],
+ga:['Onóracha','Comórtais','Fo-chomórtais','Príomhchomórtais','Stair na suaitheantas','Tarraingt siar'],
+cy:['Anrhydeddau','Cystadlaethau','Is-gystadlaethau','Prif gystadlaethau','Hanes y bathodynnau','Tynnu\'n ôl'],
+da:['Titler','Turneringer','Underturneringer','Hovedturneringer','Klublogoets historie','Tilbagetrækning'],
+sv:['Meriter','Tävlingar','Undertävlingar','Huvudtävlingar','Klubbmärkets historia','Tillbakadragande'],
+no:['Meritter','Konkurranser','Underkonkurranser','Hovedkonkurranser','Klubbmerkehistorie','Tilbaketrekking'],
+fi:['Saavutukset','Kilpailut','Alakilpailut','Pääkilpailut','Seuratunnuksen historia','Luovutus'],
+is:['Afrek','Keppnir','Undirkeppnir','Aðalkeppnir','Saga skjaldarmerkisins','Fráfall'],
+et:['Tiitlid','Võistlused','Alamvõistlused','Põhivõistlused','Klubi vapi ajalugu','Loobumine'],
+lv:['Tituli','Sacensības','Apakšsacensības','Galvenās sacensības','Kluba ģerboņa vēsture','Atteikšanās'],
+lt:['Titulai','Varžybos','Antrinės varžybos','Pagrindinės varžybos','Klubo herbo istorija','Pasitraukimas'],
+pl:['Sukcesy','Rozgrywki','Rozgrywki podrzędne','Główne rozgrywki','Historia herbów','Wycofanie'],
+cs:['Úspěchy','Soutěže','Podsoutěže','Hlavní soutěže','Historie znaků','Odstoupení'],
+sk:['Úspechy','Súťaže','Podsúťaže','Hlavné súťaže','História znakov','Odstúpenie'],
+sl:['Lovorike','Tekmovanja','Podtekmovanja','Glavna tekmovanja','Zgodovina grbov','Odstop'],
+hr:['Trofeji','Natjecanja','Podnatjecanja','Glavna natjecanja','Povijest grbova','Odustajanje'],
+bs:['Trofeji','Takmičenja','Podtakmičenja','Glavna takmičenja','Historija grbova','Odustajanje'],
+sr:['Трофеји','Такмичења','Подтакмичења','Главна такмичења','Историја грбова','Одустајање'],
+sq:['Trofe','Garat','Nën-garat','Garat kryesore','Historia e stemave','Tërheqje'],
+mk:['Трофеи','Натпреварувања','Поднатпреварувања','Главни натпреварувања','Историја на грбовите','Повлекување'],
+bg:['Трофеи','Състезания','Подсъстезания','Основни състезания','История на гербовете','Оттегляне'],
+ro:['Palmares','Competiții','Subcompetiții','Competiții principale','Istoria stemelor','Retragere'],
+hu:['Trófeák','Versenyek','Alversenyek','Főversenyek','Címertörténet','Visszalépés'],
+el:['Τίτλοι','Διοργανώσεις','Υποδιοργανώσεις','Κύριες διοργανώσεις','Ιστορία εμβλημάτων','Αποχώρηση'],
+mt:['Unuri','Kompetizzjonijiet','Subkompetizzjonijiet','Kompetizzjonijiet ewlenin','Storja tal-istemmi','Irtirar'],
+tr:['Başarılar','Müsabakalar','Alt müsabakalar','Ana müsabakalar','Arma tarihi','Çekilme'],
+uk:['Трофеї','Змагання','Підзмагання','Основні змагання','Історія гербів','Відмова'],
+ru:['Трофеи','Соревнования','Подсоревнования','Основные соревнования','История гербов','Снятие'],
+be:['Трафеі','Спаборніцтвы','Падспаборніцтвы','Асноўныя спаборніцтвы','Гісторыя гербаў','Зняцце'],
+hy:['Գավաթներ','Մրցումներ','Ենթամրցումներ','Հիմնական մրցումներ','Զինանշանների պատմություն','Հրաժարում'],
+ka:['ტიტულები','შეჯიბრებები','ქვეშეჯიბრებები','ძირითადი შეჯიბრებები','გერბების ისტორია','მოხსნა'],
+az:['Kuboklar','Yarışlar','Alt yarışlar','Əsas yarışlar','Gerblərin tarixi','Çəkilmə']};
 function applyLabels(){
   var vals=LABELS[current]||LABELS.en;
   document.querySelectorAll('[data-vpcl-label]').forEach(function(el){

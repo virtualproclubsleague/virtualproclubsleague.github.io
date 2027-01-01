@@ -1004,7 +1004,7 @@ nav.main a.on svg,nav.main button.more-btn.on svg{color:#16000a}
       Inside each division, choose the <b>season</b> and its standings, all its matchdays
       and its stats load, with filters by matchday and by team. History only appears in the
       divisions and tournaments that have it.</p>
-      <p class="note"><b>Divisions have 14 clubs.</b> If 15 appear in a standings table, it is because a club dropped out (default) during the season and a replacement club came in; both are shown in the table.</p>
+      <p class="note"><b>Divisions have 14 clubs.</b> If 15 appear in a standings table, it is because a club abandoned the league during the season and a replacement club came in; both are shown in the table.</p>
       <div class="divgrid" id="divgrid"></div>
     </section>
 
@@ -2471,7 +2471,7 @@ function crestImg(name, cls){
 function matchRow(m,lang,country){
   var it=(country==='IT'||m[6]==='IT'), cls='match'+(it?' it':'');
   var tags='';
-  if(m[5]) tags+='<small class="tag def">'+esc(m[5]==='por defecto'?'by default':m[5])+'</small>';
+  if(m[5]) tags+='<small class="tag def">'+(m[5]==='por defecto'?'<span data-vpcl-label="abandoned">Abandonment</span>':esc(m[5]))+'</small>';
   if(m[4]==='programado'){
     return '<div class="'+cls+'" data-teams="'+esc((m[0]+' '+m[2]).toLowerCase())+'"><span class="team">'+crestImg(m[0])+'<span>'+esc(m[0])+'</span></span>'+
       '<span class="score pending">vs</span><span class="team r"><span>'+esc(m[2])+'</span>'+crestImg(m[2])+'</span>'+
@@ -2839,8 +2839,8 @@ function renderCompetition(kind,comp,seasonKey){
       '<div class="tablelegend">'+
       (d.id!=='premier'?'<span><i class="lg-direct"></i>Direct promotion</span><span><i class="lg-playoff"></i>Promotion via play-offs</span>':'')+
       (d.id!=='national-league'?'<span><i class="lg-down"></i>Relegation</span>':'')+
-      '<span><i class="lg-default"></i>Default</span></div>'+
-      '<p class="note">Divisions have <b>14 clubs</b>; if 15 appear in the table, a club dropped out (default) and a replacement came in during the season.</p>'+
+      '<span><i class="lg-default"></i><span data-vpcl-label="abandoned">Abandonment</span></span></div>'+
+      '<p class="note">Divisions have <b>14 clubs</b>; if 15 appear in the table, a club abandoned the league and a replacement came in during the season.</p>'+
       ''+
       '</section></aside>'+playerStatsEmbedHTML('vi',name)+'</div>';
     html+='<section class="block matchdays-below" style="padding-top:8px">'+
@@ -3811,7 +3811,7 @@ addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest
 if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,3000);})();</script>
 <script src="players.js?v=20261228-completo" defer></script>
 <script src="squads-vi-eafcstats.js?v=20270101-sin-plantilla-abandonaron" defer></script>
-<script src="clubs.js?v=20270101-sin-plantilla-abandonaron" defer></script>
+<script src="clubs.js?v=20270101-abandono" defer></script>
 <script src="player-career.js?v=20270101-sin-plantilla-abandonaron" defer></script>
 <script src="player-profile.js?v=20270101-bugs33" defer></script>
 <script src="auth.js?v=20270101-bugs33" defer></script>
@@ -3996,6 +3996,6 @@ if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:4000});else 
 })();
 </script>
 <script src="live-stats.js?v=20270101-1557-jugadores" defer></script>
-<script src="translator.js?v=20270101-espacios-traduccion"></script>
+<script src="translator.js?v=20270101-abandono"></script>
 </body>
 </html>

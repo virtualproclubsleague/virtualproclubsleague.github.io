@@ -75,12 +75,12 @@ except Exception as e:
 # must protect all five official names plus the bare labels, and the
 # home page must load that translator version (no stale cache).
 try:
-    tr = fetch(base + 'translator.js?v=20270101-espacios-traduccion')
+    tr = fetch(base + 'translator.js?v=20270101-abandono')
     names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
              'VPCL National League']
     ok = (all(n in tr for n in names) and 'DIVISION_LABELS' in tr
           and 'wrapDivisionLabels' in tr
-          and 'translator.js?v=20270101-espacios-traduccion' in html)
+          and 'translator.js?v=20270101-abandono' in html)
     print(('OK  ' if ok else 'FAIL'), 'divisions-notranslate')
     if not ok: fail.append('divisions-notranslate')
 except Exception as e:
@@ -91,7 +91,7 @@ except Exception as e:
 # must not glue to neighbouring translated words ("VPCL Twocampeones").
 try:
     import re as _re
-    tr2 = fetch(base + 'translator.js?v=20270101-espacios-traduccion')
+    tr2 = fetch(base + 'translator.js?v=20270101-abandono')
     glued = _re.findall(r'(?:Premier|Championship|National League|VPCL (?:One|Two))[a-záéíóúñ]|(?<!\\)[a-záéíóúñ](?:VPCL|Premier|Championship)\b', html)
     ok = ('fixProtectedSpaces' in tr2 and 'vpcl-teamname' in tr2 and not glued)
     print(('OK  ' if ok else 'FAIL'), 'translation-spaces', glued[:3])
@@ -310,7 +310,7 @@ try:
     ok=('No squad shown for this club' in cl and 'IDs who played' in cl
         and 'OFFICIAL_SQUAD_CLUBS' in cl and "'CD Real Toledo'" in cl
         and '25 EA Clubs members' not in cl
-        and 'clubs.js?v=20270101-sin-plantilla-abandonaron' in html)
+        and 'clubs.js?v=20270101-abandono' in html)
     print(('OK  ' if ok else 'FAIL'),'ids-sin-plantilla-defaults')
     if not ok: fail.append('ids-sin-plantilla-defaults')
 except Exception as e:
@@ -330,6 +330,23 @@ try:
     if not ok: fail.append('sin-plantilla-abandonaron')
 except Exception as e:
     print('FAIL','sin-plantilla-abandonaron',e);fail.append('sin-plantilla-abandonaron')
+
+# "Default" club = Abandono, never "predeterminado" (Didac, 1 Jan 2027)
+try:
+    cl=open('clubs.js',encoding='utf-8').read()
+    tr=open('translator.js',encoding='utf-8').read()
+    ok=("'abandoned'" in tr and "'Abandono'" in tr and "'Abbandono'" in tr
+        and 'data-vpcl-label="abandoned"' in cl
+        and 'data-vpcl-label="abandoned"' in html
+        and '>DEFAULT</span>' not in cl and 'Default club in Season VI' not in cl
+        and '(default in Season VI)' not in cl
+        and 'dropped out (default)' not in html
+        and "?'by default'" not in html
+        and 'predeterminado' not in html and 'predeterminado' not in cl)
+    print(('OK  ' if ok else 'FAIL'),'traduccion-abandono')
+    if not ok: fail.append('traduccion-abandono')
+except Exception as e:
+    print('FAIL','traduccion-abandono',e);fail.append('traduccion-abandono')
 
 # Header logo removed, Home tab remains (Didac, 1 Jan 2027)
 try:

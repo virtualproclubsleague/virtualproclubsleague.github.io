@@ -24,6 +24,10 @@
     { "Club": { "Temporada VI": ["EA ID", ...] } }. When present it
     overrides the EA Clubs member list, which can exceed 25. */
  window.VPCL_SQUADS_EAFCSTATS=window.VPCL_SQUADS_EAFCSTATS||{};
+ /* Venus Esports: official VPCL One Season VI squad, 14 registrations
+    (EAFC Stats team 405). VPCL data only; Copa VPCL Season VI had
+    0 registrations. Stats below are VPCL Season VI matches/rating. */
+ window.VPCL_SQUADS_EAFCSTATS['Venus Esports']={'Temporada VI':[{eaId:'zapa325',club:'Venus Esports',positions:['MCD'],eaStats:{gamesPlayed:'18',ratingAve:'7.9'}},{eaId:'RL_GAUCHO',club:'Venus Esports',positions:['MC'],eaStats:{gamesPlayed:'16',ratingAve:'7.1'}},{eaId:'badaloni11',club:'Venus Esports',positions:['DC'],eaStats:{gamesPlayed:'15',ratingAve:'6.6'}},{eaId:'BlopZ_R',club:'Venus Esports',positions:['MC'],eaStats:{gamesPlayed:'15',ratingAve:'7.4'}},{eaId:'Bordelux01',club:'Venus Esports',positions:['POR','DFC'],eaStats:{gamesPlayed:'15',ratingAve:'5.9'}},{eaId:'Tana-G-B-',club:'Venus Esports',positions:['DFC'],eaStats:{gamesPlayed:'15',ratingAve:'7.1'}},{eaId:'Xx_Jimeneez_Xx',club:'Venus Esports',positions:['DC'],eaStats:{gamesPlayed:'15',ratingAve:'6.6'}},{eaId:'ASE_JOSETE',club:'Venus Esports',positions:['DFC','MC'],eaStats:{gamesPlayed:'14',ratingAve:'7.0'}},{eaId:'burpils',club:'Venus Esports',positions:['DFC','MC'],eaStats:{gamesPlayed:'14',ratingAve:'7.0'}},{eaId:'jattrickii',club:'Venus Esports',positions:['MD'],eaStats:{gamesPlayed:'14',ratingAve:'6.5'}},{eaId:'Devil_Black32',club:'Venus Esports',positions:['DFC'],eaStats:{gamesPlayed:'11',ratingAve:'7.5'}},{eaId:'Lasketo',club:'Venus Esports',positions:['MI'],eaStats:{gamesPlayed:'8',ratingAve:'6.8'}},{eaId:'TTVMariban24',club:'Venus Esports',positions:['MC','DC'],eaStats:{gamesPlayed:'5',ratingAve:'7.1'}},{eaId:'merinobejar7',club:'Venus Esports',positions:['MC'],eaStats:{gamesPlayed:'3',ratingAve:'6.4'}}]};
  /* VPCL Italia Stagione 1 founder clubs: add each confirmed club name here;
     they get the same EQUIPO FUNDADOR label as España Temporada I clubs. */
  window.VPCL_FOUNDER_CLUBS_ITALIA=window.VPCL_FOUNDER_CLUBS_ITALIA||[];
@@ -696,6 +700,8 @@
   seasonSquads.forEach(function(group,groupIndex){
    playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'" data-club-season-panel="players" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'><h3 class="subhead">'+esc(seasonEn(group.season))+' <span class="club-squad-count">'+group.players.length+' / 25 players</span></h3>';
    if(group.players.length){
+    if(group.season==='Temporada VI'&&group.configured)
+     playersHTML+='<p class="note">Official VPCL squad registered on EAFC Stats for Season VI ('+group.players.length+' registrations). VPCL data only.</p>';
     if(group.season==='Temporada VI'&&!group.configured)
      playersHTML+='<p class="note">VPCL squad of 25 players according to EAFC Stats. While the official EAFC Stats squad loads, 25 EA Clubs members verified on 21 December 2026 are shown, ordered by EA matches; “Matches” are the player\'s EA Clubs matches.</p>';
     if(group.total>VPCL_SQUAD_LIMIT)

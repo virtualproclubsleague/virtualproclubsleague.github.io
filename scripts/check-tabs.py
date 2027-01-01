@@ -304,4 +304,16 @@ try:
 except Exception as e:
     print('FAIL','admin-subtabs-swipeable',e);fail.append('admin-subtabs-swipeable')
 
+# No squad for default/no-squad clubs, only IDs that played (Didac, 1 Jan 2027)
+try:
+    cl=open('clubs.js',encoding='utf-8').read()
+    ok=('No squad shown for this club' in cl and 'IDs who played' in cl
+        and 'OFFICIAL_SQUAD_CLUBS' in cl and "'CD Real Toledo'" in cl
+        and '25 EA Clubs members' not in cl
+        and 'clubs.js?v=20270101-ids-sin-plantilla' in html)
+    print(('OK  ' if ok else 'FAIL'),'ids-sin-plantilla-defaults')
+    if not ok: fail.append('ids-sin-plantilla-defaults')
+except Exception as e:
+    print('FAIL','ids-sin-plantilla-defaults',e);fail.append('ids-sin-plantilla-defaults')
+
 sys.exit(1 if fail else 0)

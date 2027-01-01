@@ -1,4 +1,7 @@
-/* VPCL Season VI squads from EAFC Stats, VPCL data only.
+/* VPCL Season VI IDs that played, from EAFC Stats, VPCL data only.
+   Not official squads/plantillas except Venus Esports (verified
+   registrations, overridden in clubs.js): clubs with no official
+   squad or that were defaults show only these IDs and VPCL matches.
    Generated 2027-01-01 from season-vi-eafcstats-data.js (EAFC Stats team
    player lists filtered by VPCL competition, extracted 2026-12-25):
    every player who played VPCL Season VI for the club, with their VPCL

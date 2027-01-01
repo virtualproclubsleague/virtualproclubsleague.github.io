@@ -75,12 +75,12 @@ except Exception as e:
 # must protect all five official names plus the bare labels, and the
 # home page must load that translator version (no stale cache).
 try:
-    tr = fetch(base + 'translator.js?v=20261230-divisiones')
+    tr = fetch(base + 'translator.js?v=20270101-bugs33')
     names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
              'VPCL National League']
     ok = (all(n in tr for n in names) and 'DIVISION_LABELS' in tr
           and 'wrapDivisionLabels' in tr
-          and 'translator.js?v=20261230-divisiones' in html)
+          and 'translator.js?v=20270101-bugs33' in html)
     print(('OK  ' if ok else 'FAIL'), 'divisions-notranslate')
     if not ok: fail.append('divisions-notranslate')
 except Exception as e:

@@ -1,18 +1,19 @@
-/* Live VPCL numbers (Didac, 31 Dec 2026): the home counters react to
-   real registrations on the website.
-   - Players: verified base +1,544, plus every historical profile
-     claimed/registered on the web (player_placeholders.claimed_at).
-   - Clubs: 69 clubs in Spain Season VI, plus every club created/
-     registered on the web (club_placeholders, admin panel).
-   - Matches: verified +2,848 played, plus every new played result
-     recorded on the web (vpcl_results with a score).
-   Counts only ever go up from the verified bases; nothing is invented.
-   Refreshed every 60 seconds and animated when they change. */
+/* Live VPCL numbers (Didac, 31 Dec 2026; corrected 1 Jan 2027):
+   - Players: verified base +1,544, plus claimed/registered profiles
+     whose club is not already a registered club. If a club is already
+     registered and its manager registers, that does not add to the
+     live numbers.
+   - Clubs: 69 clubs in Spain Season VI. A club already registered
+     (including one created by the admin) plus its manager registering
+     never adds +1.
+   - Matches: verified +2,848 played, plus new played results.
+   The badge only ever says LIVE, never live +N. */
 (function(){
   'use strict';
   var BASE={players:1544,clubs:69,matches:2848};
   var current={players:BASE.players,clubs:BASE.clubs,matches:BASE.matches};
   function fmt(n){return n.toLocaleString('en-GB');}
+  function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
   function render(key,value,animate){
     document.querySelectorAll('[data-live-stat="'+key+'"]').forEach(function(el){
       var prefix=el.dataset.livePrefix||'';
@@ -30,12 +31,15 @@
       requestAnimationFrame(step);
     });
   }
+  function rows(cfg,path){
+    return fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/'+path,{headers:{apikey:cfg.anonKey}})
+      .then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});
+  }
   function count(cfg,path){
     return fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/'+path,{
       method:'HEAD',headers:{apikey:cfg.anonKey,Prefer:'count=exact',Range:'0-0'}
     }).then(function(r){
-      var range=r.headers.get('content-range')||'';
-      var total=parseInt(range.split('/')[1],10);
+      var total=parseInt((r.headers.get('content-range')||'').split('/')[1],10);
       return isNaN(total)?0:total;
     }).catch(function(){return 0;});
   }
@@ -43,23 +47,20 @@
     var cfg=window.VPCL_SUPABASE||{};
     if(!cfg.url)return;
     Promise.all([
-      count(cfg,'player_placeholders?select=bot_id&claimed_at=not.is.null'),
-      count(cfg,'club_placeholders?select=bot_id&bot_id=like.VPCL-CLUB-*'),
+      rows(cfg,'player_placeholders?select=club&claimed_at=not.is.null&limit=2000'),
+      rows(cfg,'club_placeholders?select=club&bot_id=like.VPCL-CLUB-*&limit=1000'),
       count(cfg,'vpcl_results?select=season&home_score=not.is.null&away_score=not.is.null')
     ]).then(function(all){
-      var next={players:BASE.players+all[0],clubs:BASE.clubs+all[1],matches:BASE.matches+all[2]};
+      var registeredClubs={};
+      (all[1]||[]).forEach(function(c){registeredClubs[norm(c.club)]=1;});
+      var playerInc=(all[0]||[]).filter(function(p){return !registeredClubs[norm(p.club)];}).length;
+      var next={players:BASE.players+playerInc,clubs:BASE.clubs,matches:BASE.matches+all[2]};
       Object.keys(next).forEach(function(key){
         if(next[key]!==current[key]){render(key,next[key],true);current[key]=next[key];}
       });
-      /* Fixed verified base + live increment, merged in one number:
-         the badge only shows how much of the total arrived live. */
-      [['players',all[0]],['clubs',all[1]],['matches',all[2]]].forEach(function(pair){
-        document.querySelectorAll('[data-live-inc="'+pair[0]+'"]').forEach(function(el){
-          el.textContent=pair[1]>0?'live +'+pair[1]:'live';
-        });
-      });
+      document.querySelectorAll('[data-live-inc]').forEach(function(el){el.textContent='live';});
       var note=document.querySelector('[data-live-stats-note]');
-      if(note)note.textContent='One merged number each: verified base (1,544 players · 69 clubs · 2,848 matches) plus live registrations/results on this website, shown as live +N. Updated '+
+      if(note)note.textContent='One merged number each: verified base (1,544 players · 69 clubs · 2,848 matches) plus live registrations/results on this website. A manager registering for an already registered club does not add to these numbers. Updated '+
         new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.';
     });
   }

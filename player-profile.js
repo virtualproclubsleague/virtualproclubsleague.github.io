@@ -92,8 +92,8 @@
    '<div class="pp-shield"><small>ELO VPCL</small>'+(elo===null?'No data':elo)+'</div>'+
    '</div>'+
    '<div class="pp-club">'+crest+'<span>'+(club?'<a href="#club/'+slug(club.name)+'"><b>'+esc(club.name)+'</b></a> · '+esc(club.division.name)+' · Season VI':'<b>'+esc(b.club)+'</b>')+
-   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'VPCL position to be confirmed')+''+'</span></div>';
-  var tabs=[['resumen','Summary'],['trayectoria','Journey'],['estadisticas','Statistics'],['partidos','Matches'],['palmares','Honours'],['redes','Socials']];
+   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Position not recorded')+''+'</span></div>';
+  var tabs=[['resumen','Overview'],['trayectoria','Journey'],['estadisticas','Statistics'],['partidos','Matches'],['palmares','Honours'],['redes','Socials']];
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'"'+(t[0]==='palmares'?' data-vpcl-label="honours"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';
   var resumen='<section class="pp-panel" data-pp-panel="resumen">'+

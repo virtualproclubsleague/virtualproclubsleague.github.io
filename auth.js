@@ -489,7 +489,7 @@
       tile('Positions',esc((s.positions&&s.positions.length)?s.positions.map(function(x,i){return (i+1)+'. '+x;}).join(' · '):'—'))+
       (s.country?tile('Country',esc(s.country)+(s.platform?' · '+esc(s.platform):'')):'')+
       (s.playerBotId?tile('Pre-created profile',esc(s.playerBotId)+(s.botClub?' · EA club '+esc(s.botClub):'')):'')+
-      ((s.botId&&(s.role==='Manager'||s.claimClub))?tile('Club placeholder',esc(s.botId)):'')+
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?tile('Club account',esc(s.botId)):'')+
       '</div>'+
       (prefs.contacts?'<p style="line-height:1.9"><span class="prow">Email: <b>'+esc(s.email)+'</b></span>'+
         (contacts.length?contacts.map(function(c){return '<span class="prow">'+c+'</span>';}).join(''):'<span class="prow note">No optional contacts added.</span>')+'</p>':'')+
@@ -824,7 +824,7 @@
     box.innerHTML='<b>'+esc(s.email)+'</b>'+(s.vpclId?'<br>Your VPCL ID: <span class="pid">'+esc(s.vpclId)+'</span>':'')+
       (s.identityType==='platform'?' · '+esc(s.platform||'Platform')+' ID <b>'+esc(s.platformId||'')+'</b> · '+esc(s.platformState||'Pending verification'):(s.eaId?' · Your EA ID (player) <b>'+esc(s.eaId)+'</b>':''))+(s.playerBotId?'<br>Player pre-created profile assigned: '+esc(s.playerBotId):'')+(s.club?'<br>Club: '+esc(s.club):'<br>'+esc(s.situation||'Looking for a club')+' · no club assigned')+
       ((s.discord||s.twitter||s.instagram||s.phone)?'<br>Contact: '+[s.discord?'Discord '+esc(s.discord):'',s.twitter?'X '+esc(s.twitter):'',s.instagram?'Instagram '+esc(s.instagram):'',s.phone?'Phone '+esc(s.phone):''].filter(Boolean).join(' · '):'')+'<br>Role: '+esc(s.role||'Player')+' · EA link: '+esc(s.linkState||'Pending approval')+
-      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club placeholder account (separate from your player ID): '+esc(s.botId):'')+'<br><a href="#profile" style="color:var(--pink2);font-weight:700">View my player profile</a>';
+      ((s.botId&&(s.role==='Manager'||s.claimClub))?'<br>Club account (separate from your player ID): '+esc(s.botId):'')+'<br><a href="#profile" style="color:var(--pink2);font-weight:700">View my player profile</a>';
     /* Admin panel only with a profile freshly read from the server in this
        page load. A cached/local session can never open it. */
     gateAdmin(server&&s.verified===true?s.role:'');
@@ -1056,7 +1056,7 @@
         field('Platform state','platform_state',a.platform_state||'Not applicable',{options:['Not applicable','Pending verification','Verified','Rejected']})+
         field('Claim club','claim_club',a.claim_club?'true':'false',{options:['false','true']})+
         field('Player pre-created profile','player_bot_id',a.player_bot_id)+
-        field('Club placeholder','bot_id',a.bot_id)+
+        field('Club account','bot_id',a.bot_id)+
         field('Error','error',a.error)+field('Source URL','source_url',a.source_url)+
         field('Admin notes','admin_notes',a.admin_notes,{textarea:true})+
         '</div>'+
@@ -1428,7 +1428,7 @@
       field('Link / registration state','link_state',pr.link_state,{options:['Pending approval','Approved','Rejected'],disabled:locked})+
       (isAdmin?field('Role (admin cannot be granted)','role',targetAdmin?'admin':pr.role,{options:targetAdmin?['admin']:['Player','Manager','Mod'],disabled:self||targetAdmin}):'')+
       field('Player pre-created profile','player_bot_id',pr.player_bot_id,{disabled:!isAdmin||locked})+
-      field('Club placeholder','bot_id',pr.bot_id,{disabled:!isAdmin||locked})+
+      field('Club account','bot_id',pr.bot_id,{disabled:!isAdmin||locked})+
       field('VPCL/EA statistics (JSON)','ea_stats',pr.ea_stats?JSON.stringify(pr.ea_stats):'',{textarea:true,disabled:locked})+
       '</div><div class="qactions">'+
       (!locked?'<button type="button" class="accept" data-act="approve">Approve email/profile</button>':'')+
@@ -1535,7 +1535,7 @@
       .then(function(rows){
         var row=(rows&&rows[0])||{bot_id:botId,club:name};
         if(out)out.innerHTML='Club created: <b>'+esc(row.club)+'</b> ('+esc(country)+
-          ') · placeholder '+esc(row.bot_id)+
+          ') · pre-created club '+esc(row.bot_id)+
           ' · automatic profile: <a href="#club/'+esc(slug)+'"><b>#club/'+esc(slug)+'</b></a>'+
           ' — open it to check Players, Honours and Progress.';
         form.reset();renderPlaceholders(true);
@@ -1615,7 +1615,7 @@
             sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'DELETE'}).then(function(){renderPlaceholders(true);}).catch(function(e){status('Delete failed: '+e.message);});return;}
           var club=card.querySelector('[data-f="club"]').value.trim();
           sb('/rest/v1/club_placeholders?bot_id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({club:club})})
-            .then(function(){status('Club placeholder saved.');renderPlaceholders(true);}).catch(function(e){status('Save failed: '+e.message);});
+            .then(function(){status('Club account saved.');renderPlaceholders(true);}).catch(function(e){status('Save failed: '+e.message);});
         });});
       });
     }
@@ -1660,7 +1660,8 @@
     status('Accounts server required. Private account data is never stored on this device.');
   }
   var lb=$('auth-login'); if(lb)lb.addEventListener('click',login);
-  var cb=$('auth-create'); if(cb)cb.addEventListener('click',function(ev){ev.preventDefault();var f=$('reg-form');if(f){f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}setTimeout(function(){renderCaptcha();resetCaptcha('register');var e=$('reg-email');if(e)e.focus();},450);});
+  var cb=$('auth-create');function openRegister(){var ab=$('auth-box');if(ab)ab.hidden=true;var f=$('reg-form');if(f){f.hidden=false;}setTimeout(function(){renderCaptcha();resetCaptcha('register');},450);} if(cb)cb.addEventListener('click',function(ev){ev.preventDefault();openRegister();var f=$('reg-form');if(f){f.scrollIntoView({behavior:'smooth',block:'start'});}setTimeout(function(){var e=$('reg-email');if(e)e.focus();},450);});
+  function maybeOpenRegister(){if(location.hash==='#register'&&!session())openRegister();}window.addEventListener('hashchange',maybeOpenRegister);setTimeout(maybeOpenRegister,600);
   function logout(){
     var done=function(){setSession(null);showProfile(null);status('Signed out on this device.');if(location.hash==='#profile'||(location.hash==='#admin-panel'||location.hash==='#admin'))location.hash='#home';};
     /* scope=local: only this device's session ends; the same account on
@@ -1714,9 +1715,9 @@
 
   /* After the existing register form validates and copies the card, persist the account. */
   var form=$('reg-form');
-  if(form)form.addEventListener('submit',function(){
-    setTimeout(function(){
-      var ok=$('reg-success'); if(!ok||ok.hidden)return;
+  if(form)document.addEventListener('vpcl:registration-validated',function(){
+    (function(){
+      var ok=$('reg-success'); if(!ok)return;
       var email=($('reg-email').value||'').trim(),pw=$('reg-pass').value||'';
       var claimClub=!!(document.querySelector('[data-regtype="club"]')||{classList:{contains:function(){return false;}}}).classList.contains('on');
       var situation=claimClub?'I already have a club':((($('reg-busca')||{}).value)||'Looking for a club');
@@ -1755,7 +1756,7 @@
         }).then(function(s){if(s){logRegistrationAttempt(attKey,extra,email,'Account created','');setSession(s);showProfile(s);status('Account saved on the server.'+(extra.botAlreadyClaimed?' This player pre-created profile has already been claimed by another account and cannot be claimed again.':'')+(s.playerBotId?' Your player pre-created profile '+s.playerBotId+' is assigned to you.':'')+(s.identityType==='platform'?' Your '+s.platform+' ID is pending admin verification.':' EA link pending admin approval.'));}})
         .catch(function(e){logRegistrationAttempt(attKey,extra,email,'Failed',e.message);status('Server account failed: '+e.message+'. Check your details and try again.');});
       }else{status('Accounts server required. Private account data is never stored on this device.');}
-    },50);
+    })();
   });
   mode();
   (function(){

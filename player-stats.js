@@ -25,7 +25,7 @@
       divisions: ['Premier', 'Championship', 'One', 'VPCL Two',
         'National League', 'Sixth Division', 'Copa VPCL'] },
     { key: 'vi', label: 'Season VI', source: 'EAFC Stats · players by team, Season VI (all players); saves top 20 from EAFC Stats Ranking',
-      divisions: ['Premier', 'Championship', 'One', 'VPCL Two', 'National League', 'Supercopa VPCL'] },
+      divisions: ['Premier', 'Championship', 'One', 'VPCL Two', 'National League', 'Copa VPCL · not played in Season VI'] },
     { key: 'v', label: 'Season V', source: 'TransferPlay archive loaded on this website',
       divisions: ['Premier', 'Championship', 'One', 'Copa VPCL'] },
     { key: 'iv', label: 'Season IV', source: 'TransferPlay archive loaded on this website',
@@ -67,12 +67,12 @@
     }
     return {
       ratingMinimum: min,
-      scorer: top(function () { return true; }, function (a, b) {
+      scorer: top(function (a) { return num(a.goals) > 0; }, function (a, b) {
         return num(b.goals) - num(a.goals) ||
           num(b.assists) - num(a.assists) ||
           num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
       }),
-      assistant: top(function () { return true; }, function (a, b) {
+      assistant: top(function (a) { return num(a.assists) > 0; }, function (a, b) {
         return num(b.assists) - num(a.assists) ||
           num(b.goals) - num(a.goals) ||
           num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
@@ -83,7 +83,7 @@
             num(b.saves) - num(a.saves) ||
             num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
         }),
-      mostMvp: top(function () { return true; }, function (a, b) {
+      mostMvp: top(function (a) { return num(a.mvps) > 0; }, function (a, b) {
         return num(b.mvps) - num(a.mvps) ||
           num(b.avg_rating) - num(a.avg_rating) || byEa(a, b);
       }),
@@ -224,16 +224,16 @@
       return ea - eb || num(b.avg_rating) - num(a.avg_rating) ||
         num(b.matches) - num(a.matches) || byEa(a, b);
     });
-    return { scorer: r.scorer || [], assistant: r.assistant || [],
-      goalkeeper: r.goalkeeper || [], mostMvp: [], rating: rating,
+    return { scorer: (r.scorer || []).filter(function(a){return num(a.goals)>0;}).slice(0,10), assistant: (r.assistant || []).filter(function(a){return num(a.assists)>0;}).slice(0,10),
+      goalkeeper: (r.goalkeeper || []).filter(function(a){return num(a.saves)>0;}).slice(0,10), mostMvp: [], rating: rating.slice(0,10),
       ratingMinimum: min };
   }
   function valueText(kind, a) {
-    if (kind === 'scorer') return num(a.goals) + ' goals';
-    if (kind === 'assistant') return num(a.assists) + ' assists';
+    if (kind === 'scorer') return num(a.goals) + (num(a.goals)===1?' goal':' goals');
+    if (kind === 'assistant') return num(a.assists) + (num(a.assists)===1?' assist':' assists');
     if (kind === 'goalkeeper') {
-      if (a.clean_sheets == null) return num(a.saves) + ' saves';
-      return num(a.clean_sheets) + ' clean sheets' + (a.saves == null ? '' : ' · ' + num(a.saves) + ' saves');
+      if (a.clean_sheets == null) return num(a.saves) + (num(a.saves)===1?' save':' saves');
+      return num(a.clean_sheets) + (num(a.clean_sheets)===1?' clean sheet':' clean sheets') + (a.saves == null ? '' : ' · ' + num(a.saves) + (num(a.saves)===1?' save':' saves'));
     }
     if (kind === 'mostMvp') return num(a.mvps) + ' MVP';
     return (Math.round(num(a.avg_rating) * 100) / 100).toFixed(2) + ' rating';
@@ -263,12 +263,6 @@
   }
   function criteriaHTML(min) {
     return '<section class="block"><h3 class="subhead">How these statistics are decided</h3>' +
-      '<p class="note"><b>Season VII source: VPCL website · EA match data.</b> ' +
-      'Fixtures are created on this website, results and player statistics are ' +
-      'read automatically from EA, and only registered real players with an ' +
-      'accepted contract for that match count. No EAFC Stats or external source ' +
-      'is used for Season VII. A match without EA player stats scores nothing; ' +
-      'ratings are never invented.</p>' +
       '<p class="note"><b>Top scorer:</b> goals, then assists, then average rating. ' +
       '<b>Top assistant:</b> assists, then goals, then average rating. ' +
       '<b>Best goalkeeper:</b> clean sheets as goalkeeper, then saves, then ' +
@@ -281,8 +275,8 @@
       '<p class="note">Normativa v2.1, point 10 covers top scorer, top assistant ' +
       'and best goalkeeper in the league divisions and separately in Copa VPCL, ' +
       'with the competition completed, eligibility met and statistics validated. ' +
-      'Season VII lists are provisional until the competition is completed. ' +
-      'TOTW, POTW, POTM, TOTS and award corrections remain admin-only.</p></section>';
+      
+      '</p></section>';
   }
   function render() {
     var box = document.getElementById('player-stats-app');
@@ -296,10 +290,7 @@
     var vi = state.season === 'vi' ? viLists(state.division) : null;
     if (vi) lead = vi;
     var historical = state.season !== 'vii' && state.season !== 'vi';
-    var emptyHistorical = 'No reliable individual data in the loaded source for ' +
-      s.label + ' · ' + state.division + '. The source loaded on this website ' +
-      'contains club tables and matches, not player goals, assists, goalkeeper, ' +
-      'MVP or rating by division, so this list is not filled with estimates.';
+    var emptyHistorical = 'No verified individual statistics are recorded for ' + s.label + ' · ' + state.division + ' yet.';
     var emptyVii = state.error
       ? 'Season VII statistics are being activated on the VPCL website. No player ' +
         'statistics are shown until the public aggregate source answers.'
@@ -308,8 +299,7 @@
         'and accepted contracts; none are invented.';
     var empty = historical ? emptyHistorical : (state.season === 'vi'
       ? (state.viRows === null ? 'Loading Season VI player statistics from EAFC Stats match sheets…'
-        : 'No Season VI individual statistics loaded yet for ' + state.division +
-          '. EAFC Stats Ranking is being imported; no rows are invented.')
+        : 'No verified individual statistics are recorded for Season VI · ' + state.division + ' yet.')
       : emptyVii);
 
     box.innerHTML =
@@ -333,13 +323,13 @@
         'Assists, then goals, then average rating.',
         historical ? [] : lead.assistant, empty) +
       listHTML('goalkeeper', 'Best goalkeeper',
-        state.season === 'vi' ? 'Saves (Paradas), top 20 from EAFC Stats Ranking — the ranking does not paginate, so saves are top 20 while goals, assists and rating include every player.' :
+        state.season === 'vi' ? 'Saves, top 20 from EAFC Stats Ranking.' :
         'Clean sheets as goalkeeper, then saves, then average rating.',
         historical ? [] : lead.goalkeeper,
-        state.season === 'vi' ? 'No saves data for Season VI · ' + state.division + ' in the EAFC Stats Ranking source; nothing is invented.' : empty) +
+        state.season === 'vi' ? 'No saves recorded for Season VI · ' + state.division + '.' : empty) +
       listHTML('mostMvp', 'Most MVP', 'Match MVP count, then average rating.',
         historical ? [] : lead.mostMvp,
-        state.season === 'vi' ? 'No MVP data in the EAFC Stats team export for Season VI; this list is not invented.' : empty) +
+        state.season === 'vi' ? 'MVP was not recorded in Season VI.' : empty) +
       listHTML('rating', 'Best rating',
         state.season === 'vi'
           ? 'Average rating from EAFC Stats. Players with at least ' + lead.ratingMinimum + ' matches in this division rank first; every player is still listed below.'
@@ -399,8 +389,7 @@
     var viE = s.key === 'vi' ? viLists(division) : null;
     if (viE) lead = viE;
     var empty = historical
-      ? 'No reliable individual data in the loaded source for ' + s.label + ' · ' +
-        division + ' yet.'
+      ? 'No verified individual statistics are recorded for ' + s.label + ' · ' + division + ' yet.'
       : (sourceRows === null
         ? 'Loading player statistics…'
         : (s.key === 'vi'
@@ -415,9 +404,9 @@
       compactList('scorer', 'Top scorer', historical ? [] : lead.scorer, empty) +
       compactList('assistant', 'Top assistant', historical ? [] : lead.assistant, empty) +
       compactList('goalkeeper', 'Best goalkeeper', historical ? [] : lead.goalkeeper,
-        s.key === 'vi' ? 'No saves data in the EAFC Stats Ranking source; not invented.' : empty) +
+        s.key === 'vi' ? 'No saves recorded.' : empty) +
       compactList('mostMvp', 'Most MVP', historical ? [] : lead.mostMvp,
-        s.key === 'vi' ? 'No MVP data in the EAFC Stats team export; not invented.' : empty) +
+        s.key === 'vi' ? 'MVP was not recorded in Season VI.' : empty) +
       compactList('rating', 'Best rating', historical ? [] : lead.rating, empty) +
       '<p class="note"><a href="#player-stats/' + s.key + '/' +
       encodeURIComponent(division) + '">Full player statistics · ' +

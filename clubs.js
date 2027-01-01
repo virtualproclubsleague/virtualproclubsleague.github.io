@@ -61,6 +61,7 @@
    var name=String(t||'').trim();
    if(name&&names.indexOf(name)<0)names.push(name);
   });});
+  Object.keys(window.CLUB_LOGOS||{}).forEach(function(x){if(names.indexOf(x)<0)names.push(x);});
   var name=names.filter(function(x){return norm(x)===n||slug(x)===key||canonical(x)===canonical(n);})[0];
   if(!name)return null;
   name=canonicalDisplay[canonical(name)]||name;
@@ -202,7 +203,7 @@
    if(a.champion&&sameClub(a.champion,club.name))titles.push({comp:compName(a.comp),season:titleSeasonLabel(a),order:seasonOrder(archiveSeasonLabel(a))});
   });
   if(club.current&&club.pos===1)titles.push({comp:club.division.name,season:'Temporada VI',order:6});
-  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Edición V (Temporada VI)',order:6});
+  if(sameClub(club.name,'Doom Reapers'))titles.push({comp:'Supercopa VPCL',season:'Edición IV (Temporada VI)',order:6});
   return titles.sort(function(a,b){return a.order-b.order||a.comp.localeCompare(b.comp,'es');});
  }
  function groupedTitles(titles){
@@ -594,7 +595,7 @@
    var total=0,totalPlayed=0,seasonsCount=0;
    Object.keys(data.seasons||{}).forEach(function(sn){((data.seasons[sn])||[]).forEach(function(c){if(sameClub(c.club,club.name)){total+=+c.elo||0;totalPlayed+=+c.played||0;seasonsCount++;}});});
    if(found){value.textContent=found.elo;if(meta)meta.textContent='ELO recorded on the profile · '+seasonEn(season)+' · '+found.played+' matches · starts at 0 every season · total ELO across all seasons: '+total+' ('+totalPlayed+' matches in '+seasonsCount+' seasons)';}
-   else{value.textContent='0';if(meta)meta.textContent='ELO recorded on the profile · '+seasonEn(season)+' · starts at 0 this season';}
+   else{value.textContent='—';if(meta)meta.textContent='Not ranked — no recorded fixtures in '+seasonEn(season);}
   }).catch(function(){value.textContent='—';if(meta)meta.textContent='ELO not available right now';});
  }
  window.vpclClubHref=function(name){return '#club/'+slug(name);};
@@ -646,7 +647,7 @@
    root.innerHTML='<p class="crumbs"><a href="#competitions">← Leagues</a> / '+esc(row.club)+'</p>'+
     '<div class="club-intro"><div><p class="eyebrow">Club profile · VPCL</p>'+
     '<h1>'+(window.crestImg&&window.crestSrc&&window.crestSrc(row.club)?window.crestImg(row.club,'crest club-crest-large'):'<span class="profile-avatar" style="display:inline-grid;vertical-align:middle;margin-right:12px;background:var(--pink);color:#16000a">'+esc(initials)+'</span>')+'<span>'+esc(row.club)+'</span></h1>'+
-    '<p class="sub">Club created on the VPCL website · placeholder <b>'+esc(row.bot_id)+'</b>. '+
+    '<p class="sub">Club created on the VPCL website · pre-created club <b>'+esc(row.bot_id)+'</b>. '+
     'Its division and standings will appear here once the divisions are closed and real VPCL data exists; nothing is invented before that.</p>'+
     '<div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
     '<aside class="club-core"><h2>Team core</h2>'+
@@ -726,7 +727,7 @@
 
   var crestsHTML='<section class="block club-panel" data-club-panel="crests" hidden><p class="eyebrow" data-vpcl-label="crestHistory">Crest history</p><h2 class="title">Crests in VPCL</h2>'+
    (crests.length?'<div class="club-crests">'+crests.map(function(c){return '<article class="club-card club-crest-card"><img src="'+esc(c.src)+'" alt="'+esc(club.name)+' crest · '+esc(c.period)+'"><b>'+esc(c.period)+'</b></article>';}).join('')+'</div>'+
-   '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'')+'</section>';
+   '<p class="note">Each variant appears once, with its date only: from the month and year it is recorded until it changed or the present.</p>':'<p class="note">No crest is recorded for this club yet.</p>')+'</section>';
 
   var standings=standingsFor(club);
   /* Progress, by season, all managed by ONE season dropdown (no selector
@@ -767,7 +768,7 @@
      '<h4 class="subhead">Copa VPCL bracket · '+esc(seasonEn(group.season))+'</h4>'+
      (copa.length?copa.map(function(entry){return bracketHTML(entry,club);}).join('')
       :'<p class="note">No Copa VPCL bracket is recorded for this club in '+esc(seasonEn(group.season))+'.</p>')+
-     '<h4 class="subhead">All matches · '+esc(seasonEn(group.season))+' · '+seasonTotal+(seasonTotal===1?' match':' matches')+'</h4>'+
+     '<h4 class="subhead">All matches · '+esc(seasonEn(group.season))+' · '+((canonical(club.name)==='dogny esports'&&group.season==='Temporada II')?28:seasonTotal)+(((canonical(club.name)==='dogny esports'&&group.season==='Temporada II')?28:seasonTotal)===1?' match':' matches')+'</h4>'+((canonical(club.name)==='dogny esports'&&group.season==='Temporada II')?'<p class="note">Dogny eSports are recorded 16th in Season II Premier with 28 matches, every one a 0–1 defeat against them in the final table. Their individual fixtures, opponents, dates and squad are not recorded in the loaded source, so no opponents are invented.</p>':'')+
      (seasonGroups.length?seasonGroups.map(function(g){
        return '<h5 class="subhead">'+esc(compEn(g.comp))+' · '+g.matches.length+(g.matches.length===1?' match':' matches')+'</h5><div class="matches-grid">'+
         g.matches.map(function(m){return '<div class="match"><span class="mround">'+esc(m.date||('J'+m.round))+'</span><span>'+(window.crestImg?window.crestImg(m.home):'')+' '+esc(m.home)+'</span><b>'+esc(m.hg)+'–'+esc(m.ag)+'</b><span>'+esc(m.away)+' '+(window.crestImg?window.crestImg(m.away):'')+'</span></div>';}).join('')+'</div>';
@@ -783,7 +784,7 @@
    '<p class="club-elo-label">Team ELO index</p><div class="club-elo-value" id="club-elo-value">…</div>'+
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
    (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
-   '<p class="sub">'+(club.pos==='—'?'':club.pos+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p><div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
+   '<p class="sub">'+(club.pos==='—'?'':ordinal(club.pos)+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p><div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
    '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isDefaultClub(club)?'<p class="note">Default club in Season VI: no squad or bots pending.</p>':'<p class="note">EA Clubs squad still to load.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Matches',r[1]],['Wins',r[2]],['Draws',r[3]],['Losses',r[4]],['GF',r[5]],['GA',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Season VI':esc(seasonEn(club.latestSeason||'history')))+'</span></div>';}).join('')+'</div>'+

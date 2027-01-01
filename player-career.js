@@ -320,8 +320,8 @@
         division: r.division,
         note: r.seasonKey ? ('Verified ' + (r.source || 'TransferPlay') + ' squad/statistics row' +
             ((r.positions || []).length ? ' · ' + r.positions.join(' · ') : ''))
-          : (club ? club.division + ' · finished ' + club.position + ' · ' + club.points + ' pts' : r.division),
-        chips: [r.matches + ' matches', r.goals + ' goals', r.assists + ' assists',
+          : (club ? club.division + ' · finished ' + club.position + (['th','st','nd','rd'][(club.position%100>10&&club.position%100<14)?0:Math.min(club.position%10,4)]||'th') + ' · ' + club.points + ' pts' : r.division),
+        chips: [r.matches + (r.matches===1?' match':' matches'), r.goals + (r.goals===1?' goal':' goals'), r.assists + (r.assists===1?' assist':' assists'),
           fmt(r.rating) + ' rating'].concat(r.saves ? [r.saves + ' saves'] : [])
           .concat(r.mvps ? [r.mvps + ' MVP'] : []).concat(r.starts ? [r.starts + ' starts'] : []) });
     });

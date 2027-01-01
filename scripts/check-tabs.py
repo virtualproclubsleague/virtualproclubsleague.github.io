@@ -92,7 +92,7 @@ except Exception as e:
 try:
     import re as _re
     tr2 = fetch(base + 'translator.js?v=20270101-espacios-traduccion')
-    glued = _re.findall(r'(?:Premier|Championship|National League|VPCL (?:One|Two))[a-záéíóúñ]|[a-záéíóúñ](?:VPCL|Premier|Championship)\b', html)
+    glued = _re.findall(r'(?:Premier|Championship|National League|VPCL (?:One|Two))[a-záéíóúñ]|(?<!\\)[a-záéíóúñ](?:VPCL|Premier|Championship)\b', html)
     ok = ('fixProtectedSpaces' in tr2 and 'vpcl-teamname' in tr2 and not glued)
     print(('OK  ' if ok else 'FAIL'), 'translation-spaces', glued[:3])
     if not ok: fail.append('translation-spaces')

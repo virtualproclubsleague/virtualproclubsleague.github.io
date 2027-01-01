@@ -64,12 +64,6 @@
     }
     return new Date(utc).toISOString();
   }
-  function madridInputValue(iso) {
-    if (!iso) return '';
-    var p = madridParts(new Date(iso));
-    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
-  }
-
   /* ---------- public: Season VII automatic results ---------- */
   function renderPublic() {
     var box = document.getElementById('ea-live-results');

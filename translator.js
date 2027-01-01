@@ -232,6 +232,37 @@ function wrapDivisionLabels(root){
     if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
     node.parentNode.replaceChild(frag,node);});
 }
+
+/* Google Translate drops the spaces around notranslate spans when it
+   rewrites the neighbouring text ("VPCL Two" + "champions" becomes
+   "VPCL Twocampeones" in Spanish). Restore a space wherever a
+   protected name (division, club, EA ID) touches a letter on either
+   side, in every view, after each translation pass. */
+var LETTER=/[\p{L}\p{N}]/u;
+function edgeChar(node,fromEnd){
+  if(!node)return '';
+  var t=node.nodeType===3?node.nodeValue:(node.textContent||'');
+  if(!t)return '';
+  return fromEnd?t.charAt(t.length-1):t.charAt(0);}
+function fixProtectedSpaces(root){
+  (root||document).querySelectorAll('.vpcl-teamname,.vpcl-division,.ea-id,.clubchip').forEach(function(el){
+    var prev=el.previousSibling,next=el.nextSibling;
+    if(prev&&LETTER.test(edgeChar(prev,true))&&LETTER.test(edgeChar(el,false)))
+      el.parentNode.insertBefore(document.createTextNode(' '),el);
+    if(next&&LETTER.test(edgeChar(el,true))&&LETTER.test(edgeChar(next,false)))
+      el.parentNode.insertBefore(document.createTextNode(' '),next);});
+  /* Already-glued text inside one node, e.g. re-rendered cards. */
+  var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+    var p=node.parentElement;
+    if(!p||p.closest('script,style,textarea,select,option,.langsel'))return NodeFilter.FILTER_REJECT;
+    return /(Premier|Championship|National League|VPCL (?:One|Two))(?=[a-záéíóúñ])|[a-záéíóúñ](?=(?:VPCL|Premier|Championship)\b)/.test(node.nodeValue)
+      ?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(node){
+    node.nodeValue=node.nodeValue
+      .replace(/(Premier|Championship|National League|VPCL (?:One|Two))(?=[a-záéíóúñ])/g,'$1 ')
+      .replace(/([a-záéíóúñ])(?=(?:VPCL|Premier|Championship)\b)/g,'$1 ');});}
+
 var protecting=false;
 function protect(){if(protecting)return;protecting=true;
   try{
@@ -246,7 +277,7 @@ function protect(){if(protecting)return;protecting=true;
     document.querySelectorAll('.teamname').forEach(function(el){
       if(el.querySelector('img.crest,a[href^="#club/"]')){
         el.classList.add('notranslate');el.setAttribute('translate','no');}});
-    harvest();wrapNames(document.body);wrapDivisionLabels(document.body);
+    harvest();wrapNames(document.body);wrapDivisionLabels(document.body);fixProtectedSpaces(document);
   }finally{protecting=false;}}
 /* Views render after navigation (club/player/search/calendar/ELO):
    re-protect team names in new content before the translator touches it.
@@ -257,7 +288,7 @@ function scheduleRetranslate(){
   clearTimeout(retransTimer);
   var wait=Math.max(800,4000-(Date.now()-lastRetrans));
   retransTimer=setTimeout(function(){
-    lastRetrans=Date.now();protect();apply(current,10,true);translateAttrs();
+    lastRetrans=Date.now();protect();apply(current,10,true);translateAttrs();setTimeout(function(){fixProtectedSpaces(document);},700);setTimeout(function(){fixProtectedSpaces(document);},1800);
   },wait);
 }
 if(window.MutationObserver&&document.body){
@@ -366,7 +397,7 @@ sel.addEventListener('change',function(){setLang(sel.value,true);});
 function reapply(){protect();if(current===BASE||!loaded)return;clearTimeout(reTimer);
   /* A new view of the page (club/player/ELO/search) renders after the
      navigation; re-translate the whole view once it is on screen. */
-  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10,true);translateAttrs();},ms);});}
+  [450,1200,2500].forEach(function(ms){setTimeout(function(){protect();apply(current,10,true);translateAttrs();setTimeout(function(){fixProtectedSpaces(document);},600);},ms);});}
 window.addEventListener('hashchange',reapply);
 document.addEventListener('change',function(e){
   if(e.target&&e.target!==sel&&e.target.tagName==='SELECT')reapply();});

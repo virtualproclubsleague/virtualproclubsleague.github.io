@@ -75,16 +75,29 @@ except Exception as e:
 # must protect all five official names plus the bare labels, and the
 # home page must load that translator version (no stale cache).
 try:
-    tr = fetch(base + 'translator.js?v=20270101-bugs33')
+    tr = fetch(base + 'translator.js?v=20270101-espacios-traduccion')
     names = ['VPCL Premier', 'VPCL Championship', 'VPCL One', 'VPCL Two',
              'VPCL National League']
     ok = (all(n in tr for n in names) and 'DIVISION_LABELS' in tr
           and 'wrapDivisionLabels' in tr
-          and 'translator.js?v=20270101-bugs33' in html)
+          and 'translator.js?v=20270101-espacios-traduccion' in html)
     print(('OK  ' if ok else 'FAIL'), 'divisions-notranslate')
     if not ok: fail.append('divisions-notranslate')
 except Exception as e:
     print('FAIL', 'divisions-notranslate', e); fail.append('divisions-notranslate')
+
+
+# Translation spaces (Didac, 1 Jan 2027): protected division/club names
+# must not glue to neighbouring translated words ("VPCL Twocampeones").
+try:
+    import re as _re
+    tr2 = fetch(base + 'translator.js?v=20270101-espacios-traduccion')
+    glued = _re.findall(r'(?:Premier|Championship|National League|VPCL (?:One|Two))[a-záéíóúñ]|[a-záéíóúñ](?:VPCL|Premier|Championship)\b', html)
+    ok = ('fixProtectedSpaces' in tr2 and 'vpcl-teamname' in tr2 and not glued)
+    print(('OK  ' if ok else 'FAIL'), 'translation-spaces', glued[:3])
+    if not ok: fail.append('translation-spaces')
+except Exception as e:
+    print('FAIL', 'translation-spaces', e); fail.append('translation-spaces')
 
 # Division titles (Didac, 30 Dec 2026): full official name with VPCL in
 # front, no trailing dot, and no description under the division title.

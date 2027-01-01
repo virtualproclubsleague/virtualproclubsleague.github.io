@@ -81,7 +81,7 @@
    root.innerHTML='<section class="block"><h1>Loading player…</h1><p class="note">Checking every verified VPCL ID and Season VI statistics.</p></section>';
    if(window.VPCL_CAREER)window.VPCL_CAREER.load().then(function(data){
      var rows=window.VPCL_CAREER.rowsFor({eaId:decodeURIComponent(key||'')},data);
-     if(rows.length){window.__vpclSyntheticPlayer={eaId:rows[0].eaId,vpclId:'—',club:rows[0].club,positions:[],eaStats:{}};window.renderPlayerProfile(key);}
+     if(rows.length){window.__vpclSyntheticPlayer={eaId:rows[0].eaId,vpclId:'—',club:rows[0].club,positions:(window.VPCL_MAIN_POSITION&&window.VPCL_MAIN_POSITION(rows[0].eaId))?[window.VPCL_MAIN_POSITION(rows[0].eaId)]:[],eaStats:{}};window.renderPlayerProfile(key);}
      else root.innerHTML='<section class="block"><h1>Player not found</h1><p class="note">Search for their EA ID in the top search bar or in Rankings → Players.</p></section>';
    });
    return true;
@@ -92,7 +92,7 @@
    '<div class="pp-shield"><small>ELO VPCL</small>'+(elo===null?'No data':elo)+'</div>'+
    '</div>'+
    '<div class="pp-club">'+crest+'<span>'+(club?'<a href="#club/'+slug(club.name)+'"><b>'+esc(club.name)+'</b></a> · '+esc(club.division.name)+' · Season VI':'<b>'+esc(b.club)+'</b>')+
-   ' · '+esc(b.vpclId)+' · '+esc((b.positions||[]).join(' · ')||'Position not recorded')+''+'</span></div>';
+   ' · '+esc(b.vpclId)+' · '+esc(window.VPCL_POSITION_OR?window.VPCL_POSITION_OR(b.eaId,b.positions,'Position not recorded'):((b.positions||[]).join(' · ')||'Position not recorded'))+''+'</span></div>';
   var tabs=[['resumen','Overview'],['trayectoria','Journey'],['estadisticas','Statistics'],['partidos','Matches'],['palmares','Honours'],['redes','Socials']];
   var tabbar='<div class="pp-tabs" role="tablist">'+tabs.map(function(t,i){
    return '<button type="button" role="tab" data-pp-tab="'+t[0]+'" class="'+(i===0?'on':'')+'"'+(t[0]==='palmares'?' data-vpcl-label="honours"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';

@@ -589,7 +589,7 @@
         out.push({ ea_id: r.ea_id, club: r.club, matches: num(r.matches),
           goals: num(r.goals), assists: num(r.assists),
           avg_rating: num(r.avg_rating), saves: num(r.saves),
-          position: b && b.positions ? b.positions[0] : '' });
+          position: (b && b.positions && b.positions[0]) || (window.VPCL_MAIN_POSITION ? window.VPCL_MAIN_POSITION(r.ea_id) : '') });
       });
     });
     return out.sort(compareAgg);

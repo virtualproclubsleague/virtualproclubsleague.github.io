@@ -153,7 +153,7 @@
  }
  function usualPosition(b){
   /* VPCL positions only; no EA favourite position. */
-  return (b.positions||[]).join(' · ')||'VPCL position to be confirmed';
+  return window.VPCL_POSITION_OR?window.VPCL_POSITION_OR(b.eaId,b.positions,'VPCL position to be confirmed'):((b.positions||[]).join(' · ')||'VPCL position to be confirmed');
  }
  function allMatchesFor(club){
   /* Every VPCL match of the club, all seasons/competitions. */
@@ -668,7 +668,7 @@
     '<div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
     '<aside class="club-core"><h2>Team core</h2>'+
     (players.length?'<ol>'+players.slice(0,5).map(function(p,i){
-      return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></span><b>'+esc((p.positions||[]).join(' · ')||'Position to be confirmed')+'</b></li>';}).join('')+'</ol>'
+      return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></span><b>'+esc(window.VPCL_POSITION_OR?window.VPCL_POSITION_OR(p.ea_id,p.positions,'Position to be confirmed'):((p.positions||[]).join(' · ')||'Position to be confirmed'))+'</b></li>';}).join('')+'</ol>'
       :'<p class="note">No players linked yet. They will appear here when their profiles are assigned to '+esc(row.club)+'.</p>')+
     '</aside></div>'+
     '<div class="tabs club-tabs" role="tablist" aria-label="Club profile">'+
@@ -677,7 +677,7 @@
     '<button class="tabbtn" type="button" role="tab" aria-selected="false" data-club-tab="progress">Progress</button></div>'+
     '<section class="block club-panel" data-club-panel="players"><p class="eyebrow">Squad</p><h2 class="title">Players</h2>'+
     (players.length?'<div class="tablewrap"><table class="standings"><thead><tr><th class="l">Player (EA ID)</th><th class="l">Usual position</th><th>Profile</th></tr></thead><tbody>'+
-      players.map(function(p){return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></td><td class="l">'+esc((p.positions||[]).join(' · ')||'VPCL position to be confirmed')+'</td><td>'+(p.claimed_at?'Claimed':'Pre-created')+'</td></tr>';}).join('')+
+      players.map(function(p){return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(p.ea_id)+'">'+esc(p.ea_id)+'</a></td><td class="l">'+esc(window.VPCL_POSITION_OR?window.VPCL_POSITION_OR(p.ea_id,p.positions,'VPCL position to be confirmed'):((p.positions||[]).join(' · ')||'VPCL position to be confirmed'))+'</td><td>'+(p.claimed_at?'Claimed':'Pre-created')+'</td></tr>';}).join('')+
       '</tbody></table></div><p class="note">'+players.length+' / 25 players linked to this club.</p>'
       :'<p class="note">No players are linked to this club yet.</p>')+'</section>'+
     '<section class="block club-panel" data-club-panel="honours" hidden><p class="eyebrow">VPCL <span data-vpcl-label="honours">Honours</span></p><h2 class="title">0 titles</h2><p class="note">This club has no VPCL titles yet.</p></section>'+

@@ -199,7 +199,7 @@ try:
     career = fetch(base + 'player-career.js')
     auth = fetch(base + 'auth.js')
     history = fetch(base + 'player-history-i-v.js')
-    ok = ('player-career.js?v=20270101-sin-plantilla-abandonaron' in html
+    ok = ('player-career.js?v=20270102-posicion-mas-jugada' in html
           and 'data-career-stats' in auth and 'data-career-journey' in auth
           and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
           and 'player-history-i-v.js' in career
@@ -256,7 +256,7 @@ try:
     ok=('aw-xi-from' in aw and 'aw-xi-to' in aw and 'Week from' in aw
         and 'Season from' in aw and 'max 7 days' in aw
         and 'aw-xi-date' not in aw and 'xiDate' not in aw
-        and 'awards.js?v=20270101-sin-plantilla-abandonaron' in html)
+        and 'awards.js?v=20270102-posicion-mas-jugada' in html)
     print(('OK  ' if ok else 'FAIL'),'totw-tots-date-ranges')
     if not ok: fail.append('totw-tots-date-ranges')
 except Exception as e:
@@ -310,7 +310,7 @@ try:
     ok=('No squad shown for this club' in cl and 'IDs who played' in cl
         and 'OFFICIAL_SQUAD_CLUBS' in cl and "'CD Real Toledo'" in cl
         and '25 EA Clubs members' not in cl
-        and 'clubs.js?v=20270101-abandono' in html)
+        and 'clubs.js?v=20270102-posicion-mas-jugada' in html)
     print(('OK  ' if ok else 'FAIL'),'ids-sin-plantilla-defaults')
     if not ok: fail.append('ids-sin-plantilla-defaults')
 except Exception as e:
@@ -358,6 +358,24 @@ try:
     if not ok: fail.append('header-sin-logo-home')
 except Exception as e:
     print('FAIL','header-sin-logo-home',e);fail.append('header-sin-logo-home')
+
+
+# Main VPCL position for "to be confirmed" players (Didac, 2 Jan 2027)
+try:
+    vp=open('vpcl-positions.js',encoding='utf-8').read()
+    ok=('VPCL_MAIN_POSITION' in vp and 'VPCL_POSITION_OR' in vp
+        and 'goalkeeper ranking' in vp
+        and 'vpcl-positions.js?v=20270102-posicion-mas-jugada' in html
+        and 'VPCL_POSITION_OR' in open('clubs.js',encoding='utf-8').read()
+        and 'VPCL_POSITION_OR' in open('players.js',encoding='utf-8').read()
+        and 'VPCL_POSITION_OR' in open('player-profile.js',encoding='utf-8').read()
+        and 'VPCL_MAIN_POSITION' in open('awards.js',encoding='utf-8').read()
+        and all(c not in vp.split('window.VPCL_POSITION_MATCHES=')[1].split('];')[0]
+                for c in ['CD Real Toledo','Prime Kronos','Palton City','Los Payitos']))
+    print(('OK  ' if ok else 'FAIL'),'posicion-mas-jugada-vpcl')
+    if not ok: fail.append('posicion-mas-jugada-vpcl')
+except Exception as e:
+    print('FAIL','posicion-mas-jugada-vpcl',e);fail.append('posicion-mas-jugada-vpcl')
 
 
 sys.exit(1 if fail else 0)

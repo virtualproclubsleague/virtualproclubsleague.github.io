@@ -307,11 +307,11 @@
     if (bot && bot.club && !rows.length) {
       entries.push({ order: 10, season: 'Historical ID · Seasons II–VI archive', club: bot.club,
         note: 'Club linked to this historical VPCL ID. The archive does not record the exact season for this ID, so no single season is claimed here.',
-        chips: [(bot.positions || []).join(' · '), bot.vpclId, bot.botId].filter(Boolean) });
+        chips: [(window.VPCL_POSITION_OR ? window.VPCL_POSITION_OR(bot.eaId, bot.positions, '') : (bot.positions || []).join(' · ')), bot.vpclId, bot.botId].filter(Boolean) });
     } else if (bot && bot.club && !rows.length) {
       entries.push({ order: 10, season: 'Historical ID · Seasons II–VI archive', club: bot.club,
         note: 'Club linked to this historical VPCL ID. The archive does not record the exact season for this ID, so no single season is claimed here.',
-        chips: [(bot.positions || []).join(' · '), bot.vpclId, bot.botId].filter(Boolean) });
+        chips: [(window.VPCL_POSITION_OR ? window.VPCL_POSITION_OR(bot.eaId, bot.positions, '') : (bot.positions || []).join(' · ')), bot.vpclId, bot.botId].filter(Boolean) });
     }
     rows.forEach(function (r) {
       var club = clubSeasonNote(r.club);
@@ -319,7 +319,7 @@
       entries.push({ order: romanOrder[r.seasonKey] || 30, season: r.season, club: r.club,
         division: r.division,
         note: r.seasonKey ? ('Verified ' + (r.source || 'TransferPlay') + ' squad/statistics row' +
-            ((r.positions || []).length ? ' · ' + r.positions.join(' · ') : ''))
+            ((r.positions || []).length ? ' · ' + r.positions.join(' · ') : (window.VPCL_MAIN_POSITION && window.VPCL_MAIN_POSITION(r.eaId) ? ' · ' + window.VPCL_MAIN_POSITION(r.eaId) : '')))
           : (club ? club.division + ' · finished ' + club.position + (['th','st','nd','rd'][(club.position%100>10&&club.position%100<14)?0:Math.min(club.position%10,4)]||'th') + ' · ' + club.points + ' pts' : r.division),
         chips: [r.matches + (r.matches===1?' match':' matches'), r.goals + (r.goals===1?' goal':' goals'), r.assists + (r.assists===1?' assist':' assists'),
           fmt(r.rating) + ' rating'].concat(r.saves ? [r.saves + ' saves'] : [])

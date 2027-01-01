@@ -256,7 +256,7 @@ try:
     ok=('aw-xi-from' in aw and 'aw-xi-to' in aw and 'Week from' in aw
         and 'Season from' in aw and 'max 7 days' in aw
         and 'aw-xi-date' not in aw and 'xiDate' not in aw
-        and 'awards.js?v=20261231-totw-tots-rangos' in html)
+        and 'awards.js?v=20270101-sin-plantilla-abandonaron' in html)
     print(('OK  ' if ok else 'FAIL'),'totw-tots-date-ranges')
     if not ok: fail.append('totw-tots-date-ranges')
 except Exception as e:

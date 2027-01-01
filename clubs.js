@@ -38,6 +38,10 @@
     the team in VPCL, with their VPCL matches. */
  var DEFAULT_CLUBS=['FERA eSports','Xerez CD eSports','Los Payitos FC','Los Payitos','CD Real Toledo','Macaw eSports','Syndicate FC','The Furias eSports','Águilas Doradas','Racing Spain','Futbol Papa FC','TH Original FC','Pibes Locos','Prime Kronos','Els Bous','Sin Manos CF','Palton City','Toro Loco FC'];
  function isDefaultClub(club){return DEFAULT_CLUBS.some(function(n){return sameClub(n,club.name);});}
+ /* Didac 2027-01-01: these four left the league midway through Season VI
+    and barely played it, so their squads/IDs are not loaded at all. */
+ var NO_SQUAD_LOAD_CLUBS=['Los Payitos FC','Los Payitos','CD Real Toledo','Prime Kronos','Palton City'];
+ function isNoSquadLoadClub(club){return NO_SQUAD_LOAD_CLUBS.some(function(n){return sameClub(n,club.name);});}
  /* Only clubs with verified official registrations on EAFC Stats show a
     squad/plantilla (max 25). Every other club shows only IDs that played. */
  var OFFICIAL_SQUAD_CLUBS={'Temporada VI':['Venus Esports']};
@@ -113,7 +117,7 @@
   seasons.sort(function(a,b){return seasonOrder(b)-seasonOrder(a);});
   var configured=Object.assign({},window.VPCL_CLUB_SEASON_SQUADS[club.name]||{},window.VPCL_SQUADS_EAFCSTATS[club.name]||{});
   return seasons.map(function(season){
-   var entries=configured[season],players=[];
+   var entries=isNoSquadLoadClub(club)?null:configured[season],players=[];
    if(Array.isArray(entries)){
     entries.forEach(function(entry){
      var found=null;
@@ -127,7 +131,7 @@
     players=[];
    }
    players.sort(function(a,b){return (+((b.eaStats||{}).gamesPlayed)||0)-(+((a.eaStats||{}).gamesPlayed)||0)||(+((b.eaStats||{}).ratingAve)||0)-(+((a.eaStats||{}).ratingAve)||0);});
-   return {season:season,total:players.length,players:players,configured:Array.isArray(entries),official:hasOfficialSquad(club,season),idsOnly:!hasOfficialSquad(club,season),defaultClub:isDefaultClub(club),stats:progress.filter(function(x){return x.season===season;})};
+   return {season:season,total:players.length,players:players,configured:Array.isArray(entries),official:hasOfficialSquad(club,season),idsOnly:!hasOfficialSquad(club,season),defaultClub:isDefaultClub(club),noSquadLoad:isNoSquadLoadClub(club),stats:progress.filter(function(x){return x.season===season;})};
   });
  }
  function rolesFor(club,b){
@@ -706,7 +710,7 @@
    (assignedRoles?'':' This club\'s C/MG assignment is not in the verified data yet; the badge will appear next to their ID once assigned.')+'</p>'+
    (seasonSquads.length>1?'<div class="toolbar club-season-picker"><label>Season <select data-club-season-select="players" aria-label="Choose season">'+seasonSquads.map(function(group){return '<option value="'+esc(group.season)+'">'+esc(seasonEn(group.season))+'</option>';}).join('')+'</select></label></div>':'');
   seasonSquads.forEach(function(group,groupIndex){
-   playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'" data-club-season-panel="players" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'><h3 class="subhead">'+esc(seasonEn(group.season))+' <span class="club-squad-count">'+(group.official?group.players.length+' / 25 players':group.players.length+' IDs who played')+'</span></h3>';
+   playersHTML+='<section class="club-season-squad" data-season-squad="'+esc(group.season)+'" data-club-season-panel="players" data-club-season="'+esc(group.season)+'"'+(groupIndex?' hidden':'')+'><h3 class="subhead">'+esc(seasonEn(group.season))+' <span class="club-squad-count">'+(group.noSquadLoad?'no squad loaded':group.official?group.players.length+' / 25 players':group.players.length+' IDs who played')+'</span></h3>';
    if(group.players.length){
     if(group.official)
      playersHTML+='<p class="note"><b>Official VPCL squad</b> registered on EAFC Stats ('+group.players.length+' registrations), with each player\'s VPCL matches. VPCL data only.</p>';
@@ -716,6 +720,8 @@
      group.players.map(function(b){
       return '<tr><td class="l teamname"><a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</td><td class="l">'+esc(usualPosition(b))+'</td><td><b>'+esc((b.eaStats||{}).gamesPlayed||'0')+'</b></td></tr>';}).join('')+
      '</tbody></table></div><p class="note">VPCL matches only, player by player from EAFC Stats. EA Clubs matches and other leagues are not shown.</p>';
+   }else if(group.noSquadLoad&&group.season==='Temporada VI'){
+    playersHTML+='<p class="note"><b>No squad loaded.</b> This club left the league midway through Season VI, so its squad and IDs are not loaded.</p>';
    }else if(group.season==='Temporada VI'){
     playersHTML+='<p class="note"><b>No squad and no IDs shown.</b> '+(isDefaultClub(club)?'Default club in Season VI with ':'')+'No VPCL player list for this club on EAFC Stats, so no generic EA Clubs members are shown as a squad and no IDs are invented.</p>';
    }else{
@@ -797,7 +803,7 @@
    '<p class="sub"><b id="club-elo-meta">Loading VPCL ELO…</b><br>VPCL team ELO starts at 0 for every club each season, resets to 0 the next, and moves with every match according to difficulty: beating a strong opponent adds more, losing to a weak one subtracts more, and it can go negative.</p>'+
    (canonical(club.name)==='ave fenix'?'<p class="sub">Aurum Gold only in Season VI; back to Ave Fénix and its first crest from December 2026. Honours, crests and history are merged in this profile.</p>':'')+
    '<p class="sub">'+(club.pos==='—'?'':ordinal(club.pos)+' in the standings · ')+r[7]+' points'+(eaClubId?' · EA Club ID '+esc(eaClubId):'')+' · '+titles.length+(titles.length===1?' VPCL title':' VPCL titles')+'</p><div class="club-socials" id="club-socials" hidden aria-label="Club socials"></div></div>'+
-   '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':'<p class="note">No VPCL IDs verified for this club on EAFC Stats; no squad is shown.</p>')+'</aside></div>'+
+   '<aside class="club-core"><h2>Team core</h2>'+(core.length?'<ol>'+core.map(function(b,i){return '<li><span>#'+(i+1)+' <a href="#player/'+encodeURIComponent(b.eaId)+'">'+esc(b.eaId)+'</a>'+roleBadges(club,b)+'</span><b>'+esc(club.row[1])+' VPCL matches'+'</b></li>';}).join('')+'</ol><p class="note">Best EA Clubs rating in the verified squad.</p>':(isNoSquadLoadClub(club)?'<p class="note">No squad loaded: this club left the league midway through Season VI.</p>':'<p class="note">No VPCL IDs verified for this club on EAFC Stats; no squad is shown.</p>'))+'</aside></div>'+
    '<div class="club-stat-grid">'+
    [['Matches',r[1]],['Wins',r[2]],['Draws',r[3]],['Losses',r[4]],['GF',r[5]],['GA',r[6]]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+' · '+(club.current?'Season VI':esc(seasonEn(club.latestSeason||'history')))+'</span></div>';}).join('')+'</div>'+
    '<div class="tabs club-tabs" role="tablist" aria-label="Club profile">'+

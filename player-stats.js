@@ -169,7 +169,7 @@
       (data.competitions || []).forEach(function (c) {
         var md = 0;
         (c.matches || []).forEach(function (m) { md = Math.max(md, num(m.matchday)); });
-        (c.player_rows || []).forEach(function (r) {
+        (c.player_rows || []).filter(function(r){return ['los payitos fc','los payitos','cd real toledo','prime kronos','palton city'].indexOf(String(r.club||'').toLowerCase())<0;}).forEach(function (r) {
           var row = Object.assign({}, r);
           row.competition = c.name; row.competition_matchdays = md;
           rows.push(row);
@@ -224,8 +224,9 @@
       return ea - eb || num(b.avg_rating) - num(a.avg_rating) ||
         num(b.matches) - num(a.matches) || byEa(a, b);
     });
-    return { scorer: (r.scorer || []).filter(function(a){return num(a.goals)>0;}).slice(0,10), assistant: (r.assistant || []).filter(function(a){return num(a.assists)>0;}).slice(0,10),
-      goalkeeper: (r.goalkeeper || []).filter(function(a){return num(a.saves)>0;}).slice(0,10), mostMvp: [], rating: rating.slice(0,10),
+    var noLoad=function(a){return ['los payitos fc','los payitos','cd real toledo','prime kronos','palton city'].indexOf(String(a.club||'').toLowerCase())<0;};
+    return { scorer: (r.scorer || []).filter(noLoad).filter(function(a){return num(a.goals)>0;}).slice(0,10), assistant: (r.assistant || []).filter(noLoad).filter(function(a){return num(a.assists)>0;}).slice(0,10),
+      goalkeeper: (r.goalkeeper || []).filter(noLoad).filter(function(a){return num(a.saves)>0;}).slice(0,10), mostMvp: [], rating: rating.filter(noLoad).slice(0,10),
       ratingMinimum: min };
   }
   function valueText(kind, a) {

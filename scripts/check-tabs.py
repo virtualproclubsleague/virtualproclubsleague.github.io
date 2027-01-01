@@ -187,7 +187,7 @@ except Exception as e:
 try:
     ok = ('data-live-stat="players"' in html and 'data-live-stat="clubs"' in html
           and 'data-live-stat="matches"' in html and 'live-stats.js' in html
-          and '+1,598' in html and '+2,848' in html)
+          and '+1,557' in html and '+2,848' in html)
     print(('OK  ' if ok else 'FAIL'), 'live-stats')
     if not ok: fail.append('live-stats')
 except Exception as e:
@@ -199,7 +199,7 @@ try:
     career = fetch(base + 'player-career.js')
     auth = fetch(base + 'auth.js')
     history = fetch(base + 'player-history-i-v.js')
-    ok = ('player-career.js?v=20270101-bugs33' in html
+    ok = ('player-career.js?v=20270101-sin-plantilla-abandonaron' in html
           and 'data-career-stats' in auth and 'data-career-journey' in auth
           and 'Statistics · VPCL career' in career and 'Journey in VPCL' in career
           and 'player-history-i-v.js' in career
@@ -310,10 +310,25 @@ try:
     ok=('No squad shown for this club' in cl and 'IDs who played' in cl
         and 'OFFICIAL_SQUAD_CLUBS' in cl and "'CD Real Toledo'" in cl
         and '25 EA Clubs members' not in cl
-        and 'clubs.js?v=20270101-ids-sin-plantilla' in html)
+        and 'clubs.js?v=20270101-sin-plantilla-abandonaron' in html)
     print(('OK  ' if ok else 'FAIL'),'ids-sin-plantilla-defaults')
     if not ok: fail.append('ids-sin-plantilla-defaults')
 except Exception as e:
     print('FAIL','ids-sin-plantilla-defaults',e);fail.append('ids-sin-plantilla-defaults')
+
+
+# Four midway-leavers load no squad/IDs at all (Didac, 1 Jan 2027)
+try:
+    cl=open('clubs.js',encoding='utf-8').read()
+    sq=open('squads-vi-eafcstats.js',encoding='utf-8').read()
+    ok=('NO_SQUAD_LOAD_CLUBS' in cl and 'No squad loaded.' in cl
+        and 'left the league midway through Season VI' in cl
+        and all(('VPCL_SQUADS_EAFCSTATS["'+c+'"]') not in sq
+                for c in ['Los Payitos FC','CD Real Toledo','Prime Kronos','Palton City'])
+        and '+1,557' in html and 'players:1557' in open('live-stats.js',encoding='utf-8').read())
+    print(('OK  ' if ok else 'FAIL'),'sin-plantilla-abandonaron')
+    if not ok: fail.append('sin-plantilla-abandonaron')
+except Exception as e:
+    print('FAIL','sin-plantilla-abandonaron',e);fail.append('sin-plantilla-abandonaron')
 
 sys.exit(1 if fail else 0)

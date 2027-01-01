@@ -584,7 +584,7 @@
     var out = [];
     ((data && data.competitions) || []).forEach(function (c) {
       if (c.name !== comp) return;
-      (c.player_rows || []).forEach(function (r) {
+      (c.player_rows || []).filter(function(r){return ['los payitos fc','los payitos','cd real toledo','prime kronos','palton city'].indexOf(String(r.club||'').toLowerCase())<0;}).forEach(function (r) {
         var b = bots[String(r.ea_id).toLowerCase()];
         out.push({ ea_id: r.ea_id, club: r.club, matches: num(r.matches),
           goals: num(r.goals), assists: num(r.assists),

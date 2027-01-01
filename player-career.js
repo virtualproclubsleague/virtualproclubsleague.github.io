@@ -97,7 +97,7 @@
       var matchdays = 0;
       (c.matches || []).forEach(function (m) { matchdays = Math.max(matchdays, num(m.matchday)); });
       return { name: c.name, division: divisionName(c.name), matchdays: matchdays,
-        rows: c.player_rows || [], rankings: c.rankings || {} };
+        rows: (c.player_rows || []).filter(function(r){return ['los payitos fc','los payitos','cd real toledo','prime kronos','palton city'].indexOf(String(r.club||'').toLowerCase())<0;}), rankings: c.rankings || {} };
     });
     return { competitions: competitions, totw: window.VPCL_TOTW_VI || {},
       history: (window.VPCL_PLAYER_HISTORY_I_V || {}).rows || [] };
@@ -160,7 +160,7 @@
     var ea = String((identity && (identity.eaId || identity.ea_id)) || (bot && bot.eaId) || '').toLowerCase();
     var out = [];
     data.competitions.forEach(function (c) {
-      ((c.rankings && c.rankings.goalkeeper) || []).forEach(function (r, i) {
+      ((c.rankings && c.rankings.goalkeeper) || []).filter(function(r){return ['los payitos fc','los payitos','cd real toledo','prime kronos','palton city'].indexOf(String(r.club||'').toLowerCase())<0;}).forEach(function (r, i) {
         if (String(r.ea_id || '').toLowerCase() === ea) {
           out.push({ division: c.division, club: r.club, saves: num(r.saves),
             matches: num(r.matches), rank: i + 1 });

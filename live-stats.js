@@ -1,5 +1,5 @@
 /* Live VPCL numbers (Didac, 31 Dec 2026; corrected 1 Jan 2027):
-   - Players: verified base +1,598 unique EA IDs who played VPCL Season VI on EAFC Stats, checked 1 Jan 2027, plus claimed/registered profiles
+   - Players: verified base +1,557 unique EA IDs who played VPCL Season VI on EAFC Stats, checked 1 Jan 2027, excluding Los Payitos FC, CD Real Toledo, Prime Kronos and Palton City (left midway; squads/IDs not loaded), plus claimed/registered profiles
      whose club is not already a registered club. If a club is already
      registered and its manager registers, that does not add to the
      live numbers.
@@ -10,7 +10,7 @@
    The badge only ever says LIVE, never live +N. */
 (function(){
   'use strict';
-  var BASE={players:1598,clubs:70,matches:2848};
+  var BASE={players:1557,clubs:70,matches:2848};
   var current={players:BASE.players,clubs:BASE.clubs,matches:BASE.matches};
   function fmt(n){return n.toLocaleString('en-GB');}
   function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
@@ -60,7 +60,7 @@
       });
       document.querySelectorAll('[data-live-inc]').forEach(function(el){el.textContent='live';});
       var note=document.querySelector('[data-live-stats-note]');
-      if(note)note.textContent='One merged number each: verified base (1,598 players · 70 clubs · 2,848 matches) plus live registrations/results on this website. A manager registering for an already registered club does not add to these numbers. Updated '+
+      if(note)note.textContent='One merged number each: verified base (1,557 players · 70 clubs · 2,848 matches) plus live registrations/results on this website. A manager registering for an already registered club does not add to these numbers. Updated '+
         new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.';
     });
   }
